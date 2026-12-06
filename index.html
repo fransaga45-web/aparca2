@@ -6,7 +6,7 @@
 <title>Aparca2 · Coche y Moto, siempre localizados</title>
 <meta name="theme-color" content="#070B12">
 <meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, foto, parquímetro, brújula y copia de seguridad. Tus datos solo en tu móvil.">
-<link rel="manifest" href="manifest.json">
+ <link rel="manifest" href="/aparca2/manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -768,7 +768,7 @@ addEventListener('online',netBadge); addEventListener('offline',netBadge); netBa
 
 /* ===== PWA: archivos reales (compatible PWABuilder) ===== */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/' }) .catch(() => {});
 }
 
 applyMode(); render();
