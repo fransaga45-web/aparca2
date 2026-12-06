@@ -6,12 +6,12 @@
 <title>Aparca2 · Coche y Moto, siempre localizados</title>
 <meta name="theme-color" content="#070B12">
 <meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, foto, parquímetro, brújula y copia de seguridad. Tus datos solo en tu móvil.">
- <link rel="manifest" href="/aparca2/manifest.json">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="/aparca2/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/aparca2/icon.svg">
+<link rel="apple-touch-icon" href="/aparca2/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{
   --bg:#070B12; --surface:#0D1420; --surface2:#131C2C; --border:rgba(130,165,220,.14);
@@ -310,7 +310,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 <div id="toast"></div>
 <footer>Aparca2 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -586,12 +586,12 @@ function render(){
 
 function renderMap(){
   const wc=vehicles.filter(v=>v.coords);
-  setTimeout(()=>{ if(map) map.invalidateSize(); }, 500);
   if(typeof L==='undefined'){ const el=$('#map');
     if(el && !el.classList.contains('map-offline')) el.outerHTML='<div class="map-offline" id="map">🗺️ El mapa necesita internet.<br>Todo lo demás funciona sin conexión.</div>';
     return; }
   if(!map){ map=L.map('map').setView([40.4168,-3.7038],5);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OSM © CARTO',maxZoom:19}).addTo(map);setTimeout(()=>{ map.invalidateSize(); }, 300); }
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OSM © CARTO',maxZoom:19}).addTo(map);
+    setTimeout(()=>{ map.invalidateSize(); }, 500); }
   markers.forEach(m=>map.removeLayer(m)); markers=[];
   wc.forEach(v=>{
     markers.push(L.marker([v.coords.lat,v.coords.lng],{icon:L.divIcon({className:'',html:'<div style="font-size:25px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))">'+v.type+'</div>',iconSize:[29,29],iconAnchor:[14,14]})})
@@ -599,6 +599,7 @@ function renderMap(){
   });
   if(wc.length===1) map.setView([wc[0].coords.lat,wc[0].coords.lng],17);
   else if(wc.length>1) map.fitBounds(L.latLngBounds(wc.map(v=>[v.coords.lat,v.coords.lng])).pad(.3));
+  setTimeout(()=>{ map.invalidateSize(); }, 300);
 }
 
 $('#compBtn').onclick=async ()=>{
@@ -769,7 +770,7 @@ addEventListener('online',netBadge); addEventListener('offline',netBadge); netBa
 
 /* ===== PWA: archivos reales (compatible PWABuilder) ===== */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/' }) .catch(() => {});
+  navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/' }).catch(() => {});
 }
 
 applyMode(); render();
