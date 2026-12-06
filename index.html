@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Aparca2 · Coche y Moto, siempre localizados</title>
 <meta name="theme-color" content="#070B12">
-<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, foto, parquímetro, brújula y copia de seguridad. Tus datos solo en tu móvil.">
+<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, foto, brújula y copia de seguridad. Tus datos solo en tu móvil.">
 <link rel="manifest" href="/aparca2/manifest.json">
 <link rel="icon" type="image/svg+xml" href="/aparca2/icon.svg">
 <link rel="apple-touch-icon" href="/aparca2/icon-192.png">
@@ -70,19 +70,6 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:.9rem;transition:.2s}
 .field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
 .field.full{grid-column:1/-1}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chip{padding:7px 13px;border-radius:99px;border:1px solid var(--border);font-size:.76rem;font-family:var(--mono);color:var(--muted);transition:.15s;background:var(--surface2)}
-.chip.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface2))}
-#meterBanner{display:none;position:sticky;top:66px;z-index:45;max-width:1060px;margin:0 auto;padding:0 clamp(13px,3.5vw,28px)}
-#meterBanner.show{display:block}
-.mb-inner{display:flex;align-items:center;gap:11px;background:color-mix(in srgb,var(--amber) 10%,var(--surface));border:1px solid var(--amber);border-radius:13px;padding:11px 15px;margin-top:11px}
-.mb-inner.critical{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--surface));animation:pulse 1.4s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,77,109,.1)}}
-.mb-time{font-family:var(--mono);font-size:1.2rem;font-weight:600;color:var(--amber)}
-.mb-inner.critical .mb-time{color:var(--red)}
-.mb-info{flex:1;font-size:.78rem;color:var(--muted)}
-.mb-btn{padding:7px 12px;border-radius:8px;border:1px solid var(--border);font-size:.74rem;font-weight:600;background:var(--surface2);transition:.15s}
-.mb-btn:hover{border-color:var(--text)}
 #map{height:290px;border-radius:13px;border:1px solid var(--border);z-index:1;background:var(--surface2)}
 .map-offline{height:290px;border-radius:13px;border:1px dashed var(--border);display:grid;place-items:center;color:var(--dim);font-size:.8rem;text-align:center;padding:20px}
 #compassCard{display:none}
@@ -106,8 +93,6 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .v-time{text-align:right;margin-left:auto}
 .v-time b{font-family:var(--mono);font-size:.88rem;display:block;color:var(--green)}
 .v-time span{font-size:.6rem;color:var(--dim)}
-.v-meter{font-family:var(--mono);font-size:.68rem;color:var(--amber);margin-top:2px}
-.v-meter.over{color:var(--red);font-weight:600}
 .v-details{font-size:.76rem;color:var(--muted);margin-bottom:10px;line-height:1.6}
 .v-details b{color:var(--text);font-weight:600}
 .v-photo{width:100%;max-height:145px;object-fit:cover;border-radius:9px;margin-bottom:10px;border:1px solid var(--border)}
@@ -189,14 +174,6 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 
 <div id="offlineBadge">📴 SIN CONEXIÓN · TODO SIGUE FUNCIONANDO</div>
 
-<div id="meterBanner"><div class="mb-inner" id="mbInner">
-  <span style="font-size:1.2rem">⏰</span>
-  <span class="mb-time" id="mbTime">--:--</span>
-  <span class="mb-info" id="mbInfo">Parquímetro</span>
-  <button class="mb-btn" id="mbExtend">+30 min</button>
-  <button class="mb-btn" id="mbStop">Quitar</button>
-</div></div>
-
 <main>
   <section class="card">
     <h2>Nuevo aparcamiento</h2>
@@ -213,15 +190,6 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
       <div class="field"><label>Planta / zona</label><input id="fFloor" placeholder="Planta -2, zona B" maxlength="30"></div>
       <div class="field"><label>Nº de plaza</label><input id="fSpot" placeholder="147" maxlength="10"></div>
       <div class="field full"><label>Notas</label><input id="fNotes" placeholder="Junto al ascensor, columna azul…" maxlength="80"></div>
-      <div class="field full"><label>⏰ Parquímetro (aviso antes de caducar)</label>
-        <div class="chips" id="meterChips">
-          <button class="chip on" data-min="0">Sin aviso</button>
-          <button class="chip" data-min="30">30 min</button>
-          <button class="chip" data-min="60">1 h</button>
-          <button class="chip" data-min="90">1 h 30</button>
-          <button class="chip" data-min="120">2 h</button>
-        </div>
-      </div>
       <div class="field full"><label>Foto del sitio (opcional)</label><input type="file" id="fPhoto" accept="image/*" capture="environment" style="font-size:.78rem;color:var(--muted)"></div>
     </div>
   </section>
@@ -264,15 +232,8 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   <h2>⚙️ Ajustes <button id="drawerClose" aria-label="Cerrar">✕</button></h2>
 
   <div class="set-section"><h3>Preferencias</h3>
-    <div class="set-row"><span>Sonido y vibración<small>Avisos al guardar y alarmas</small></span><label class="toggle"><input type="checkbox" id="setSound" checked><i></i></label></div>
+    <div class="set-row"><span>Sonido y vibración<small>Avisos al guardar</small></span><label class="toggle"><input type="checkbox" id="setSound" checked><i></i></label></div>
     <div class="set-row"><span>Pantalla siempre activa<small>Mientras usas la brújula</small></span><label class="toggle"><input type="checkbox" id="setWake"><i></i></label></div>
-    <div class="set-row"><span>Antelación del aviso<small>Minutos antes de caducar</small></span>
-      <select id="setWarn" style="background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:.8rem"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option></select></div>
-  </div>
-
-  <div class="set-section"><h3>🔔 Notificaciones</h3>
-    <div class="set-row"><span>Avisos del sistema<small>Parquímetro con la app en segundo plano*</small></span><label class="toggle"><input type="checkbox" id="setNotif"><i></i></label></div>
-    <p style="font-size:.68rem;color:var(--dim)">*Más fiable con la app abierta o reciente. Sin servidor no hay avisos garantizados con la app totalmente cerrada.</p>
   </div>
 
   <div class="set-section"><h3>💾 Copia de seguridad</h3>
@@ -280,7 +241,6 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
       <button class="s-btn" id="expJson">⬇️ Exportar todo (respaldo)</button>
       <button class="s-btn" id="impJson">⬆️ Importar respaldo</button>
       <button class="s-btn" id="expCsv">📊 Historial a Excel (CSV)</button>
-      <button class="s-btn" id="expIcs">📅 Parquímetros al calendario (.ics)</button>
     </div>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div class="storage-bar"><div class="storage-fill" id="storageFill"></div></div>
@@ -303,7 +263,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p>
   </div>
 
-  <p class="about">Aparca2 v4.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · GPS requiere HTTPS</p>
+  <p class="about">Aparca2 v5.0 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · GPS requiere HTTPS</p>
 </aside>
 
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
@@ -335,12 +295,11 @@ try{
 let vehicles = store.get('vehicles', []);
 let history  = store.get('history', []);
 let trash    = store.get('trash', []);
-let settings = Object.assign({sound:true, wake:false, warn:10, notif:false}, store.get('settings',{}));
+let settings = Object.assign({sound:true, wake:false}, store.get('settings',{}));
 let mode = store.get('mode','coche');
 const MODES = { coche:{icon:'🚗',label:'Coche',color:'#4CC3FF',def:'Mi coche'}, moto:{icon:'🏍️',label:'Moto',color:'#FFB020',def:'Mi moto'} };
-let photoData=null, meterMin=0, map=null, markers=[], meMarker=null, meWatch=null;
+let photoData=null, map=null, markers=[], meMarker=null, meWatch=null;
 let compassOn=false, myPos=null, heading=null, wakeLock=null, deferredInstall=null;
-const alerted = new Set();
 
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
 let toastTimer;
@@ -365,21 +324,11 @@ function beep(freqs){
   }catch(e){}
 }
 function buzz(p){ if(settings.sound && navigator.vibrate) navigator.vibrate(p); }
-function notify(title, body){
-  if(settings.notif && 'Notification' in window && Notification.permission==='granted'){
-    try{ new Notification(title,{body}); }catch(e){}
-  }
-}
 function elapsed(t){
   const m=Math.floor((Date.now()-t)/60000);
   if(m<1) return 'ahora'; if(m<60) return m+' min';
   const h=Math.floor(m/60); if(h<24) return h+' h '+(m%60)+' min';
   return Math.floor(h/24)+' d '+(h%24)+' h';
-}
-function fmtLeft(ms){
-  const neg=ms<0; ms=Math.abs(ms);
-  const m=Math.floor(ms/60000), h=Math.floor(m/60);
-  return (neg?'-':'')+(h?h+':'+String(m%60).padStart(2,'0'):m+' min');
 }
 function dist(a,b){
   const R=6371000, dLa=(b.lat-a.lat)*Math.PI/180, dLo=(b.lng-a.lng)*Math.PI/180;
@@ -411,12 +360,6 @@ function applyMode(){
 }
 $$('.m-btn').forEach(b=>b.onclick=()=>{ if(b.dataset.mode!==mode){ mode=b.dataset.mode; applyMode(); buzz(25);} });
 
-$('#meterChips').addEventListener('click', e=>{
-  const b=e.target.closest('.chip'); if(!b) return;
-  $$('#meterChips .chip').forEach(x=>x.classList.remove('on')); b.classList.add('on');
-  meterMin=+b.dataset.min;
-});
-
 $('#fPhoto').addEventListener('change', e=>{
   const f=e.target.files[0]; if(!f) return;
   const img=new Image(), rd=new FileReader();
@@ -443,13 +386,12 @@ function saveVehicle(coords){
   const v={ id:Date.now(), mode, type:m.icon,
     name:$('#fName').value.trim()||m.def, plate:$('#fPlate').value.trim().toUpperCase(),
     floor:$('#fFloor').value.trim(), spot:$('#fSpot').value.trim(), notes:$('#fNotes').value.trim(),
-    photo:photoData, coords, time:Date.now(),
-    meterEnd: meterMin? Date.now()+meterMin*60000 : null };
+    photo:photoData, coords, time:Date.now() };
   vehicles.unshift(v); store.set('vehicles',vehicles);
   photoData=null; $('#fPhoto').value='';
   ['fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).value='');
   render(); beep([660,880]); buzz(60);
-  toast('✅ '+m.label+' aparcado y guardado'+(v.meterEnd?' · ⏰ aviso en '+meterMin+' min':''));
+  toast('✅ '+m.label+' aparcado y guardado');
 }
 
 window._nav=id=>{ const v=vehicles.find(x=>x.id===id); if(v&&v.coords)
@@ -472,20 +414,6 @@ window._del=id=>{
       vehicles.unshift(back); store.set('vehicles',vehicles); store.set('history',history); render(); }
   });
 };
-window._meter=id=>{
-  const v=vehicles.find(x=>x.id===id); if(!v) return;
-  modal('<h3>⏰ Parquímetro · '+esc(v.name)+'</h3><p>¿Cuánto tiempo tienes pagado desde <b>ahora</b>? Avisaré '+settings.warn+' min antes.</p>'
-   +'<div class="chips" style="margin-bottom:16px">'+[15,30,60,90,120,180].map(m=>'<button class="chip" onclick="_setMeter('+id+','+m+')">'+(m<60?m+' min':(m/60)+' h')+'</button>').join('')
-   +(v.meterEnd?'<button class="chip" style="color:var(--red)" onclick="_setMeter('+id+',0)">Quitar aviso</button>':'')+'</div>'
-   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cerrar</button></div>');
-};
-window._setMeter=(id,min)=>{
-  const v=vehicles.find(x=>x.id===id); if(!v) return;
-  v.meterEnd = min? Date.now()+min*60000 : null;
-  alerted.delete(id+':warn'); alerted.delete(id+':end');
-  store.set('vehicles',vehicles); closeModal(); render();
-  toast(min?'⏰ Aviso activado: '+min+' min':'Aviso quitado');
-};
 window._edit=id=>{
   const v=vehicles.find(x=>x.id===id); if(!v) return;
   modal('<h3>✏️ Editar · '+esc(v.name)+'</h3>'
@@ -500,37 +428,9 @@ window._saveEdit=id=>{
   store.set('vehicles',vehicles); closeModal(); render(); toast('✏️ Actualizado');
 };
 
-$('#mbExtend').onclick=()=>{ const v=nextMeter(); if(v){ v.meterEnd=Math.max(Date.now(),v.meterEnd)+30*60000;
-  alerted.delete(v.id+':warn'); alerted.delete(v.id+':end'); store.set('vehicles',vehicles); render(); toast('⏰ +30 min añadidos'); } };
-$('#mbStop').onclick=()=>{ const v=nextMeter(); if(v){ v.meterEnd=null; store.set('vehicles',vehicles); render(); } };
-function nextMeter(){ return vehicles.filter(v=>v.meterEnd).sort((a,b)=>a.meterEnd-b.meterEnd)[0]; }
-
 function tick(){
   $('#clock').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   $$('.v-elapsed').forEach(el=>el.textContent=elapsed(+el.dataset.t));
-  $$('.v-meter').forEach(el=>{
-    const left=+el.dataset.end-Date.now();
-    el.textContent=(left<0?'⚠️ CADUCADO hace ':'⏰ quedan ')+fmtLeft(left);
-    el.classList.toggle('over',left<0);
-  });
-  const v=nextMeter(), banner=$('#meterBanner');
-  if(v){
-    const left=v.meterEnd-Date.now();
-    banner.classList.add('show');
-    $('#mbTime').textContent=fmtLeft(left);
-    $('#mbInfo').textContent=(left<0?'¡Ticket caducado! · ':'Parquímetro · ')+v.name;
-    $('#mbInner').classList.toggle('critical', left<settings.warn*60000);
-    if(left<settings.warn*60000 && left>0 && !alerted.has(v.id+':warn')){
-      alerted.add(v.id+':warn'); beep([880,880,660]); buzz([120,80,120]);
-      notify('⏰ Aparca2: quedan '+fmtLeft(left), 'El parquímetro de '+v.name+' caduca pronto.');
-      toast('⏰ ¡Quedan '+fmtLeft(left)+' de parquímetro!');
-    }
-    if(left<=0 && !alerted.has(v.id+':end')){
-      alerted.add(v.id+':end'); beep([988,784,988,784]); buzz([200,100,200,100,200]);
-      notify('🚨 Aparca2: ¡ticket caducado!', v.name+' — riesgo de multa.');
-      toast('🚨 ¡El ticket de '+v.name+' ha caducado!');
-    }
-  } else banner.classList.remove('show');
 }
 setInterval(tick,1000);
 
@@ -548,13 +448,11 @@ function render(){
         +'<div class="v-top"><div class="v-icon">'+v.type+'</div>'
         +'<div class="v-info"><h3>'+esc(v.name)+'</h3><small>'+md.label+(v.plate?' <span class="plate">· '+esc(v.plate)+'</span>':'')+'</small></div>'
         +'<div class="v-time"><b class="v-elapsed" data-t="'+v.time+'">'+elapsed(v.time)+'</b>'
-        +'<span>'+new Date(v.time).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</span>'
-        +(v.meterEnd?'<div class="v-meter" data-end="'+v.meterEnd+'"></div>':'')+'</div></div>'
+        +'<span>'+new Date(v.time).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></div></div>'
         +(v.photo?'<img class="v-photo" src="'+v.photo+'" alt="Foto del sitio">':'')
         +'<div class="v-details">'+meta+'</div>'
         +'<div class="v-actions">'
         +(v.coords?'<button class="btn btn-pri" onclick="_nav('+v.id+')">🧭 Llegar</button>':'')
-        +'<button class="btn" onclick="_meter('+v.id+')">⏰</button>'
         +'<button class="btn" onclick="_edit('+v.id+')">✏️</button>'
         +'<button class="btn" onclick="_share('+v.id+')">📤</button>'
         +'<button class="btn btn-del" onclick="_del('+v.id+')">✔ Recogido</button>'
@@ -656,22 +554,10 @@ $('#setSound').checked=settings.sound;
 $('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('settings',settings); if(settings.sound) beep([660]); };
 $('#setWake').checked=settings.wake;
 $('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings',settings); };
-$('#setWarn').value=settings.warn;
-$('#setWarn').onchange=e=>{ settings.warn=+e.target.value; store.set('settings',settings); };
-$('#setNotif').checked=settings.notif;
-$('#setNotif').onchange=async e=>{
-  if(e.target.checked){
-    if(!('Notification' in window)){ toast('Este navegador no soporta notificaciones'); e.target.checked=false; return; }
-    const r=await Notification.requestPermission();
-    if(r!=='granted'){ e.target.checked=false; toast('Permiso denegado'); return; }
-    settings.notif=true; notify('🅿️ Aparca2','¡Avisos activados! Te avisaré del parquímetro.');
-  } else settings.notif=false;
-  store.set('settings',settings);
-};
 
 $('#expJson').onclick=()=>{
   download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',
-    JSON.stringify({app:'Aparca2',version:4,exported:new Date().toISOString(),vehicles,history,trash,settings},null,1),'application/json');
+    JSON.stringify({app:'Aparca2',version:5,exported:new Date().toISOString(),vehicles,history,trash,settings},null,1),'application/json');
   toast('💾 Respaldo descargado. Guárdalo en tu nube.');
 };
 $('#impJson').onclick=()=>$('#impFile').click();
@@ -703,18 +589,6 @@ $('#expCsv').onclick=()=>{
     new Date(h.time).toLocaleString('es-ES'),new Date(h.end).toLocaleString('es-ES'),Math.round((h.end-h.time)/60000)]));
   download('aparca2-historial.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
   toast('📊 CSV listo para Excel');
-};
-$('#expIcs').onclick=()=>{
-  const act=vehicles.filter(v=>v.meterEnd);
-  if(!act.length){ toast('No hay parquímetros activos'); return; }
-  const fmt=t=>new Date(t).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
-  let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Aparca2//ES\r\n';
-  act.forEach(v=>{ ics+='BEGIN:VEVENT\r\nUID:'+v.id+'@aparca2\r\nDTSTAMP:'+fmt(Date.now())+'\r\nDTSTART:'+fmt(v.meterEnd-15*60000)
-    +'\r\nDTEND:'+fmt(v.meterEnd)+'\r\nSUMMARY:⏰ Parquímetro '+v.name+' caduca\r\nDESCRIPTION:Aparca2: vuelve al vehículo'
-    +(v.floor?' ('+v.floor+')':'')+'\r\nBEGIN:VALARM\r\nTRIGGER:-PT5M\r\nACTION:DISPLAY\r\nDESCRIPTION:Parquímetro\r\nEND:VALARM\r\nEND:VEVENT\r\n'; });
-  ics+='END:VCALENDAR';
-  download('aparca2-parquimetros.ics',ics,'text/calendar');
-  toast('📅 Abre el archivo para añadirlo a tu calendario');
 };
 function updateStorage(){
   let bytes=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('aparca2.')) bytes+=(localStorage.getItem(k)||'').length*2; } }catch(e){}
