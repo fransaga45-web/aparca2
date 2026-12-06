@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
 <title>Aparca2 · Coche y Moto, siempre localizados</title>
 <meta name="theme-color" content="#070B12">
 <meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, fotos, tiempo, brújula y copia de seguridad. Tus datos solo en tu móvil.">
@@ -37,6 +38,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   background-image:radial-gradient(55% 38% at 85% 0%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),radial-gradient(45% 35% at 5% 100%,rgba(61,220,132,.05),transparent 70%)}
 button,input,select{font-family:inherit;color:inherit;border:none;background:none}
 button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:#22314A;border-radius:4px}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 body[data-theme="light"] ::-webkit-scrollbar-thumb{background:#B9C6D9}
@@ -52,6 +54,7 @@ body[data-theme="red"] header{background:rgba(26,10,14,.9)}
 .brand small{display:block;font-family:var(--mono);font-size:.55rem;color:var(--muted);letter-spacing:2px;margin-top:2px}
 .h-right{margin-left:auto;display:flex;gap:7px;align-items:center}
 .clock{font-family:var(--mono);font-size:.75rem;color:var(--accent);padding:6px 11px;border:1px solid var(--border);border-radius:99px;background:var(--surface)}
+.ver-chip{font-family:var(--mono);font-size:.62rem;color:var(--dim);padding:5px 9px;border:1px dashed var(--border);border-radius:99px;background:var(--surface)}
 .ibtn{width:37px;height:37px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--muted);font-size:.95rem;transition:.2s}
 .ibtn:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:540px){.clock{display:none}.brand small{display:none}}
@@ -184,6 +187,9 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
 #photoModal.show{display:grid}
 #photoModal img{max-width:100%;max-height:90vh;border-radius:12px}
 #photoModal button{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem}
+@media(prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body data-theme="dark">
@@ -196,8 +202,9 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
   </div>
   <div class="h-right">
     <span class="clock" id="clock">--:--</span>
-    <button class="ibtn" id="themeBtn" title="Cambiar tema">🌙</button>
-    <button class="ibtn" id="settingsBtn" title="Ajustes y copias">⚙️</button>
+    <span class="ver-chip" id="verChip" title="Versión instalada">v…</span>
+    <button class="ibtn" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>
+    <button class="ibtn" id="settingsBtn" title="Ajustes y copias" aria-label="Ajustes">⚙️</button>
   </div>
 </header>
 
@@ -234,7 +241,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
         <div class="comp-data"><b id="compDist">— m</b><p id="compStatus">Activa la brújula y camina siguiendo la flecha.</p>
           <button class="btn" id="compBtn" style="margin-top:8px">🧭 Activar brújula</button></div>
       </div>
-      <select class="comp-sel" id="compTarget"></select>
+      <select class="comp-sel" id="compTarget" aria-label="Vehículo destino"></select>
     </section>
 
     <section class="card">
@@ -278,6 +285,14 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
     <div class="set-row"><span>Pantalla siempre activa<small>Mientras usas la brújula</small></span><label class="toggle"><input type="checkbox" id="setWake"><i></i></label></div>
   </div>
 
+  <div class="set-section"><h3>🔄 Versión y actualización</h3>
+    <div class="set-row"><span>Versión instalada<small id="verTxt">…</small></span></div>
+    <div class="set-btns">
+      <button class="s-btn" id="forceUpdate">🔄 Forzar actualización (borra caché)</button>
+    </div>
+    <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Si alguna vez ves una versión antigua, pulsa este botón: limpia la caché y recarga lo último publicado.</p>
+  </div>
+
   <div class="set-section"><h3>💾 Copia de seguridad</h3>
     <div class="set-btns">
       <button class="s-btn" id="expJson">⬇️ Exportar todo (respaldo)</button>
@@ -305,23 +320,31 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p>
   </div>
 
-  <p class="about">Aparca2 v7.0 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
+  <p class="about">Aparca2 v7.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
 </aside>
 
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
-<div id="toast"></div>
-<div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')">✕</button><img id="photoModalImg" alt=""></div>
-<footer>Aparca2 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
+<footer>Aparca2 v7.1 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
+const APP_VERSION = '7.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const store = {
   get(k,d){ try{ return JSON.parse(localStorage.getItem('aparca2.'+k)) ?? d }catch(e){ return d } },
   set(k,v){ try{ localStorage.setItem('aparca2.'+k, JSON.stringify(v)); return true }catch(e){ toast('⚠️ Almacenamiento lleno. Exporta y borra fotos antiguas.'); return false } }
 };
+try{
+  const vk='aparca2.appver';
+  if(localStorage.getItem(vk)!==APP_VERSION){
+    localStorage.setItem(vk,APP_VERSION);
+    if('caches' in window) caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{});
+  }
+}catch(e){}
 try{
   if(!localStorage.getItem('aparca2.vehicles')){
     for(const old of ['anchor','kokopark','parkspot']){
@@ -422,8 +445,8 @@ $$('#themeOptions .theme-opt').forEach(b=>b.onclick=()=>{
 function renderPhotoGrid(){
   const g = $('#photoGrid');
   g.innerHTML = currentPhotos.map((p,i)=>
-    '<div class="photo-thumb"><img src="'+p+'" onclick="showPhoto('+i+')"><div class="rm" onclick="removePhoto('+i+')">✕</div></div>'
-  ).join('') + '<div class="photo-add" onclick="$(\'#fPhoto\').click()">+</div>';
+    '<div class="photo-thumb"><img src="'+p+'" alt="Foto '+ (i+1) +'" onclick="showPhoto('+i+')"><div class="rm" onclick="removePhoto('+i+')" role="button" aria-label="Quitar foto">✕</div></div>'
+  ).join('') + '<div class="photo-add" onclick="$(\'#fPhoto\').click()" role="button" aria-label="Añadir fotos">+</div>';
 }
 window.showPhoto = i => { $('#photoModalImg').src = currentPhotos[i]; $('#photoModal').classList.add('show'); };
 window.removePhoto = i => { currentPhotos.splice(i,1); renderPhotoGrid(); saveDraft(); };
@@ -570,7 +593,7 @@ function render(){
       const meta=[v.floor&&'🏢 <b>'+esc(v.floor)+'</b>', v.spot&&'🔢 Plaza <b>'+esc(v.spot)+'</b>',
         v.notes&&'📝 '+esc(v.notes), v.coords?'🛰️ GPS ±'+v.coords.acc+' m':'📵 Sin GPS'].filter(Boolean).join(' · ');
       const weatherHtml = v.weather ? '<span class="v-weather">'+v.weather.icon+' '+v.weather.temp+'°C · 💨'+v.weather.wind+'km/h</span>' : '';
-      const photosHtml = v.photos && v.photos.length ? '<div class="v-photos">'+v.photos.map((p,i)=>'<img src="'+p+'" onclick="showPhotoFull('+v.id+','+i+')">').join('')+'</div>' : '';
+      const photosHtml = v.photos && v.photos.length ? '<div class="v-photos">'+v.photos.map((p,i)=>'<img src="'+p+'" alt="Foto '+ (i+1) +' de '+esc(v.name)+'" onclick="showPhotoFull('+v.id+','+i+')">').join('')+'</div>' : '';
       return '<article class="v-item" style="--vc:'+md.color+'">'
         +'<div class="v-top"><div class="v-icon">'+v.type+'</div>'
         +'<div class="v-info"><h3>'+esc(v.name)+'</h3><small>'+md.label+(v.plate?' <span class="plate">· '+esc(v.plate)+'</span>':'')+weatherHtml+'</small></div>'
@@ -686,6 +709,15 @@ $('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('setting
 $('#setWake').checked=settings.wake;
 $('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings',settings); };
 
+$('#forceUpdate').onclick=async ()=>{
+  toast('🔄 Limpiando caché y recargando…');
+  try{
+    if('caches' in window){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }
+    if('serviceWorker' in navigator){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); }
+  }catch(e){}
+  setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()), 400);
+};
+
 $('#expJson').onclick=()=>{
   download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',
     JSON.stringify({app:'Aparca2',version:7,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts},null,1),'application/json');
@@ -776,9 +808,19 @@ function netBadge(){ $('#offlineBadge').classList.toggle('show',!navigator.onLin
 addEventListener('online',netBadge); addEventListener('offline',netBadge); netBadge();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/' }).catch(() => {});
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/', updateViaCache: 'none' })
+    .then(reg => { reg.update().catch(()=>{}); })
+    .catch(() => {});
 }
 
+$('#verChip').textContent = 'v' + APP_VERSION;
+$('#verTxt').textContent = 'Aparca2 v' + APP_VERSION + ' · fotos, tiempo y temas activos';
 applyTheme();
 applyMode();
 render();
