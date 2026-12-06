@@ -586,6 +586,7 @@ function render(){
 
 function renderMap(){
   const wc=vehicles.filter(v=>v.coords);
+  setTimeout(()=>{ if(map) map.invalidateSize(); }, 500);
   if(typeof L==='undefined'){ const el=$('#map');
     if(el && !el.classList.contains('map-offline')) el.outerHTML='<div class="map-offline" id="map">🗺️ El mapa necesita internet.<br>Todo lo demás funciona sin conexión.</div>';
     return; }
