@@ -1,5 +1,5 @@
-const CACHE = 'aparca2-v7';
-const SHELL = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE = 'aparca2-v71';
+const SHELL = ['./manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -17,17 +17,22 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== location.origin) return; // mapas, Leaflet, fuentes y tiempo: siempre red directa
-  if (e.request.mode === 'navigate') {
+  if (url.origin !== location.origin) return; // mapas, Leaflet, fuentes y tiempo: red directa siempre
+
+  const isShell = e.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('index.html');
+  if (isShell) {
     e.respondWith(
-      fetch(e.request).then(res => {
-        const cl = res.clone();
-        caches.open(CACHE).then(c => c.put('./index.html', cl));
+      fetch(e.request, { cache: 'no-store' }).then(res => {
+        if (res && res.status === 200) {
+          const cl = res.clone();
+          caches.open(CACHE).then(c => c.put('./index.html', cl));
+        }
         return res;
-      }).catch(() => caches.match('./index.html'))
+      }).catch(() => caches.match('./index.html').then(hit => hit || caches.match('./')))
     );
     return;
   }
+
   e.respondWith(
     caches.match(e.request).then(hit => {
       const net = fetch(e.request).then(res => {
