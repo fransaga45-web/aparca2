@@ -21,15 +21,21 @@
   --disp:"Space Grotesk",system-ui,sans-serif; --font:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
+body.light{
+  --bg:#F5F7FA; --surface:#FFFFFF; --surface2:#F0F3F8; --border:rgba(30,60,110,.14);
+  --text:#101B2E; --muted:#4E6076; --dim:#8494AB;
+}
 body.moto{--accent:#FFB020; --accent2:#FF7A3D}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;transition:background .3s;
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;transition:background .3s,color .3s;
   background-image:radial-gradient(55% 38% at 85% 0%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),radial-gradient(45% 35% at 5% 100%,rgba(61,220,132,.05),transparent 70%)}
 button,input,select{font-family:inherit;color:inherit;border:none;background:none}
 button{cursor:pointer}
 ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#22314A;border-radius:4px}
+body.light ::-webkit-scrollbar-thumb{background:#B9C6D9}
 header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:11px;padding:12px clamp(14px,4vw,30px);
   background:rgba(7,11,18,.87);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+body.light header{background:rgba(245,247,250,.9)}
 .logo-svg{width:42px;height:42px;flex-shrink:0;filter:drop-shadow(0 3px 12px color-mix(in srgb,var(--accent) 35%,transparent));transition:filter .3s}
 .brand h1{font-family:var(--disp);font-weight:700;font-size:1.22rem;letter-spacing:-.4px;line-height:1.05}
 .brand h1 .two{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;margin-left:2px;
@@ -112,6 +118,7 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .hist-row:last-child{border:none}
 .hist-row .ht{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--dim)}
 #overlay{position:fixed;inset:0;background:rgba(3,6,12,.65);z-index:90;opacity:0;pointer-events:none;transition:.3s}
+body.light #overlay{background:rgba(200,210,230,.6)}
 #overlay.show{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);z-index:95;background:var(--surface);border-left:1px solid var(--border);
   transform:translateX(100%);transition:transform .3s var(--ease);overflow-y:auto;padding:22px}
@@ -136,6 +143,7 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .storage-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .3s}
 .about{font-size:.66rem;color:var(--dim);text-align:center;margin-top:15px;line-height:1.7}
 #modal{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(3,6,12,.72);padding:18px}
+body.light #modal{background:rgba(200,210,230,.7)}
 #modal.show{display:grid}
 .m-box{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:22px;max-width:410px;width:100%;max-height:82vh;overflow-y:auto;animation:pop .22s var(--ease)}
 .m-box h3{font-family:var(--disp);font-size:1rem;margin-bottom:10px}
@@ -148,6 +156,7 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 #offlineBadge{display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:60;background:var(--surface);border:1px solid var(--amber);color:var(--amber);font-size:.68rem;font-family:var(--mono);padding:4px 13px;border-radius:99px}
 #offlineBadge.show{display:block}
 footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font-size:.62rem;color:var(--dim);background:rgba(7,11,18,.92);border-top:1px solid var(--border);z-index:40}
+body.light footer{background:rgba(245,247,250,.95)}
 </style>
 </head>
 <body>
@@ -168,6 +177,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   </div>
   <div class="h-right">
     <span class="clock" id="clock">--:--</span>
+    <button class="ibtn" id="themeBtn" title="Cambiar tema">🌙</button>
     <button class="ibtn" id="settingsBtn" title="Ajustes y copias">⚙️</button>
   </div>
 </header>
@@ -232,6 +242,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   <h2>⚙️ Ajustes <button id="drawerClose" aria-label="Cerrar">✕</button></h2>
 
   <div class="set-section"><h3>Preferencias</h3>
+    <div class="set-row"><span>Tema claro<small>Cambia entre modo oscuro y claro</small></span><label class="toggle"><input type="checkbox" id="setTheme"><i></i></label></div>
     <div class="set-row"><span>Sonido y vibración<small>Avisos al guardar</small></span><label class="toggle"><input type="checkbox" id="setSound" checked><i></i></label></div>
     <div class="set-row"><span>Pantalla siempre activa<small>Mientras usas la brújula</small></span><label class="toggle"><input type="checkbox" id="setWake"><i></i></label></div>
   </div>
@@ -263,7 +274,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p>
   </div>
 
-  <p class="about">Aparca2 v5.0 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · GPS requiere HTTPS</p>
+  <p class="about">Aparca2 v5.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · GPS requiere HTTPS</p>
 </aside>
 
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
@@ -295,8 +306,13 @@ try{
 let vehicles = store.get('vehicles', []);
 let history  = store.get('history', []);
 let trash    = store.get('trash', []);
-let settings = Object.assign({sound:true, wake:false}, store.get('settings',{}));
+let settings = Object.assign({sound:true, wake:false, theme:'dark'}, store.get('settings',{}));
 let mode = store.get('mode','coche');
+// Borradores por tipo de vehículo (guarda nombre, matrícula, planta, plaza, notas)
+let drafts = store.get('drafts', {
+  coche:{name:'',plate:'',floor:'',spot:'',notes:''},
+  moto:{name:'',plate:'',floor:'',spot:'',notes:''}
+});
 const MODES = { coche:{icon:'🚗',label:'Coche',color:'#4CC3FF',def:'Mi coche'}, moto:{icon:'🏍️',label:'Moto',color:'#FFB020',def:'Mi moto'} };
 let photoData=null, map=null, markers=[], meMarker=null, meWatch=null;
 let compassOn=false, myPos=null, heading=null, wakeLock=null, deferredInstall=null;
@@ -350,6 +366,47 @@ function closeModal(){ $('#modal').classList.remove('show'); }
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 window.closeModal=closeModal;
 
+/* ===== TEMA CLARO/OSCURO ===== */
+function applyTheme(){
+  const light = settings.theme==='light';
+  document.body.classList.toggle('light', light);
+  $('#themeBtn').textContent = light ? '☀️' : '🌙';
+  $('#setTheme').checked = light;
+  document.querySelector('meta[name=theme-color]').content = light ? '#F5F7FA' : '#070B12';
+}
+$('#themeBtn').onclick=()=>{
+  settings.theme = settings.theme==='light' ? 'dark' : 'light';
+  store.set('settings',settings);
+  applyTheme();
+  beep([660]);
+};
+$('#setTheme').onchange=e=>{
+  settings.theme = e.target.checked ? 'light' : 'dark';
+  store.set('settings',settings);
+  applyTheme();
+};
+
+/* ===== MODO COCHE/MOTO (con borradores) ===== */
+function saveDraft(){
+  // Guarda lo que hay en los campos en el borrador del modo actual
+  drafts[mode] = {
+    name: $('#fName').value,
+    plate: $('#fPlate').value,
+    floor: $('#fFloor').value,
+    spot: $('#fSpot').value,
+    notes: $('#fNotes').value
+  };
+  store.set('drafts', drafts);
+}
+function restoreDraft(){
+  // Rellena los campos con el borrador del modo actual
+  const d = drafts[mode] || {};
+  $('#fName').value = d.name || '';
+  $('#fPlate').value = d.plate || '';
+  $('#fFloor').value = d.floor || '';
+  $('#fSpot').value = d.spot || '';
+  $('#fNotes').value = d.notes || '';
+}
 function applyMode(){
   const m=MODES[mode];
   document.body.classList.toggle('moto', mode==='moto');
@@ -357,8 +414,20 @@ function applyMode(){
   $('#parkBtn').innerHTML=m.icon+' Aparcar mi '+m.label.toLowerCase()+' aquí';
   $('#fName').placeholder=m.def;
   store.set('mode',mode);
+  restoreDraft();
 }
-$$('.m-btn').forEach(b=>b.onclick=()=>{ if(b.dataset.mode!==mode){ mode=b.dataset.mode; applyMode(); buzz(25);} });
+$$('.m-btn').forEach(b=>b.onclick=()=>{
+  if(b.dataset.mode!==mode){
+    saveDraft();  // guarda lo del modo actual antes de cambiar
+    mode=b.dataset.mode;
+    applyMode();  // aplica el nuevo modo y restaura su borrador
+    buzz(25);
+  }
+});
+// Guardar borrador mientras escribes (por si cambias de modo sin pulsar el botón)
+['fName','fPlate','fFloor','fSpot','fNotes'].forEach(id=>{
+  $('#'+id).addEventListener('input', saveDraft);
+});
 
 $('#fPhoto').addEventListener('change', e=>{
   const f=e.target.files[0]; if(!f) return;
@@ -389,6 +458,9 @@ function saveVehicle(coords){
     photo:photoData, coords, time:Date.now() };
   vehicles.unshift(v); store.set('vehicles',vehicles);
   photoData=null; $('#fPhoto').value='';
+  // Limpiar borrador del modo actual tras guardar
+  drafts[mode] = {name:'',plate:'',floor:'',spot:'',notes:''};
+  store.set('drafts', drafts);
   ['fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).value='');
   render(); beep([660,880]); buzz(60);
   toast('✅ '+m.label+' aparcado y guardado');
@@ -557,7 +629,7 @@ $('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings'
 
 $('#expJson').onclick=()=>{
   download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',
-    JSON.stringify({app:'Aparca2',version:5,exported:new Date().toISOString(),vehicles,history,trash,settings},null,1),'application/json');
+    JSON.stringify({app:'Aparca2',version:5,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts},null,1),'application/json');
   toast('💾 Respaldo descargado. Guárdalo en tu nube.');
 };
 $('#impJson').onclick=()=>$('#impFile').click();
@@ -571,6 +643,7 @@ $('#impFile').onchange=e=>{
        +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'
        +'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');
       $('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];
+        if(d.drafts) drafts=d.drafts;
         persistAll(); closeModal(); render(); toast('✅ Respaldo restaurado'); };
       $('#impMerge').onclick=()=>{
         const ids=new Set(vehicles.map(v=>v.id));
@@ -578,11 +651,12 @@ $('#impFile').onchange=e=>{
         const hids=new Set(history.map(h=>h.id));
         (d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });
         history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);
+        if(d.drafts) Object.assign(drafts, d.drafts);
         persistAll(); closeModal(); render(); toast('✅ Datos combinados'); };
     }catch(err){ toast('⚠️ Archivo no válido'); } };
   rd.readAsText(f); e.target.value='';
 };
-function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); }
+function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); }
 $('#expCsv').onclick=()=>{
   const rows=[['tipo','nombre','matricula','planta','plaza','notas','inicio','fin','minutos']];
   history.forEach(h=>rows.push([h.type,h.name,h.plate||'',h.floor||'',h.spot||'',h.notes||'',
@@ -621,7 +695,7 @@ $('#wipeAll').onclick=()=>{
    +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Sí, borrar todo</button></div>');
   $('#okWipeA').onclick=()=>{
     if(!confirm('Última confirmación: ¿borrar todos los datos de Aparca2?')) return;
-    vehicles=[]; history=[]; trash=[]; persistAll(); closeModal(); render(); toast('☢️ Datos borrados');
+    vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}}; persistAll(); closeModal(); render(); toast('☢️ Datos borrados');
   };
 };
 trash=trash.filter(t=>Date.now()-t.deleted<30*86400000); store.set('trash',trash);
@@ -642,12 +716,14 @@ $('#shareAppBtn').onclick=async ()=>{
 function netBadge(){ $('#offlineBadge').classList.toggle('show',!navigator.onLine); }
 addEventListener('online',netBadge); addEventListener('offline',netBadge); netBadge();
 
-/* ===== PWA: archivos reales (compatible PWABuilder) ===== */
+/* ===== PWA ===== */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/' }).catch(() => {});
 }
 
-applyMode(); render();
+applyTheme();
+applyMode();
+render();
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
 </script>
 </body>
