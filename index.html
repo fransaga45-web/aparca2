@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Aparca2 · Coche y Moto, siempre localizados</title>
 <meta name="theme-color" content="#070B12">
-<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, foto, brújula y copia de seguridad. Tus datos solo en tu móvil.">
+<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, fotos, tiempo, brújula y copia de seguridad.">
 <link rel="manifest" href="/aparca2/manifest.json">
-<link rel="icon" type="image/svg+xml" href="/aparca2/icon.svg">
-<link rel="apple-touch-icon" href="/aparca2/icon-192.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -21,22 +21,26 @@
   --disp:"Space Grotesk",system-ui,sans-serif; --font:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",monospace;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
-body.light{
-  --bg:#F5F7FA; --surface:#FFFFFF; --surface2:#F0F3F8; --border:rgba(30,60,110,.14);
-  --text:#101B2E; --muted:#4E6076; --dim:#8494AB;
+body[data-theme="light"]{--bg:#F5F7FA;--surface:#FFFFFF;--surface2:#F0F3F8;--border:rgba(30,60,110,.14);--text:#101B2E;--muted:#4E6076;--dim:#8494AB}
+body[data-theme="blue"]{--bg:#0A1628;--surface:#0F2040;--surface2:#152A50;--border:rgba(100,160,255,.18);--text:#E8F0FF;--muted:#8BA8D0;--dim:#5570A0;--accent:#5B9BFF;--accent2:#7FB8FF}
+body[data-theme="red"]{--bg:#1A0A0E;--surface:#2A1018;--surface2:#3A1820;--border:rgba(255,100,130,.18);--text:#FFE8EC;--muted:#D08B9A;--dim:#A05565;--accent:#FF5B7B;--accent2:#FF8BA0}
+@media(prefers-color-scheme: light){
+  body[data-theme="auto"]{--bg:#F5F7FA;--surface:#FFFFFF;--surface2:#F0F3F8;--border:rgba(30,60,110,.14);--text:#101B2E;--muted:#4E6076;--dim:#8494AB}
 }
-body.moto{--accent:#FFB020; --accent2:#FF7A3D}
+body.moto{--accent:#FFB020;--accent2:#FF7A3D}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;transition:background .3s,color .3s;
   background-image:radial-gradient(55% 38% at 85% 0%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),radial-gradient(45% 35% at 5% 100%,rgba(61,220,132,.05),transparent 70%)}
 button,input,select{font-family:inherit;color:inherit;border:none;background:none}
 button{cursor:pointer}
 ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#22314A;border-radius:4px}
-body.light ::-webkit-scrollbar-thumb{background:#B9C6D9}
+body[data-theme="light"] ::-webkit-scrollbar-thumb{background:#B9C6D9}
 header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:11px;padding:12px clamp(14px,4vw,30px);
   background:rgba(7,11,18,.87);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-body.light header{background:rgba(245,247,250,.9)}
-.logo-svg{width:42px;height:42px;flex-shrink:0;filter:drop-shadow(0 3px 12px color-mix(in srgb,var(--accent) 35%,transparent));transition:filter .3s}
+body[data-theme="light"] header{background:rgba(245,247,250,.9)}
+body[data-theme="blue"] header{background:rgba(10,22,40,.9)}
+body[data-theme="red"] header{background:rgba(26,10,14,.9)}
+.logo-svg{width:42px;height:42px;flex-shrink:0;display:block;filter:drop-shadow(0 3px 12px color-mix(in srgb,var(--accent) 35%,transparent));transition:filter .3s}
 .brand h1{font-family:var(--disp);font-weight:700;font-size:1.22rem;letter-spacing:-.4px;line-height:1.05}
 .brand h1 .two{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;margin-left:2px;
   background:linear-gradient(135deg,var(--accent),var(--accent2));color:#070B12;font-size:.95rem;vertical-align:2px;transition:.3s}
@@ -76,6 +80,12 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .field input,.field select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-size:.9rem;transition:.2s}
 .field input:focus,.field select:focus{outline:none;border-color:var(--accent)}
 .field.full{grid-column:1/-1}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}
+.photo-thumb{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;border:1px solid var(--border);background:var(--surface2)}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.photo-thumb .rm{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(255,77,109,.9);color:#fff;font-size:.7rem;display:grid;place-items:center;cursor:pointer}
+.photo-add{aspect-ratio:1;border:2px dashed var(--border);border-radius:9px;display:grid;place-items:center;color:var(--muted);font-size:1.5rem;cursor:pointer;background:var(--surface2)}
+.photo-add:hover{border-color:var(--accent);color:var(--accent)}
 #map{height:290px;border-radius:13px;border:1px solid var(--border);z-index:1;background:var(--surface2)}
 .map-offline{height:290px;border-radius:13px;border:1px dashed var(--border);display:grid;place-items:center;color:var(--dim);font-size:.8rem;text-align:center;padding:20px}
 #compassCard{display:none}
@@ -99,9 +109,11 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .v-time{text-align:right;margin-left:auto}
 .v-time b{font-family:var(--mono);font-size:.88rem;display:block;color:var(--green)}
 .v-time span{font-size:.6rem;color:var(--dim)}
+.v-weather{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;color:var(--muted);margin-left:6px;background:var(--surface);padding:3px 8px;border-radius:99px;border:1px solid var(--border)}
 .v-details{font-size:.76rem;color:var(--muted);margin-bottom:10px;line-height:1.6}
 .v-details b{color:var(--text);font-weight:600}
-.v-photo{width:100%;max-height:145px;object-fit:cover;border-radius:9px;margin-bottom:10px;border:1px solid var(--border)}
+.v-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-bottom:10px}
+.v-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;border:1px solid var(--border);cursor:pointer}
 .v-actions{display:flex;gap:6px;flex-wrap:wrap}
 .btn{padding:8px 13px;border-radius:8px;font-size:.76rem;font-weight:600;border:1px solid var(--border);background:var(--surface);transition:.15s;display:inline-flex;align-items:center;gap:5px}
 .btn:hover{border-color:var(--text);transform:translateY(-1px)}
@@ -118,7 +130,7 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .hist-row:last-child{border:none}
 .hist-row .ht{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--dim)}
 #overlay{position:fixed;inset:0;background:rgba(3,6,12,.65);z-index:90;opacity:0;pointer-events:none;transition:.3s}
-body.light #overlay{background:rgba(200,210,230,.6)}
+body[data-theme="light"] #overlay{background:rgba(200,210,230,.6)}
 #overlay.show{opacity:1;pointer-events:auto}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);z-index:95;background:var(--surface);border-left:1px solid var(--border);
   transform:translateX(100%);transition:transform .3s var(--ease);overflow-y:auto;padding:22px}
@@ -135,6 +147,10 @@ body.light #overlay{background:rgba(200,210,230,.6)}
 .toggle i::after{content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:var(--dim);transition:.2s}
 .toggle input:checked+i{background:color-mix(in srgb,var(--accent) 25%,var(--surface2));border-color:var(--accent)}
 .toggle input:checked+i::after{left:21px;background:var(--accent)}
+.theme-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
+.theme-opt{padding:9px 6px;border-radius:9px;border:2px solid var(--border);background:var(--surface2);text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s}
+.theme-opt.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface2))}
+.theme-opt:hover{border-color:var(--accent)}
 .set-btns{display:flex;flex-direction:column;gap:7px}
 .s-btn{width:100%;text-align:left;padding:11px 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);font-size:.82rem;font-weight:500;transition:.15s;display:flex;gap:8px;align-items:center}
 .s-btn:hover{border-color:var(--accent)}
@@ -143,7 +159,7 @@ body.light #overlay{background:rgba(200,210,230,.6)}
 .storage-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .3s}
 .about{font-size:.66rem;color:var(--dim);text-align:center;margin-top:15px;line-height:1.7}
 #modal{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(3,6,12,.72);padding:18px}
-body.light #modal{background:rgba(200,210,230,.7)}
+body[data-theme="light"] #modal{background:rgba(200,210,230,.7)}
 #modal.show{display:grid}
 .m-box{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:22px;max-width:410px;width:100%;max-height:82vh;overflow-y:auto;animation:pop .22s var(--ease)}
 .m-box h3{font-family:var(--disp);font-size:1rem;margin-bottom:10px}
@@ -156,21 +172,19 @@ body.light #modal{background:rgba(200,210,230,.7)}
 #offlineBadge{display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:60;background:var(--surface);border:1px solid var(--amber);color:var(--amber);font-size:.68rem;font-family:var(--mono);padding:4px 13px;border-radius:99px}
 #offlineBadge.show{display:block}
 footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font-size:.62rem;color:var(--dim);background:rgba(7,11,18,.92);border-top:1px solid var(--border);z-index:40}
-body.light footer{background:rgba(245,247,250,.95)}
+body[data-theme="light"] footer{background:rgba(245,247,250,.95)}
+body[data-theme="blue"] footer{background:rgba(10,22,40,.95)}
+body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
+#photoModal{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(0,0,0,.92);padding:18px}
+#photoModal.show{display:grid}
+#photoModal img{max-width:100%;max-height:90vh;border-radius:12px}
+#photoModal button{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem}
 </style>
 </head>
-<body>
+<body data-theme="dark">
 
 <header>
-  <svg class="logo-svg" viewBox="0 0 64 64" aria-label="Logo Aparca2">
-    <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4CC3FF"/><stop offset="1" stop-color="#3DDC84"/></linearGradient></defs>
-    <rect width="64" height="64" rx="15" fill="#0D1420"/>
-    <rect width="64" height="64" rx="15" fill="none" stroke="url(#lg)" stroke-opacity=".3" stroke-width="1.5"/>
-    <path d="M30 9c-8.8 0-16 7-16 15.6C14 36 30 54 30 54s16-18 16-29.4C46 16 38.8 9 30 9z" fill="url(#lg)"/>
-    <text x="30" y="31" font-family="Space Grotesk, Arial, sans-serif" font-weight="700" font-size="17" fill="#070B12" text-anchor="middle">P</text>
-    <circle cx="49" cy="47" r="12" fill="#FFB020"/>
-    <text x="49" y="52.5" font-family="Space Grotesk, Arial, sans-serif" font-weight="700" font-size="15" fill="#070B12" text-anchor="middle">2</text>
-  </svg>
+  <img class="logo-svg" src="icon.svg" alt="Logo Aparca2" width="42" height="42">
   <div class="brand">
     <h1>Aparca<span class="two">2</span></h1>
     <small>COCHE Y MOTO · SIEMPRE LOCALIZADOS</small>
@@ -200,7 +214,10 @@ body.light footer{background:rgba(245,247,250,.95)}
       <div class="field"><label>Planta / zona</label><input id="fFloor" placeholder="Planta -2, zona B" maxlength="30"></div>
       <div class="field"><label>Nº de plaza</label><input id="fSpot" placeholder="147" maxlength="10"></div>
       <div class="field full"><label>Notas</label><input id="fNotes" placeholder="Junto al ascensor, columna azul…" maxlength="80"></div>
-      <div class="field full"><label>Foto del sitio (opcional)</label><input type="file" id="fPhoto" accept="image/*" capture="environment" style="font-size:.78rem;color:var(--muted)"></div>
+      <div class="field full"><label>📷 Fotos del sitio (varias)</label>
+        <input type="file" id="fPhoto" accept="image/*" capture="environment" multiple style="font-size:.78rem;color:var(--muted)">
+        <div class="photo-grid" id="photoGrid"></div>
+      </div>
     </div>
   </section>
 
@@ -241,8 +258,17 @@ body.light footer{background:rgba(245,247,250,.95)}
 <aside id="drawer" aria-label="Ajustes">
   <h2>⚙️ Ajustes <button id="drawerClose" aria-label="Cerrar">✕</button></h2>
 
+  <div class="set-section"><h3>🎨 Tema</h3>
+    <div class="theme-options" id="themeOptions">
+      <button class="theme-opt" data-theme="dark">🌙 Oscuro</button>
+      <button class="theme-opt" data-theme="light">☀️ Claro</button>
+      <button class="theme-opt" data-theme="blue">💙 Azul</button>
+      <button class="theme-opt" data-theme="red">❤️ Rojo</button>
+      <button class="theme-opt" data-theme="auto">🔄 Auto</button>
+    </div>
+  </div>
+
   <div class="set-section"><h3>Preferencias</h3>
-    <div class="set-row"><span>Tema claro<small>Cambia entre modo oscuro y claro</small></span><label class="toggle"><input type="checkbox" id="setTheme"><i></i></label></div>
     <div class="set-row"><span>Sonido y vibración<small>Avisos al guardar</small></span><label class="toggle"><input type="checkbox" id="setSound" checked><i></i></label></div>
     <div class="set-row"><span>Pantalla siempre activa<small>Mientras usas la brújula</small></span><label class="toggle"><input type="checkbox" id="setWake"><i></i></label></div>
   </div>
@@ -274,11 +300,12 @@ body.light footer{background:rgba(245,247,250,.95)}
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p>
   </div>
 
-  <p class="about">Aparca2 v5.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · GPS requiere HTTPS</p>
+  <p class="about">Aparca2 v6.2 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
 </aside>
 
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast"></div>
+<div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')">✕</button><img id="photoModalImg" alt=""></div>
 <footer>Aparca2 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -308,13 +335,13 @@ let history  = store.get('history', []);
 let trash    = store.get('trash', []);
 let settings = Object.assign({sound:true, wake:false, theme:'dark'}, store.get('settings',{}));
 let mode = store.get('mode','coche');
-// Borradores por tipo de vehículo (guarda nombre, matrícula, planta, plaza, notas)
 let drafts = store.get('drafts', {
-  coche:{name:'',plate:'',floor:'',spot:'',notes:''},
-  moto:{name:'',plate:'',floor:'',spot:'',notes:''}
+  coche:{name:'',plate:'',floor:'',spot:'',notes:'',photos:[]},
+  moto:{name:'',plate:'',floor:'',spot:'',notes:'',photos:[]}
 });
 const MODES = { coche:{icon:'🚗',label:'Coche',color:'#4CC3FF',def:'Mi coche'}, moto:{icon:'🏍️',label:'Moto',color:'#FFB020',def:'Mi moto'} };
-let photoData=null, map=null, markers=[], meMarker=null, meWatch=null;
+let currentPhotos = [];
+let map=null, markers=[], meMarker=null, meWatch=null;
 let compassOn=false, myPos=null, heading=null, wakeLock=null, deferredInstall=null;
 
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
@@ -366,46 +393,71 @@ function closeModal(){ $('#modal').classList.remove('show'); }
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 window.closeModal=closeModal;
 
-/* ===== TEMA CLARO/OSCURO ===== */
+/* ===== TEMA ===== */
 function applyTheme(){
-  const light = settings.theme==='light';
-  document.body.classList.toggle('light', light);
-  $('#themeBtn').textContent = light ? '☀️' : '🌙';
-  $('#setTheme').checked = light;
-  document.querySelector('meta[name=theme-color]').content = light ? '#F5F7FA' : '#070B12';
+  const t = settings.theme || 'dark';
+  document.body.setAttribute('data-theme', t);
+  const icons = {dark:'🌙',light:'☀️',blue:'💙',red:'❤️',auto:'🔄'};
+  $('#themeBtn').textContent = icons[t] || '🌙';
+  $$('#themeOptions .theme-opt').forEach(b=>b.classList.toggle('on', b.dataset.theme===t));
+  const colors = {dark:'#070B12',light:'#F5F7FA',blue:'#0A1628',red:'#1A0A0E'};
+  document.querySelector('meta[name=theme-color]').content = colors[t] || '#070B12';
 }
 $('#themeBtn').onclick=()=>{
-  settings.theme = settings.theme==='light' ? 'dark' : 'light';
-  store.set('settings',settings);
-  applyTheme();
-  beep([660]);
+  const order=['dark','light','blue','red','auto'];
+  const i=order.indexOf(settings.theme);
+  settings.theme=order[(i+1)%order.length];
+  store.set('settings',settings); applyTheme(); beep([660]);
 };
-$('#setTheme').onchange=e=>{
-  settings.theme = e.target.checked ? 'light' : 'dark';
-  store.set('settings',settings);
-  applyTheme();
-};
+$$('#themeOptions .theme-opt').forEach(b=>b.onclick=()=>{
+  settings.theme=b.dataset.theme; store.set('settings',settings); applyTheme(); beep([660]);
+});
+
+/* ===== FOTOS MÚLTIPLES ===== */
+function renderPhotoGrid(){
+  const g = $('#photoGrid');
+  g.innerHTML = currentPhotos.map((p,i)=>
+    '<div class="photo-thumb"><img src="'+p+'" onclick="showPhoto('+i+')"><div class="rm" onclick="removePhoto('+i+')">✕</div></div>'
+  ).join('') + '<div class="photo-add" onclick="$(\'#fPhoto\').click()">+</div>';
+}
+window.showPhoto = i => { $('#photoModalImg').src = currentPhotos[i]; $('#photoModal').classList.add('show'); };
+window.removePhoto = i => { currentPhotos.splice(i,1); renderPhotoGrid(); saveDraft(); };
+$('#fPhoto').addEventListener('change', e=>{
+  const files = [...e.target.files];
+  if(!files.length) return;
+  let pending = files.length;
+  files.forEach(f=>{
+    const img=new Image(), rd=new FileReader();
+    rd.onload=()=>{ img.onload=()=>{
+      const c=document.createElement('canvas'), max=700, r=Math.min(1,max/Math.max(img.width,img.height));
+      c.width=img.width*r; c.height=img.height*r;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      currentPhotos.push(c.toDataURL('image/jpeg',.6));
+      pending--;
+      if(pending===0){ renderPhotoGrid(); saveDraft(); toast('📷 '+files.length+' foto(s) lista(s)'); }
+    }; img.src=rd.result; };
+    rd.readAsDataURL(f);
+  });
+  e.target.value='';
+});
 
 /* ===== MODO COCHE/MOTO (con borradores) ===== */
 function saveDraft(){
-  // Guarda lo que hay en los campos en el borrador del modo actual
   drafts[mode] = {
-    name: $('#fName').value,
-    plate: $('#fPlate').value,
-    floor: $('#fFloor').value,
-    spot: $('#fSpot').value,
-    notes: $('#fNotes').value
+    name: $('#fName').value, plate: $('#fPlate').value, floor: $('#fFloor').value,
+    spot: $('#fSpot').value, notes: $('#fNotes').value, photos: currentPhotos
   };
   store.set('drafts', drafts);
 }
 function restoreDraft(){
-  // Rellena los campos con el borrador del modo actual
   const d = drafts[mode] || {};
   $('#fName').value = d.name || '';
   $('#fPlate').value = d.plate || '';
   $('#fFloor').value = d.floor || '';
   $('#fSpot').value = d.spot || '';
   $('#fNotes').value = d.notes || '';
+  currentPhotos = d.photos || [];
+  renderPhotoGrid();
 }
 function applyMode(){
   const m=MODES[mode];
@@ -417,53 +469,49 @@ function applyMode(){
   restoreDraft();
 }
 $$('.m-btn').forEach(b=>b.onclick=()=>{
-  if(b.dataset.mode!==mode){
-    saveDraft();  // guarda lo del modo actual antes de cambiar
-    mode=b.dataset.mode;
-    applyMode();  // aplica el nuevo modo y restaura su borrador
-    buzz(25);
-  }
+  if(b.dataset.mode!==mode){ saveDraft(); mode=b.dataset.mode; applyMode(); buzz(25); }
 });
-// Guardar borrador mientras escribes (por si cambias de modo sin pulsar el botón)
-['fName','fPlate','fFloor','fSpot','fNotes'].forEach(id=>{
-  $('#'+id).addEventListener('input', saveDraft);
-});
+['fName','fPlate','fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).addEventListener('input', saveDraft));
 
-$('#fPhoto').addEventListener('change', e=>{
-  const f=e.target.files[0]; if(!f) return;
-  const img=new Image(), rd=new FileReader();
-  rd.onload=()=>{ img.onload=()=>{
-    const c=document.createElement('canvas'), max=700, r=Math.min(1,max/Math.max(img.width,img.height));
-    c.width=img.width*r; c.height=img.height*r;
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    photoData=c.toDataURL('image/jpeg',.6); toast('📷 Foto lista');
-  }; img.src=rd.result; };
-  rd.readAsDataURL(f);
-});
+/* ===== TIEMPO (Open-Meteo, gratis, sin API key) ===== */
+async function fetchWeather(lat,lng){
+  try{
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&current=temperature_2m,weather_code,wind_speed_10m');
+    const d = await r.json();
+    const w = d.current || (d.current_weather ? {temperature_2m:d.current_weather.temperature, weather_code:d.current_weather.weathercode, wind_speed_10m:d.current_weather.windspeed} : null);
+    if(!w) return null;
+    const icons = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',77:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',85:'🌨️',86:'❄️',95:'⛈️',96:'⛈️',99:'⛈️'};
+    return {temp:Math.round(w.temperature_2m), code:w.weather_code, icon:icons[w.weather_code]||'🌡️', wind:Math.round(w.wind_speed_10m)};
+  }catch(e){ return null; }
+}
 
 $('#parkBtn').addEventListener('click', ()=>{
   const reset=()=>{ $('#parkBtn').classList.remove('busy'); applyMode(); };
-  if(!navigator.geolocation){ saveVehicle(null); return; }
+  if(!navigator.geolocation){ saveVehicle(null,null); return; }
   const btn=$('#parkBtn'); btn.classList.add('busy'); btn.textContent='🛰️ Obteniendo ubicación…';
   navigator.geolocation.getCurrentPosition(
-    p=>{ reset(); saveVehicle({lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)}); },
-    err=>{ reset(); toast('⚠️ Sin GPS ('+(err.code===1?'permiso denegado':'señal débil')+'). Guardado con tus notas.'); saveVehicle(null); },
+    async p=>{
+      const coords = {lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};
+      btn.textContent='🌤️ Consultando tiempo…';
+      const weather = await fetchWeather(coords.lat, coords.lng);
+      reset(); saveVehicle(coords, weather);
+    },
+    err=>{ reset(); toast('⚠️ Sin GPS ('+(err.code===1?'permiso denegado':'señal débil')+'). Guardado con tus notas.'); saveVehicle(null,null); },
     {enableHighAccuracy:true,timeout:12000,maximumAge:15000});
 });
-function saveVehicle(coords){
+function saveVehicle(coords, weather){
   const m=MODES[mode];
   const v={ id:Date.now(), mode, type:m.icon,
     name:$('#fName').value.trim()||m.def, plate:$('#fPlate').value.trim().toUpperCase(),
     floor:$('#fFloor').value.trim(), spot:$('#fSpot').value.trim(), notes:$('#fNotes').value.trim(),
-    photo:photoData, coords, time:Date.now() };
+    photos:[...currentPhotos], coords, weather, time:Date.now() };
   vehicles.unshift(v); store.set('vehicles',vehicles);
-  photoData=null; $('#fPhoto').value='';
-  // Limpiar borrador del modo actual tras guardar
-  drafts[mode] = {name:'',plate:'',floor:'',spot:'',notes:''};
+  currentPhotos=[]; $('#fPhoto').value=''; renderPhotoGrid();
+  drafts[mode] = {name:'',plate:'',floor:'',spot:'',notes:'',photos:[]};
   store.set('drafts', drafts);
   ['fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).value='');
   render(); beep([660,880]); buzz(60);
-  toast('✅ '+m.label+' aparcado y guardado');
+  toast('✅ '+m.label+' aparcado'+(weather?' · '+weather.icon+' '+weather.temp+'°C':''));
 }
 
 window._nav=id=>{ const v=vehicles.find(x=>x.id===id); if(v&&v.coords)
@@ -515,13 +563,15 @@ function render(){
     list.innerHTML=vehicles.map(v=>{
       const md=MODES[v.mode]||MODES.coche;
       const meta=[v.floor&&'🏢 <b>'+esc(v.floor)+'</b>', v.spot&&'🔢 Plaza <b>'+esc(v.spot)+'</b>',
-        v.notes&&'📝 '+esc(v.notes), v.coords?'🛰️ GPS ±'+v.coords.acc+' m':'📵 Sin GPS (usa tus notas)'].filter(Boolean).join(' · ');
+        v.notes&&'📝 '+esc(v.notes), v.coords?'🛰️ GPS ±'+v.coords.acc+' m':'📵 Sin GPS'].filter(Boolean).join(' · ');
+      const weatherHtml = v.weather ? '<span class="v-weather">'+v.weather.icon+' '+v.weather.temp+'°C · 💨'+v.weather.wind+'km/h</span>' : '';
+      const photosHtml = v.photos && v.photos.length ? '<div class="v-photos">'+v.photos.map((p,i)=>'<img src="'+p+'" onclick="showPhotoFull('+v.id+','+i+')">').join('')+'</div>' : '';
       return '<article class="v-item" style="--vc:'+md.color+'">'
         +'<div class="v-top"><div class="v-icon">'+v.type+'</div>'
-        +'<div class="v-info"><h3>'+esc(v.name)+'</h3><small>'+md.label+(v.plate?' <span class="plate">· '+esc(v.plate)+'</span>':'')+'</small></div>'
+        +'<div class="v-info"><h3>'+esc(v.name)+'</h3><small>'+md.label+(v.plate?' <span class="plate">· '+esc(v.plate)+'</span>':'')+weatherHtml+'</small></div>'
         +'<div class="v-time"><b class="v-elapsed" data-t="'+v.time+'">'+elapsed(v.time)+'</b>'
         +'<span>'+new Date(v.time).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></div></div>'
-        +(v.photo?'<img class="v-photo" src="'+v.photo+'" alt="Foto del sitio">':'')
+        +photosHtml
         +'<div class="v-details">'+meta+'</div>'
         +'<div class="v-actions">'
         +(v.coords?'<button class="btn btn-pri" onclick="_nav('+v.id+')">🧭 Llegar</button>':'')
@@ -553,6 +603,10 @@ function render(){
   $('#trashCount').textContent=trash.length;
   renderMap(); updateStorage(); tick();
 }
+window.showPhotoFull = (vid,i) => {
+  const v = vehicles.find(x=>x.id===vid);
+  if(v && v.photos && v.photos[i]){ $('#photoModalImg').src = v.photos[i]; $('#photoModal').classList.add('show'); }
+};
 
 function renderMap(){
   const wc=vehicles.filter(v=>v.coords);
@@ -629,7 +683,7 @@ $('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings'
 
 $('#expJson').onclick=()=>{
   download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',
-    JSON.stringify({app:'Aparca2',version:5,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts},null,1),'application/json');
+    JSON.stringify({app:'Aparca2',version:6,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts},null,1),'application/json');
   toast('💾 Respaldo descargado. Guárdalo en tu nube.');
 };
 $('#impJson').onclick=()=>$('#impFile').click();
@@ -643,8 +697,8 @@ $('#impFile').onchange=e=>{
        +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'
        +'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');
       $('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];
-        if(d.drafts) drafts=d.drafts;
-        persistAll(); closeModal(); render(); toast('✅ Respaldo restaurado'); };
+        if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);
+        persistAll(); applyTheme(); closeModal(); render(); toast('✅ Respaldo restaurado'); };
       $('#impMerge').onclick=()=>{
         const ids=new Set(vehicles.map(v=>v.id));
         d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });
@@ -656,11 +710,11 @@ $('#impFile').onchange=e=>{
     }catch(err){ toast('⚠️ Archivo no válido'); } };
   rd.readAsText(f); e.target.value='';
 };
-function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); }
+function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); }
 $('#expCsv').onclick=()=>{
-  const rows=[['tipo','nombre','matricula','planta','plaza','notas','inicio','fin','minutos']];
+  const rows=[['tipo','nombre','matricula','planta','plaza','notas','temp','inicio','fin','minutos']];
   history.forEach(h=>rows.push([h.type,h.name,h.plate||'',h.floor||'',h.spot||'',h.notes||'',
-    new Date(h.time).toLocaleString('es-ES'),new Date(h.end).toLocaleString('es-ES'),Math.round((h.end-h.time)/60000)]));
+    h.weather?h.weather.temp+'°C':'',new Date(h.time).toLocaleString('es-ES'),new Date(h.end).toLocaleString('es-ES'),Math.round((h.end-h.time)/60000)]));
   download('aparca2-historial.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
   toast('📊 CSV listo para Excel');
 };
@@ -716,7 +770,6 @@ $('#shareAppBtn').onclick=async ()=>{
 function netBadge(){ $('#offlineBadge').classList.toggle('show',!navigator.onLine); }
 addEventListener('online',netBadge); addEventListener('offline',netBadge); netBadge();
 
-/* ===== PWA ===== */
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/' }).catch(() => {});
 }
