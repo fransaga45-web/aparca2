@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Aparca2 · Coche y Moto, siempre localizados</title>
 <meta name="theme-color" content="#070B12">
-<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, fotos, tiempo, brújula y copia de seguridad.">
+<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, fotos, tiempo, brújula y copia de seguridad. Tus datos solo en tu móvil.">
 <link rel="manifest" href="/aparca2/manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -26,6 +26,10 @@ body[data-theme="blue"]{--bg:#0A1628;--surface:#0F2040;--surface2:#152A50;--bord
 body[data-theme="red"]{--bg:#1A0A0E;--surface:#2A1018;--surface2:#3A1820;--border:rgba(255,100,130,.18);--text:#FFE8EC;--muted:#D08B9A;--dim:#A05565;--accent:#FF5B7B;--accent2:#FF8BA0}
 @media(prefers-color-scheme: light){
   body[data-theme="auto"]{--bg:#F5F7FA;--surface:#FFFFFF;--surface2:#F0F3F8;--border:rgba(30,60,110,.14);--text:#101B2E;--muted:#4E6076;--dim:#8494AB}
+  body[data-theme="auto"] header{background:rgba(245,247,250,.9)}
+  body[data-theme="auto"] footer{background:rgba(245,247,250,.95)}
+  body[data-theme="auto"] #overlay{background:rgba(200,210,230,.6)}
+  body[data-theme="auto"] ::-webkit-scrollbar-thumb{background:#B9C6D9}
 }
 body.moto{--accent:#FFB020;--accent2:#FF7A3D}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -33,7 +37,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:1
   background-image:radial-gradient(55% 38% at 85% 0%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),radial-gradient(45% 35% at 5% 100%,rgba(61,220,132,.05),transparent 70%)}
 button,input,select{font-family:inherit;color:inherit;border:none;background:none}
 button{cursor:pointer}
-::-webkit-scrollbar{width:7px}::-webkit-scrollbar-thumb{background:#22314A;border-radius:4px}
+::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:#22314A;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
 body[data-theme="light"] ::-webkit-scrollbar-thumb{background:#B9C6D9}
 header{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:11px;padding:12px clamp(14px,4vw,30px);
   background:rgba(7,11,18,.87);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
@@ -300,7 +305,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p>
   </div>
 
-  <p class="about">Aparca2 v6.2 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
+  <p class="about">Aparca2 v7.0 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
 </aside>
 
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
@@ -441,7 +446,7 @@ $('#fPhoto').addEventListener('change', e=>{
   e.target.value='';
 });
 
-/* ===== MODO COCHE/MOTO (con borradores) ===== */
+/* ===== MODO COCHE/MOTO (borradores independientes) ===== */
 function saveDraft(){
   drafts[mode] = {
     name: $('#fName').value, plate: $('#fPlate').value, floor: $('#fFloor').value,
@@ -473,7 +478,7 @@ $$('.m-btn').forEach(b=>b.onclick=()=>{
 });
 ['fName','fPlate','fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).addEventListener('input', saveDraft));
 
-/* ===== TIEMPO (Open-Meteo, gratis, sin API key) ===== */
+/* ===== TIEMPO (Open-Meteo, sin API key) ===== */
 async function fetchWeather(lat,lng){
   try{
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&current=temperature_2m,weather_code,wind_speed_10m');
@@ -683,7 +688,7 @@ $('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings'
 
 $('#expJson').onclick=()=>{
   download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',
-    JSON.stringify({app:'Aparca2',version:6,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts},null,1),'application/json');
+    JSON.stringify({app:'Aparca2',version:7,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts},null,1),'application/json');
   toast('💾 Respaldo descargado. Guárdalo en tu nube.');
 };
 $('#impJson').onclick=()=>$('#impFile').click();
@@ -698,7 +703,7 @@ $('#impFile').onchange=e=>{
        +'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');
       $('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];
         if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);
-        persistAll(); applyTheme(); closeModal(); render(); toast('✅ Respaldo restaurado'); };
+        persistAll(); applyTheme(); applyMode(); closeModal(); render(); toast('✅ Respaldo restaurado'); };
       $('#impMerge').onclick=()=>{
         const ids=new Set(vehicles.map(v=>v.id));
         d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });
