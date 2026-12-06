@@ -1,4 +1,4 @@
-const CACHE = 'aparca2-v5';
+const CACHE = 'aparca2-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,7 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
 ];
 
 self.addEventListener('install', e => {
@@ -25,6 +24,14 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // NO tocar las peticiones de tiles de mapas ni de Leaflet
+  const url = e.request.url;
+  if (url.includes('basemaps.cartocdn.com') || 
+      url.includes('tile.openstreetmap.org') ||
+      url.includes('unpkg.com/leaflet')) {
+    return;
+  }
+  
   if (e.request.method !== 'GET') return;
   e.respondWith(
     caches.match(e.request).then(hit => {
@@ -38,4 +45,4 @@ self.addEventListener('fetch', e => {
       return hit || net;
     })
   );
-}); 
+});
