@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark light">
 <title>Aparca2 · Coche y Moto, siempre localizados</title>
 <meta name="theme-color" content="#070B12">
-<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, fotos, tiempo, brújula y copia de seguridad. Tus datos solo en tu móvil.">
+<meta name="description" content="Aparca2: guarda dónde aparcaste tu coche o moto. GPS, fotos, tiempo, brújula, mantenimiento e ITV. Tus datos solo en tu móvil.">
 <link rel="manifest" href="/aparca2/manifest.json">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -31,12 +31,16 @@ body[data-theme="red"]{--bg:#1A0A0E;--surface:#2A1018;--surface2:#3A1820;--borde
   body[data-theme="auto"] footer{background:rgba(245,247,250,.95)}
   body[data-theme="auto"] #overlay{background:rgba(200,210,230,.6)}
   body[data-theme="auto"] ::-webkit-scrollbar-thumb{background:#B9C6D9}
+  body[data-theme="auto"] input,body[data-theme="auto"] select{color-scheme:light}
 }
 body.moto{--accent:#FFB020;--accent2:#FF7A3D}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.5;transition:background .3s,color .3s;
   background-image:radial-gradient(55% 38% at 85% 0%,color-mix(in srgb,var(--accent) 7%,transparent),transparent 70%),radial-gradient(45% 35% at 5% 100%,rgba(61,220,132,.05),transparent 70%)}
 button,input,select{font-family:inherit;color:inherit;border:none;background:none}
+input,select{color-scheme:dark}
+body[data-theme="light"] input,body[data-theme="light"] select{color-scheme:light}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 ::-webkit-scrollbar{width:7px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:#22314A;border-radius:4px}
@@ -58,8 +62,17 @@ body[data-theme="red"] header{background:rgba(26,10,14,.9)}
 .ibtn{width:37px;height:37px;border-radius:10px;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;color:var(--muted);font-size:.95rem;transition:.2s}
 .ibtn:hover{border-color:var(--accent);color:var(--accent)}
 @media(max-width:540px){.clock{display:none}.brand small{display:none}}
-main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;display:grid;grid-template-columns:1fr 1fr;gap:17px}
-@media(max-width:860px){main{grid-template-columns:1fr}}
+main{max-width:1060px;margin:0 auto;padding:14px clamp(13px,3.5vw,28px) 100px;display:block}
+.tabs{display:flex;gap:8px;position:sticky;top:67px;z-index:45;padding:8px 0;margin-bottom:15px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(12px)}
+.tab{flex:1;padding:12px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);font-family:var(--disp);font-weight:700;font-size:.92rem;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);transition:.2s}
+.tab:hover{transform:translateY(-1px);border-color:var(--accent)}
+.tab.on{color:var(--text);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 20%,transparent)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--red);color:#fff;font-size:.68rem;display:grid;place-items:center;font-family:var(--mono)}
+.park-grid{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.col{display:flex;flex-direction:column;gap:17px}
+@media(max-width:860px){.park-grid{grid-template-columns:1fr}}
+.maint-grid{display:grid;grid-template-columns:360px 1fr;gap:17px}
+@media(max-width:980px){.maint-grid{grid-template-columns:1fr}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:19px;position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 35%,transparent),transparent)}
 .card h2{font-size:.68rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:15px;display:flex;align-items:center;gap:8px}
@@ -73,8 +86,8 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .m-btn.on{color:var(--text);border-color:var(--mc);background:color-mix(in srgb,var(--mc) 11%,var(--surface2));box-shadow:0 6px 22px color-mix(in srgb,var(--mc) 22%,transparent)}
 .m-btn.on span{filter:none;opacity:1;transform:scale(1.08)}
 .m-btn.on::after{content:"✓";position:absolute;top:7px;right:9px;width:18px;height:18px;border-radius:50%;background:var(--mc);color:#070B12;font-size:.68rem;font-weight:700;display:grid;place-items:center}
-.m-btn[data-mode="coche"]{--mc:#4CC3FF}
-.m-btn[data-mode="moto"]{--mc:#FFB020}
+.m-btn[data-mode="coche"],.m-btn[data-mv="coche"]{--mc:#4CC3FF}
+.m-btn[data-mode="moto"],.m-btn[data-mv="moto"]{--mc:#FFB020}
 .park-btn{width:100%;padding:19px;border-radius:13px;font-family:var(--disp);font-weight:700;font-size:1.12rem;color:#070B12;
   background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 28%,transparent);
   display:flex;align-items:center;justify-content:center;gap:10px;transition:.22s;letter-spacing:-.2px}
@@ -137,14 +150,55 @@ main{max-width:1060px;margin:0 auto;padding:18px clamp(13px,3.5vw,28px) 100px;di
 .hist-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);font-size:.78rem}
 .hist-row:last-child{border:none}
 .hist-row .ht{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--dim)}
+.due-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.due-grid{grid-template-columns:1fr}}
+.due-tile{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px}
+.due-tile h4{font-size:.6rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px}
+.due-tile input[type="date"]{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 9px;font-size:.82rem;color:var(--text)}
+.due-tile input[type="date"]:focus{outline:none;border-color:var(--accent)}
+.due-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.pill{font-family:var(--mono);font-size:.64rem;padding:4px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.pill.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}
+.pill.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.pill.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.m-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.m-toolbar input[type="search"]{flex:1;min-width:150px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:.84rem}
+.m-toolbar input[type="search"]:focus{outline:none;border-color:var(--accent)}
+.m-sel{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 10px;font-size:.78rem;color:var(--text)}
+.m-sel:focus{outline:none;border-color:var(--accent)}
+.views-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.view-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;border:1px solid var(--border);background:var(--surface2);font-size:.72rem;font-family:var(--mono);color:var(--muted);cursor:pointer;transition:.15s}
+.view-chip:hover{border-color:var(--accent);color:var(--accent)}
+.view-chip b{color:var(--red);font-weight:700;cursor:pointer}
+.view-chip.add{border-style:dashed;color:var(--accent)}
+.bulk-bar{display:none;align-items:center;gap:8px;background:color-mix(in srgb,var(--red) 10%,var(--surface2));border:1px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:.78rem}
+.bulk-bar.show{display:flex}
+.bulk-bar span{flex:1;color:var(--muted)}
+.m-selall{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--muted);cursor:pointer}
+.m-check{width:17px;height:17px;accent-color:var(--accent);cursor:pointer;flex-shrink:0}
+.m-row{display:flex;gap:10px;align-items:flex-start;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;animation:pop .25s var(--ease);transition:.2s}
+.m-row:hover{border-color:color-mix(in srgb,var(--amber) 40%,var(--border))}
+.m-row.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface2))}
+.m-row .m-check{margin-top:4px}
+.m-icon{font-size:1.15rem;width:38px;height:38px;display:grid;place-items:center;background:color-mix(in srgb,var(--amber) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);border-radius:10px;flex-shrink:0}
+.m-main{flex:1;min-width:0}
+.m-main h3{font-family:var(--disp);font-size:.9rem;font-weight:700}
+.m-meta{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:.64rem;color:var(--muted);margin-top:2px}
+.m-meta .cost{color:var(--green)}
+.m-notes{font-size:.74rem;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-actions{display:flex;gap:6px;flex-shrink:0}
 #overlay{position:fixed;inset:0;background:rgba(3,6,12,.65);z-index:90;opacity:0;pointer-events:none;transition:.3s}
 body[data-theme="light"] #overlay{background:rgba(200,210,230,.6)}
 #overlay.show{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);z-index:95;background:var(--surface);border-left:1px solid var(--border);
+#drawer,#mdrawer{position:fixed;top:0;right:0;bottom:0;width:min(390px,92vw);z-index:95;background:var(--surface);border-left:1px solid var(--border);
   transform:translateX(100%);transition:transform .3s var(--ease);overflow-y:auto;padding:22px}
-#drawer.show{transform:none}
-#drawer h2{font-family:var(--disp);font-size:1.05rem;margin-bottom:18px;display:flex;align-items:center}
-#drawer h2 button{margin-left:auto;color:var(--muted);font-size:1.2rem}
+#mdrawer{width:min(420px,94vw)}
+#drawer.show,#mdrawer.show{transform:none}
+#drawer h2,#mdrawer h2{font-family:var(--disp);font-size:1.05rem;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+#drawer h2 button,#mdrawer h2 button{margin-left:auto;color:var(--muted);font-size:1.2rem}
+.dl-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--border);font-size:.82rem}
+.dl-row span{color:var(--muted)}
+.dl-row b{text-align:right;font-weight:600}
 .set-section{border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:13px}
 .set-section h3{font-size:.63rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:11px}
 .set-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.84rem}
@@ -169,7 +223,7 @@ body[data-theme="light"] #overlay{background:rgba(200,210,230,.6)}
 #modal{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(3,6,12,.72);padding:18px}
 body[data-theme="light"] #modal{background:rgba(200,210,230,.7)}
 #modal.show{display:grid}
-.m-box{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:22px;max-width:410px;width:100%;max-height:82vh;overflow-y:auto;animation:pop .22s var(--ease)}
+.m-box{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:22px;max-width:430px;width:100%;max-height:84vh;overflow-y:auto;animation:pop .22s var(--ease)}
 .m-box h3{font-family:var(--disp);font-size:1rem;margin-bottom:10px}
 .m-box p{font-size:.84rem;color:var(--muted);margin-bottom:15px;line-height:1.6}
 .m-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -177,7 +231,7 @@ body[data-theme="light"] #modal{background:rgba(200,210,230,.7)}
   border:1px solid var(--accent);border-radius:11px;padding:12px 17px;font-size:.82rem;opacity:0;transition:.3s;max-width:92vw;display:flex;gap:12px;align-items:center}
 #toast.show{transform:translateX(-50%);opacity:1}
 #toast button{color:var(--accent);font-weight:700;text-decoration:underline;font-size:.8rem}
-#offlineBadge{display:none;position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:60;background:var(--surface);border:1px solid var(--amber);color:var(--amber);font-size:.68rem;font-family:var(--mono);padding:4px 13px;border-radius:99px}
+#offlineBadge{display:none;position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:60;background:var(--surface);border:1px solid var(--amber);color:var(--amber);font-size:.68rem;font-family:var(--mono);padding:4px 13px;border-radius:99px}
 #offlineBadge.show{display:block}
 footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font-size:.62rem;color:var(--dim);background:rgba(7,11,18,.92);border-top:1px solid var(--border);z-index:40}
 body[data-theme="light"] footer{background:rgba(245,247,250,.95)}
@@ -187,9 +241,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
 #photoModal.show{display:grid}
 #photoModal img{max-width:100%;max-height:90vh;border-radius:12px}
 #photoModal button{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem}
-@media(prefers-reduced-motion: reduce){
-  *{animation:none!important;transition:none!important}
-}
+@media(prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-theme="dark">
@@ -203,6 +255,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
   <div class="h-right">
     <span class="clock" id="clock">--:--</span>
     <span class="ver-chip" id="verChip" title="Versión instalada">v…</span>
+    <button class="ibtn" id="soundBtn" title="Silenciar / activar sonido" aria-label="Silenciar o activar sonido">🔔</button>
     <button class="ibtn" id="themeBtn" title="Cambiar tema" aria-label="Cambiar tema">🌙</button>
     <button class="ibtn" id="settingsBtn" title="Ajustes y copias" aria-label="Ajustes">⚙️</button>
   </div>
@@ -211,58 +264,136 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
 <div id="offlineBadge">📴 SIN CONEXIÓN · TODO SIGUE FUNCIONANDO</div>
 
 <main>
-  <section class="card">
-    <h2>Nuevo aparcamiento</h2>
-    <div class="mode-sel" role="group" aria-label="Elige vehículo">
-      <button class="m-btn on" data-mode="coche" aria-pressed="true"><span>🚗</span><b>Coche</b></button>
-      <button class="m-btn" data-mode="moto" aria-pressed="false"><span>🏍️</span><b>Moto</b></button>
-    </div>
-    <button class="park-btn" id="parkBtn">📍 Aparcar mi coche aquí</button>
-    <p class="sub-hint">Pulsa al bajar del vehículo · GPS automático · Datos solo en tu móvil</p>
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button class="tab on" id="tabPark" data-view="park" role="tab" aria-selected="true">🅿️ Aparcar</button>
+    <button class="tab" id="tabMaint" data-view="maint" role="tab" aria-selected="false">🔧 Mantenimiento <span class="badge" id="maintBadge" hidden>0</span></button>
+  </nav>
 
-    <div class="form-grid">
-      <div class="field"><label>Nombre / alias</label><input id="fName" placeholder="Mi coche" maxlength="24"></div>
-      <div class="field"><label>Matrícula (opcional)</label><input id="fPlate" placeholder="1234 ABC" maxlength="12" style="text-transform:uppercase"></div>
-      <div class="field"><label>Planta / zona</label><input id="fFloor" placeholder="Planta -2, zona B" maxlength="30"></div>
-      <div class="field"><label>Nº de plaza</label><input id="fSpot" placeholder="147" maxlength="10"></div>
-      <div class="field full"><label>Notas</label><input id="fNotes" placeholder="Junto al ascensor, columna azul…" maxlength="80"></div>
-      <div class="field full"><label>📷 Fotos del sitio (varias)</label>
-        <input type="file" id="fPhoto" accept="image/*" capture="environment" multiple style="font-size:.78rem;color:var(--muted)">
-        <div class="photo-grid" id="photoGrid"></div>
+  <div id="viewPark" class="park-grid">
+    <section class="card">
+      <h2>Nuevo aparcamiento</h2>
+      <div class="mode-sel" role="group" aria-label="Elige vehículo">
+        <button class="m-btn on" data-mode="coche" aria-pressed="true"><span>🚗</span><b>Coche</b></button>
+        <button class="m-btn" data-mode="moto" aria-pressed="false"><span>🏍️</span><b>Moto</b></button>
+      </div>
+      <button class="park-btn" id="parkBtn">📍 Aparcar mi coche aquí</button>
+      <p class="sub-hint">Pulsa al bajar del vehículo · GPS automático · Datos solo en tu móvil</p>
+
+      <div class="form-grid">
+        <div class="field"><label>Nombre / alias</label><input id="fName" placeholder="Mi coche" maxlength="24"></div>
+        <div class="field"><label>Matrícula (opcional)</label><input id="fPlate" placeholder="1234 ABC" maxlength="12" style="text-transform:uppercase"></div>
+        <div class="field"><label>Planta / zona</label><input id="fFloor" placeholder="Planta -2, zona B" maxlength="30"></div>
+        <div class="field"><label>Nº de plaza</label><input id="fSpot" placeholder="147" maxlength="10"></div>
+        <div class="field full"><label>Notas</label><input id="fNotes" placeholder="Junto al ascensor, columna azul…" maxlength="80"></div>
+        <div class="field full"><label>📷 Fotos del sitio (varias)</label>
+          <input type="file" id="fPhoto" accept="image/*" capture="environment" multiple style="font-size:.78rem;color:var(--muted)">
+          <div class="photo-grid" id="photoGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="col">
+      <section class="card" id="compassCard">
+        <h2>Brújula hacia mi vehículo</h2>
+        <div class="comp-layout">
+          <div class="comp-ring"><span class="comp-n">N</span><span class="comp-arrow" id="compArrow">⬆️</span></div>
+          <div class="comp-data"><b id="compDist">— m</b><p id="compStatus">Activa la brújula y camina siguiendo la flecha.</p>
+            <button class="btn" id="compBtn" style="margin-top:8px">🧭 Activar brújula</button></div>
+        </div>
+        <select class="comp-sel" id="compTarget" aria-label="Vehículo destino"></select>
+      </section>
+
+      <section class="card">
+        <h2>Mapa</h2>
+        <div id="map"></div>
+      </section>
+
+      <section class="card">
+        <h2>Aparcados ahora <span class="count" id="count">0</span></h2>
+        <div class="vlist" id="vlist"></div>
+      </section>
+
+      <section class="card">
+        <h2>Estadísticas</h2>
+        <div class="stats-grid" id="stats"></div>
+      </section>
+
+      <section class="card">
+        <h2>Historial <span class="count" id="histCount"></span></h2>
+        <div id="hist"></div>
+      </section>
+
+      <section class="card">
+        <h2>🔧 Mantenimiento próximo</h2>
+        <div id="maintSummary"></div>
+        <button class="btn" id="goMaint" style="margin-top:10px">Abrir Mantenimiento →</button>
+      </section>
+    </div>
+  </div>
+
+  <div id="viewMaint" hidden>
+    <div class="maint-grid">
+      <div class="col">
+        <section class="card">
+          <h2>🔧 Fechas del vehículo</h2>
+          <div class="mode-sel" id="mVehSel" role="group" aria-label="Vehículo de mantenimiento">
+            <button class="m-btn on" data-mv="coche" aria-pressed="true"><span>🚗</span><b>Coche</b></button>
+            <button class="m-btn" data-mv="moto" aria-pressed="false"><span>🏍️</span><b>Moto</b></button>
+          </div>
+          <div class="due-grid">
+            <div class="due-tile">
+              <h4>🔧 Próxima revisión</h4>
+              <input type="date" id="dueRevision" aria-label="Fecha próxima revisión">
+              <div class="due-foot"><span class="pill" id="pillRevision">—</span><button class="btn" id="revYear">+1 año</button></div>
+            </div>
+            <div class="due-tile">
+              <h4>📋 Próxima ITV</h4>
+              <input type="date" id="dueItv" aria-label="Fecha próxima ITV">
+              <div class="due-foot"><span class="pill" id="pillItv">—</span><button class="btn" id="itvYear">+1 año</button></div>
+            </div>
+          </div>
+          <p class="sub-hint">Se guarda al cambiar la fecha · ámbar a 30 días · rojo si vencida</p>
+        </section>
+
+        <section class="card">
+          <h2>➕ Apuntar trabajo realizado</h2>
+          <div class="form-grid" style="margin-top:0">
+            <div class="field full"><label>Tipo de trabajo</label><select id="mType"></select></div>
+            <div class="field full" id="mCustomWrap" hidden><label>Describe el trabajo</label><input id="mCustom" maxlength="40" placeholder="Cambio de correa auxiliar…"></div>
+            <div class="field"><label>Fecha</label><input type="date" id="mDate"></div>
+            <div class="field"><label>Km (opcional)</label><input type="number" id="mKm" min="0" placeholder="152000"></div>
+            <div class="field"><label>Coste € (opcional)</label><input type="number" id="mCost" min="0" step="0.01" placeholder="89.90"></div>
+            <div class="field"><label>Taller / notas</label><input id="mNotes" maxlength="80" placeholder="Taller Norte, 5W30…"></div>
+          </div>
+          <button class="park-btn" id="mAdd" style="margin-top:12px">🔧 Guardar en el historial</button>
+        </section>
+
+        <section class="card">
+          <h2>📊 Resumen del taller</h2>
+          <div class="stats-grid" id="mStats"></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card">
+          <h2>🗂️ Historial de trabajos <span class="count" id="mCount"></span></h2>
+          <div class="m-toolbar">
+            <input type="search" id="mSearch" placeholder="Buscar trabajo, notas…" aria-label="Buscar trabajos">
+            <select class="m-sel" id="mFilterVeh" aria-label="Filtrar por vehículo"><option value="all">Ambos</option><option value="coche">Coche</option><option value="moto">Moto</option></select>
+            <select class="m-sel" id="mFilterType" aria-label="Filtrar por tipo"></select>
+            <select class="m-sel" id="mSort" aria-label="Ordenar">
+              <option value="dateDesc">Fecha ↓</option><option value="dateAsc">Fecha ↑</option>
+              <option value="kmDesc">Km ↓</option><option value="costDesc">Coste ↓</option>
+            </select>
+            <button class="btn" id="mCsv">⬇️ CSV</button>
+          </div>
+          <div class="views-row" id="mViews"></div>
+          <div class="bulk-bar" id="mBulk"><span id="mBulkTxt"></span><button class="btn btn-del" id="mBulkDel">🗑️ Eliminar</button><button class="btn" id="mBulkClear">Limpiar</button></div>
+          <label class="m-selall"><input type="checkbox" id="mSelAll" class="m-check"> Seleccionar todo lo visible</label>
+          <div class="vlist" id="mList" style="margin-top:10px"></div>
+        </section>
       </div>
     </div>
-  </section>
-
-  <div style="display:flex;flex-direction:column;gap:17px">
-    <section class="card" id="compassCard">
-      <h2>Brújula hacia mi vehículo</h2>
-      <div class="comp-layout">
-        <div class="comp-ring"><span class="comp-n">N</span><span class="comp-arrow" id="compArrow">⬆️</span></div>
-        <div class="comp-data"><b id="compDist">— m</b><p id="compStatus">Activa la brújula y camina siguiendo la flecha.</p>
-          <button class="btn" id="compBtn" style="margin-top:8px">🧭 Activar brújula</button></div>
-      </div>
-      <select class="comp-sel" id="compTarget" aria-label="Vehículo destino"></select>
-    </section>
-
-    <section class="card">
-      <h2>Mapa</h2>
-      <div id="map"></div>
-    </section>
-
-    <section class="card">
-      <h2>Aparcados ahora <span class="count" id="count">0</span></h2>
-      <div class="vlist" id="vlist"></div>
-    </section>
-
-    <section class="card">
-      <h2>Estadísticas</h2>
-      <div class="stats-grid" id="stats"></div>
-    </section>
-
-    <section class="card">
-      <h2>Historial <span class="count" id="histCount"></span></h2>
-      <div id="hist"></div>
-    </section>
   </div>
 </main>
 
@@ -287,9 +418,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
 
   <div class="set-section"><h3>🔄 Versión y actualización</h3>
     <div class="set-row"><span>Versión instalada<small id="verTxt">…</small></span></div>
-    <div class="set-btns">
-      <button class="s-btn" id="forceUpdate">🔄 Forzar actualización (borra caché)</button>
-    </div>
+    <div class="set-btns"><button class="s-btn" id="forceUpdate">🔄 Forzar actualización (borra caché)</button></div>
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Si alguna vez ves una versión antigua, pulsa este botón: limpia la caché y recarga lo último publicado.</p>
   </div>
 
@@ -297,7 +426,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
     <div class="set-btns">
       <button class="s-btn" id="expJson">⬇️ Exportar todo (respaldo)</button>
       <button class="s-btn" id="impJson">⬆️ Importar respaldo</button>
-      <button class="s-btn" id="expCsv">📊 Historial a Excel (CSV)</button>
+      <button class="s-btn" id="expCsv">📊 Historial de aparcamientos a Excel (CSV)</button>
     </div>
     <input type="file" id="impFile" accept=".json,application/json" hidden>
     <div class="storage-bar"><div class="storage-fill" id="storageFill"></div></div>
@@ -307,7 +436,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
   <div class="set-section"><h3>🗑️ Papelera y privacidad</h3>
     <div class="set-btns">
       <button class="s-btn" id="trashBtn">🗑️ Ver papelera (<span id="trashCount">0</span>)</button>
-      <button class="s-btn danger" id="wipeHist">🧹 Borrar historial</button>
+      <button class="s-btn danger" id="wipeHist">🧹 Borrar historial de aparcamientos</button>
       <button class="s-btn danger" id="wipeAll">☢️ Borrar TODOS mis datos</button>
     </div>
   </div>
@@ -320,18 +449,27 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p>
   </div>
 
-  <p class="about">Aparca2 v7.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
+  <p class="about">Aparca2 v8.0 🅿️🔧<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
+</aside>
+
+<aside id="mdrawer" aria-label="Detalle del trabajo">
+  <h2 id="mdTitle">Detalle <button id="mdClose" aria-label="Cerrar">✕</button></h2>
+  <div id="mdBody"></div>
+  <div class="m-actions" style="margin-top:14px;justify-content:flex-start">
+    <button class="btn" id="mdEdit">✏️ Editar</button>
+    <button class="btn btn-del" id="mdDel">🗑️ Eliminar</button>
+  </div>
 </aside>
 
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
-<footer>Aparca2 v7.1 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<footer>Aparca2 v8.0 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
-const APP_VERSION = '7.1';
+const APP_VERSION = '8.0';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const store = {
@@ -372,6 +510,76 @@ let currentPhotos = [];
 let map=null, markers=[], meMarker=null, meWatch=null;
 let compassOn=false, myPos=null, heading=null, wakeLock=null, deferredInstall=null;
 
+/* ===== MANTENIMIENTO: datos ===== */
+const MTYPES = [
+  {id:'aceite',icon:'🛢️',label:'Cambio de aceite'},
+  {id:'filtroAceite',icon:'🧴',label:'Filtro de aceite'},
+  {id:'filtroAire',icon:'🌬️',label:'Filtro de aire'},
+  {id:'filtroCombustible',icon:'⛽',label:'Filtro de combustible'},
+  {id:'bateria',icon:'🔋',label:'Batería'},
+  {id:'neumaticos',icon:'🛞',label:'Cubiertas / neumáticos'},
+  {id:'frenosLiquid',icon:'🧪',label:'Líquido de frenos'},
+  {id:'frenosPastillas',icon:'🛑',label:'Pastillas de freno'},
+  {id:'refrigerante',icon:'❄️',label:'Líquido refrigerante'},
+  {id:'bujias',icon:'⚡',label:'Bujías'},
+  {id:'correa',icon:'⛓️',label:'Correa / kit distribución'},
+  {id:'alineacion',icon:'📐',label:'Alineación y equilibrado'},
+  {id:'amortiguadores',icon:'🪛',label:'Amortiguadores'},
+  {id:'embrague',icon:'🦶',label:'Embrague'},
+  {id:'luces',icon:'💡',label:'Luces'},
+  {id:'escobillas',icon:'🌧️',label:'Escobillas'},
+  {id:'escape',icon:'💨',label:'Escape'},
+  {id:'revisionGeneral',icon:'🔧',label:'Revisión general'},
+  {id:'itv',icon:'📋',label:'ITV pasada'},
+  {id:'otro',icon:'📌',label:'Otro…'}
+];
+let maint = store.get('maint', {coche:{revision:'',itv:''}, moto:{revision:'',itv:''}});
+let mlog  = store.get('mlog', []);
+let mviews= store.get('mviews', []);
+let mVehicle = store.get('mvehicle','coche');
+let mVeh='all', mType='all', mQ='', mSort='dateDesc';
+const mSel = new Set();
+let mdCurrent = null;
+
+if(!localStorage.getItem('aparca2.mseed')){
+  const D = o => new Date(Date.now()+o*86400000).toISOString().slice(0,10);
+  maint = { coche:{revision:D(120), itv:D(22)}, moto:{revision:D(-6), itv:D(260)} };
+  mlog = [
+    {id:Date.now()-1000, vehicle:'coche', type:'revisionGeneral', date:D(-30), km:151000, cost:180, notes:'Taller Norte · revisión anual completa'},
+    {id:Date.now()-2000, vehicle:'coche', type:'frenosPastillas', date:D(-60), km:150100, cost:95, notes:'Pastillas delanteras'},
+    {id:Date.now()-3000, vehicle:'coche', type:'aceite', date:D(-120), km:148500, cost:89.9, notes:'5W30 sintético + filtro'},
+    {id:Date.now()-4000, vehicle:'coche', type:'neumaticos', date:D(-260), km:141200, cost:320, notes:'Delanteras 205/55 R16'},
+    {id:Date.now()-5000, vehicle:'coche', type:'bateria', date:D(-400), km:132000, cost:110, notes:'Batería 70Ah'},
+    {id:Date.now()-6000, vehicle:'moto', type:'aceite', date:D(-45), km:21400, cost:45, notes:'10W40 + filtro'},
+    {id:Date.now()-7000, vehicle:'moto', type:'frenosLiquid', date:D(-90), km:20500, cost:35, notes:'DOT4 purgado'},
+    {id:Date.now()-8000, vehicle:'moto', type:'neumaticos', date:D(-150), km:19800, cost:210, notes:'Juego Michelin Road'},
+    {id:Date.now()-9000, vehicle:'moto', type:'bujias', date:D(-200), km:18900, cost:28, notes:'Bujía iridio'}
+  ];
+  store.set('maint',maint); store.set('mlog',mlog);
+  localStorage.setItem('aparca2.mseed','1');
+}
+
+function mTypeDef(id){ return MTYPES.find(t=>t.id===id) || {id:'otro',icon:'📌',label:'Otro'}; }
+function mLabel(e){ return e.type==='otro' ? (e.custom||'Otro trabajo') : mTypeDef(e.type).label; }
+function mIcon(e){ return mTypeDef(e.type).icon; }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function daysUntil(ds){
+  if(!ds) return null;
+  const t=new Date(ds+'T00:00:00'); if(isNaN(t)) return null;
+  const n=new Date(); n.setHours(0,0,0,0);
+  return Math.round((t-n)/86400000);
+}
+function dueInfo(ds){
+  const d=daysUntil(ds);
+  if(d===null) return {cls:'',txt:'Sin fecha'};
+  if(d<0) return {cls:'bad',txt:'Vencida hace '+(-d)+' d'};
+  if(d<=30) return {cls:'warn',txt:'En '+d+' d'};
+  return {cls:'ok',txt:'En '+d+' d'};
+}
+function fmtDate(ds){ if(!ds) return '—'; const t=new Date(ds+'T00:00:00'); return isNaN(t)?'—':t.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtMoney(n){ return (n||n===0)? Number(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €' : '—'; }
+
+/* ===== utilidades comunes ===== */
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
 let toastTimer;
 function toast(msg, actLabel, actFn){
@@ -421,7 +629,7 @@ function closeModal(){ $('#modal').classList.remove('show'); }
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 window.closeModal=closeModal;
 
-/* ===== TEMA ===== */
+/* ===== TEMA / SONIDO ===== */
 function applyTheme(){
   const t = settings.theme || 'dark';
   document.body.setAttribute('data-theme', t);
@@ -440,6 +648,8 @@ $('#themeBtn').onclick=()=>{
 $$('#themeOptions .theme-opt').forEach(b=>b.onclick=()=>{
   settings.theme=b.dataset.theme; store.set('settings',settings); applyTheme(); beep([660]);
 });
+function applySoundUI(){ $('#soundBtn').textContent = settings.sound?'🔔':'🔕'; $('#setSound').checked=settings.sound; }
+$('#soundBtn').onclick=()=>{ settings.sound=!settings.sound; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); toast(settings.sound?'🔔 Sonido activado':'🔕 Sonido silenciado'); };
 
 /* ===== FOTOS MÚLTIPLES ===== */
 function renderPhotoGrid(){
@@ -469,7 +679,7 @@ $('#fPhoto').addEventListener('change', e=>{
   e.target.value='';
 });
 
-/* ===== MODO COCHE/MOTO (borradores independientes) ===== */
+/* ===== MODO COCHE/MOTO (borradores) ===== */
 function saveDraft(){
   drafts[mode] = {
     name: $('#fName').value, plate: $('#fPlate').value, floor: $('#fFloor').value,
@@ -490,18 +700,18 @@ function restoreDraft(){
 function applyMode(){
   const m=MODES[mode];
   document.body.classList.toggle('moto', mode==='moto');
-  $$('.m-btn').forEach(b=>{ const on=b.dataset.mode===mode; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $$('.m-btn[data-mode]').forEach(b=>{ const on=b.dataset.mode===mode; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
   $('#parkBtn').innerHTML=m.icon+' Aparcar mi '+m.label.toLowerCase()+' aquí';
   $('#fName').placeholder=m.def;
   store.set('mode',mode);
   restoreDraft();
 }
-$$('.m-btn').forEach(b=>b.onclick=()=>{
+$$('.m-btn[data-mode]').forEach(b=>b.onclick=()=>{
   if(b.dataset.mode!==mode){ saveDraft(); mode=b.dataset.mode; applyMode(); buzz(25); }
 });
 ['fName','fPlate','fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).addEventListener('input', saveDraft));
 
-/* ===== TIEMPO (Open-Meteo, sin API key) ===== */
+/* ===== TIEMPO ===== */
 async function fetchWeather(lat,lng){
   try{
     const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&current=temperature_2m,weather_code,wind_speed_10m');
@@ -579,6 +789,7 @@ window._saveEdit=id=>{
 function tick(){
   $('#clock').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
   $$('.v-elapsed').forEach(el=>el.textContent=elapsed(+el.dataset.t));
+  updateDueUI();
 }
 setInterval(tick,1000);
 
@@ -629,7 +840,7 @@ function render(){
   sel.innerHTML=withC.map(v=>'<option value="'+v.id+'">'+v.type+' '+esc(v.name)+'</option>').join('');
   if(prev && withC.some(v=>String(v.id)===prev)) sel.value=prev;
   $('#trashCount').textContent=trash.length;
-  renderMap(); updateStorage(); tick();
+  renderMap(); updateStorage(); updateDueUI(); tick();
 }
 window.showPhotoFull = (vid,i) => {
   const v = vehicles.find(x=>x.id===vid);
@@ -701,11 +912,259 @@ function updateCompass(){
 }
 $('#compTarget').onchange=updateCompass;
 
+/* ===== MANTENIMIENTO: UI ===== */
+function setView(v){
+  store.set('view',v);
+  $('#viewPark').hidden = v!=='park';
+  $('#viewMaint').hidden = v!=='maint';
+  $('#tabPark').classList.toggle('on', v==='park');
+  $('#tabMaint').classList.toggle('on', v==='maint');
+  $('#tabPark').setAttribute('aria-selected', v==='park');
+  $('#tabMaint').setAttribute('aria-selected', v==='maint');
+  if(v==='maint') renderMaint();
+  if(v==='park' && map) setTimeout(()=>map.invalidateSize(),200);
+}
+$('#tabPark').onclick=()=>setView('park');
+$('#tabMaint').onclick=()=>setView('maint');
+$('#goMaint').onclick=()=>setView('maint');
+
+$$('#mVehSel .m-btn').forEach(b=>b.onclick=()=>{
+  mVehicle=b.dataset.mv; store.set('mvehicle',mVehicle); renderMaint(); buzz(25);
+});
+
+function mOptions(sel){
+  return MTYPES.map(t=>'<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+t.icon+' '+t.label+'</option>').join('');
+}
+$('#mType').innerHTML=mOptions('aceite');
+$('#mFilterType').innerHTML='<option value="all">Todos los tipos</option>'+mOptions('');
+$('#mDate').value=todayStr();
+$('#mType').onchange=()=>{ $('#mCustomWrap').hidden = $('#mType').value!=='otro'; };
+
+function setDue(key, val){
+  maint[mVehicle][key]=val; store.set('maint',maint); renderMaint(); updateDueUI();
+  toast('📅 '+ (key==='revision'?'Revisión':'ITV') +' guardada: '+fmtDate(val));
+}
+$('#dueRevision').onchange=e=>setDue('revision', e.target.value);
+$('#dueItv').onchange=e=>setDue('itv', e.target.value);
+function plusYear(key){
+  const cur = maint[mVehicle][key];
+  const base = cur? new Date(cur+'T00:00:00') : new Date();
+  base.setFullYear(base.getFullYear()+1);
+  const val = base.toISOString().slice(0,10);
+  maint[mVehicle][key]=val; store.set('maint',maint); renderMaint(); updateDueUI();
+  toast('📅 +1 año → '+fmtDate(val));
+}
+$('#revYear').onclick=()=>plusYear('revision');
+$('#itvYear').onclick=()=>plusYear('itv');
+
+$('#mAdd').onclick=()=>{
+  const type=$('#mType').value;
+  const date=$('#mDate').value || todayStr();
+  const e={ id:Date.now(), vehicle:mVehicle, type,
+    custom: type==='otro'? ($('#mCustom').value.trim()||'Otro trabajo') : '',
+    date, km: $('#mKm').value? Number($('#mKm').value):null,
+    cost: $('#mCost').value? Number($('#mCost').value):null,
+    notes: $('#mNotes').value.trim(), created:Date.now() };
+  mlog.unshift(e); store.set('mlog',mlog);
+  $('#mKm').value=''; $('#mCost').value=''; $('#mNotes').value=''; $('#mCustom').value=''; $('#mDate').value=todayStr();
+  renderMaint(); beep([660,880]); buzz(60);
+  toast('🔧 '+mLabel(e)+' apuntado en '+MODES[mVehicle].label);
+};
+
+function mFiltered(){
+  let arr=mlog.slice();
+  if(mVeh!=='all') arr=arr.filter(e=>e.vehicle===mVeh);
+  if(mType!=='all') arr=arr.filter(e=>e.type===mType);
+  if(mQ){ const q=mQ.toLowerCase(); arr=arr.filter(e=> (mLabel(e)+' '+(e.notes||'')+' '+(e.custom||'')).toLowerCase().includes(q)); }
+  const cmp={
+    dateDesc:(a,b)=> (b.date||'').localeCompare(a.date||'') || b.id-a.id,
+    dateAsc:(a,b)=> (a.date||'').localeCompare(b.date||'') || a.id-b.id,
+    kmDesc:(a,b)=> (b.km||0)-(a.km||0),
+    costDesc:(a,b)=> (b.cost||0)-(a.cost||0)
+  }[mSort];
+  return arr.sort(cmp);
+}
+
+function renderMaint(){
+  $$('#mVehSel .m-btn').forEach(b=>{ const on=b.dataset.mv===mVehicle; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  const dr=$('#dueRevision'), di=$('#dueItv');
+  if(dr.value!==(maint[mVehicle].revision||'')) dr.value=maint[mVehicle].revision||'';
+  if(di.value!==(maint[mVehicle].itv||'')) di.value=maint[mVehicle].itv||'';
+  const pr=dueInfo(maint[mVehicle].revision), pi=dueInfo(maint[mVehicle].itv);
+  $('#pillRevision').className='pill '+pr.cls; $('#pillRevision').textContent=pr.txt;
+  $('#pillItv').className='pill '+pi.cls; $('#pillItv').textContent=pi.txt;
+
+  const ms=$('#mSearch'); if(ms.value!==mQ) ms.value=mQ;
+  $('#mFilterVeh').value=mVeh; $('#mFilterType').value=mType; $('#mSort').value=mSort;
+
+  $('#mViews').innerHTML = mviews.map(v=>
+    '<span class="view-chip" onclick="mViewApply('+v.id+')">'+esc(v.name)+' <b onclick="event.stopPropagation();mViewDel('+v.id+')" role="button" aria-label="Borrar vista">✕</b></span>'
+  ).join('') + '<span class="view-chip add" onclick="saveViewModal()">＋ Guardar vista</span>';
+
+  const arr=mFiltered();
+  $('#mCount').textContent=arr.length+' de '+mlog.length;
+  const list=$('#mList');
+  if(!arr.length){
+    list.innerHTML='<div class="empty"><span>🔧</span>No hay trabajos con estos filtros.<br>Apunta el primero en el formulario de la izquierda.</div>';
+  } else {
+    list.innerHTML=arr.map(e=>{
+      const sel=mSel.has(e.id);
+      const meta=[fmtDate(e.date), e.km? e.km.toLocaleString('es-ES')+' km':'', e.cost!=null? '<span class="cost">'+fmtMoney(e.cost)+'</span>':'', MODES[e.vehicle].icon+' '+MODES[e.vehicle].label].filter(Boolean).join(' · ');
+      return '<article class="m-row'+(sel?' sel':'')+'">'
+        +'<input type="checkbox" class="m-check" '+(sel?'checked':'')+' onchange="mToggle('+e.id+',this.checked)" aria-label="Seleccionar">'
+        +'<div class="m-icon">'+mIcon(e)+'</div>'
+        +'<div class="m-main"><h3>'+esc(mLabel(e))+'</h3><div class="m-meta">'+meta+'</div>'
+        +(e.notes?'<div class="m-notes">📝 '+esc(e.notes)+'</div>':'')+'</div>'
+        +'<div class="m-actions"><button class="btn" onclick="mView('+e.id+')" aria-label="Ver detalle">👁</button>'
+        +'<button class="btn" onclick="mEdit('+e.id+')" aria-label="Editar">✏️</button>'
+        +'<button class="btn btn-del" onclick="mDel('+e.id+')" aria-label="Eliminar">🗑️</button></div>'
+        +'</article>';
+    }).join('');
+  }
+  const visibleIds=arr.map(e=>e.id);
+  $('#mSelAll').checked = visibleIds.length>0 && visibleIds.every(id=>mSel.has(id));
+  $('#mBulk').classList.toggle('show', mSel.size>0);
+  $('#mBulkTxt').textContent=mSel.size+' trabajo(s) seleccionado(s)';
+
+  const year=new Date().getFullYear();
+  const totalCost=mlog.reduce((s,e)=>s+(e.cost||0),0);
+  const yearCost=mlog.filter(e=>(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(e.cost||0),0);
+  $('#mStats').innerHTML=
+    '<div class="stat-box"><b>'+mlog.length+'</b><small>Trabajos</small></div>'
+   +'<div class="stat-box"><b>'+fmtMoney(totalCost)+'</b><small>Gasto total</small></div>'
+   +'<div class="stat-box"><b>'+fmtMoney(yearCost)+'</b><small>Gasto '+year+'</small></div>';
+  updateDueUI();
+}
+
+$('#mSearch').addEventListener('input', e=>{ mQ=e.target.value; renderMaint(); });
+$('#mFilterVeh').onchange=e=>{ mVeh=e.target.value; renderMaint(); };
+$('#mFilterType').onchange=e=>{ mType=e.target.value; renderMaint(); };
+$('#mSort').onchange=e=>{ mSort=e.target.value; renderMaint(); };
+$('#mSelAll').onchange=e=>{
+  const ids=mFiltered().map(x=>x.id);
+  ids.forEach(id=> e.target.checked? mSel.add(id): mSel.delete(id));
+  renderMaint();
+};
+$('#mBulkClear').onclick=()=>{ mSel.clear(); renderMaint(); };
+$('#mBulkDel').onclick=()=>mDelete([...mSel]);
+$('#mCsv').onclick=()=>{
+  const rows=[['vehiculo','trabajo','fecha','km','coste_eur','notas']];
+  mFiltered().forEach(e=>rows.push([MODES[e.vehicle].label, mLabel(e), e.date||'', e.km||'', e.cost!=null?e.cost:'', e.notes||'']));
+  download('aparca2-mantenimiento.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
+  toast('📊 CSV de mantenimiento listo');
+};
+
+window.mToggle=(id,on)=>{ on? mSel.add(id): mSel.delete(id); renderMaint(); };
+window.mDel=id=>mDelete([id]);
+function mDelete(ids){
+  if(!ids.length) return;
+  const prev=mlog.slice();
+  mlog=mlog.filter(e=>!ids.includes(e.id));
+  ids.forEach(i=>mSel.delete(i));
+  store.set('mlog',mlog); closeMDrawer(); renderMaint();
+  toast('🗑️ '+ids.length+' trabajo(s) eliminados','Deshacer',()=>{ mlog=prev; store.set('mlog',mlog); renderMaint(); });
+}
+window.mView=id=>openMDrawer(id);
+function openMDrawer(id){
+  const e=mlog.find(x=>x.id===id); if(!e) return;
+  mdCurrent=id;
+  $('#mdTitle').innerHTML=mIcon(e)+' '+esc(mLabel(e))+' <button id="mdClose" aria-label="Cerrar">✕</button>';
+  $('#mdClose').onclick=closeMDrawer;
+  $('#mdBody').innerHTML=
+    '<div class="dl-row"><span>Vehículo</span><b>'+MODES[e.vehicle].icon+' '+MODES[e.vehicle].label+'</b></div>'
+   +'<div class="dl-row"><span>Fecha del trabajo</span><b>'+fmtDate(e.date)+'</b></div>'
+   +'<div class="dl-row"><span>Kilómetros</span><b>'+(e.km? e.km.toLocaleString('es-ES')+' km':'—')+'</b></div>'
+   +'<div class="dl-row"><span>Coste</span><b>'+fmtMoney(e.cost)+'</b></div>'
+   +'<div class="dl-row"><span>Taller / notas</span><b>'+esc(e.notes||'—')+'</b></div>'
+   +'<div class="dl-row"><span>Apuntado el</span><b>'+new Date(e.created||e.id).toLocaleString('es-ES')+'</b></div>';
+  $('#mdrawer').classList.add('show'); $('#overlay').classList.add('show');
+}
+function closeMDrawer(){ $('#mdrawer').classList.remove('show'); if(!$('#drawer').classList.contains('show')) $('#overlay').classList.remove('show'); mdCurrent=null; }
+$('#mdEdit').onclick=()=>{ if(mdCurrent!=null) mEditModal(mdCurrent); };
+$('#mdDel').onclick=()=>{ if(mdCurrent!=null) mDelete([mdCurrent]); };
+
+window.mEdit=id=>mEditModal(id);
+function mEditModal(id){
+  const e=mlog.find(x=>x.id===id); if(!e) return;
+  modal('<h3>✏️ Editar trabajo</h3>'
+   +'<div class="field" style="margin-bottom:10px"><label>Tipo</label><select id="eMType">'+mOptions(e.type)+'</select></div>'
+   +'<div class="field" style="margin-bottom:10px" id="eMCustomWrap"'+(e.type==='otro'?'':' hidden')+'><label>Describe el trabajo</label><input id="eMCustom" value="'+esc(e.custom||'')+'" maxlength="40"></div>'
+   +'<div class="field" style="margin-bottom:10px"><label>Fecha</label><input type="date" id="eMDate" value="'+(e.date||'')+'"></div>'
+   +'<div class="field" style="margin-bottom:10px"><label>Km</label><input type="number" id="eMKm" min="0" value="'+(e.km!=null?e.km:'')+'"></div>'
+   +'<div class="field" style="margin-bottom:10px"><label>Coste €</label><input type="number" id="eMCost" min="0" step="0.01" value="'+(e.cost!=null?e.cost:'')+'"></div>'
+   +'<div class="field" style="margin-bottom:14px"><label>Taller / notas</label><input id="eMNotes" value="'+esc(e.notes||'')+'" maxlength="80"></div>'
+   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-pri" id="eMSave">Guardar</button></div>');
+  $('#eMType').onchange=ev=>{ $('#eMCustomWrap').hidden = ev.target.value!=='otro'; };
+  $('#eMSave').onclick=()=>{
+    e.type=$('#eMType').value;
+    e.custom= e.type==='otro'? ($('#eMCustom').value.trim()||'Otro trabajo'):'';
+    e.date=$('#eMDate').value||e.date;
+    e.km=$('#eMKm').value? Number($('#eMKm').value):null;
+    e.cost=$('#eMCost').value? Number($('#eMCost').value):null;
+    e.notes=$('#eMNotes').value.trim();
+    store.set('mlog',mlog); closeModal(); renderMaint();
+    if(mdCurrent===id) openMDrawer(id);
+    toast('✏️ Trabajo actualizado');
+  };
+}
+
+window.mViewApply=id=>{
+  const v=mviews.find(x=>x.id===id); if(!v) return;
+  mVeh=v.veh; mType=v.type; mQ=v.q; mSort=v.sort; renderMaint();
+  toast('👁 Vista "'+v.name+'" aplicada');
+};
+window.mViewDel=id=>{
+  const prev=mviews.slice();
+  mviews=mviews.filter(v=>v.id!==id); store.set('mviews',mviews); renderMaint();
+  toast('🗑️ Vista borrada','Deshacer',()=>{ mviews=prev; store.set('mviews',mviews); renderMaint(); });
+};
+window.saveViewModal=()=>{
+  modal('<h3>💾 Guardar vista actual</h3><p>Guarda los filtros y el orden actuales para volver a ellos con un toque.</p>'
+   +'<div class="field" style="margin-bottom:14px"><label>Nombre de la vista</label><input id="vName" maxlength="24" placeholder="Frenos del coche"></div>'
+   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-pri" id="vSave">Guardar</button></div>');
+  $('#vSave').onclick=()=>{
+    const name=$('#vName').value.trim()||'Mi vista';
+    mviews.push({id:Date.now(), name, veh:mVeh, type:mType, q:mQ, sort:mSort});
+    store.set('mviews',mviews); closeModal(); renderMaint(); toast('💾 Vista "'+name+'" guardada');
+  };
+};
+
+let dueSig='';
+function updateDueUI(){
+  const items=[];
+  ['coche','moto'].forEach(v=>{
+    ['revision','itv'].forEach(k=>{
+      const ds=maint[v]&&maint[v][k];
+      if(ds) items.push({v,k,ds,d:daysUntil(ds)});
+    });
+  });
+  const sig=items.map(i=>i.v+i.k+i.ds).join('|')+new Date().toDateString();
+  if(sig===dueSig) return;
+  dueSig=sig;
+  const due=items.filter(i=>i.d!==null && i.d<=30);
+  const badge=$('#maintBadge');
+  badge.hidden = due.length===0;
+  badge.textContent=due.length;
+  const sum=$('#maintSummary');
+  if(!items.length){
+    sum.innerHTML='<div class="empty" style="padding:12px">Sin fechas apuntadas.<br>Entra en Mantenimiento y pon revisión e ITV.</div>';
+    return;
+  }
+  sum.innerHTML=['coche','moto'].map(v=>{
+    const mine=items.filter(i=>i.v===v);
+    if(!mine.length) return '<div class="hist-row"><span>'+MODES[v].icon+'</span><span>'+MODES[v].label+'</span><span class="pill">Sin fechas</span></div>';
+    mine.sort((a,b)=>a.d-b.d);
+    const n=mine[0]; const info=dueInfo(n.ds);
+    return '<div class="hist-row"><span>'+MODES[v].icon+'</span><span>'+MODES[v].label+' · '+(n.k==='revision'?'Revisión':'ITV')+' '+fmtDate(n.ds)+'</span><span class="pill '+info.cls+'">'+info.txt+'</span></div>';
+  }).join('');
+}
+
+/* ===== AJUSTES / DRAWER ===== */
 const openDrawer=()=>{ $('#drawer').classList.add('show'); $('#overlay').classList.add('show'); };
-const closeDrawer=()=>{ $('#drawer').classList.remove('show'); $('#overlay').classList.remove('show'); };
-$('#settingsBtn').onclick=openDrawer; $('#drawerClose').onclick=closeDrawer; $('#overlay').onclick=closeDrawer;
-$('#setSound').checked=settings.sound;
-$('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('settings',settings); if(settings.sound) beep([660]); };
+const closeDrawer=()=>{ $('#drawer').classList.remove('show'); if(!$('#mdrawer').classList.contains('show')) $('#overlay').classList.remove('show'); };
+$('#settingsBtn').onclick=openDrawer; $('#drawerClose').onclick=closeDrawer;
+$('#overlay').onclick=()=>{ closeDrawer(); closeMDrawer(); };
+$('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); };
 $('#setWake').checked=settings.wake;
 $('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings',settings); };
 
@@ -720,7 +1179,7 @@ $('#forceUpdate').onclick=async ()=>{
 
 $('#expJson').onclick=()=>{
   download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',
-    JSON.stringify({app:'Aparca2',version:7,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts},null,1),'application/json');
+    JSON.stringify({app:'Aparca2',version:8,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews},null,1),'application/json');
   toast('💾 Respaldo descargado. Guárdalo en tu nube.');
 };
 $('#impJson').onclick=()=>$('#impFile').click();
@@ -730,24 +1189,30 @@ $('#impFile').onchange=e=>{
   rd.onload=()=>{ try{
       const d=JSON.parse(rd.result);
       if(!Array.isArray(d.vehicles)) throw 0;
-      modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados y <b>'+((d.history&&d.history.length)||0)+'</b> registros.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'
+      modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros y <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos de taller.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'
        +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'
        +'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');
       $('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];
         if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);
-        persistAll(); applyTheme(); applyMode(); closeModal(); render(); toast('✅ Respaldo restaurado'); };
+        if(d.maint) maint=d.maint; if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;
+        persistAll(); applyTheme(); applySoundUI(); applyMode(); closeModal(); render(); renderMaint(); toast('✅ Respaldo restaurado'); };
       $('#impMerge').onclick=()=>{
         const ids=new Set(vehicles.map(v=>v.id));
         d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });
         const hids=new Set(history.map(h=>h.id));
         (d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });
         history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);
+        const mids=new Set(mlog.map(m=>m.id));
+        (d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });
+        const vids=new Set(mviews.map(v=>v.id));
+        (d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });
+        if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });
         if(d.drafts) Object.assign(drafts, d.drafts);
-        persistAll(); closeModal(); render(); toast('✅ Datos combinados'); };
+        persistAll(); closeModal(); render(); renderMaint(); toast('✅ Datos combinados'); };
     }catch(err){ toast('⚠️ Archivo no válido'); } };
   rd.readAsText(f); e.target.value='';
 };
-function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); }
+function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); }
 $('#expCsv').onclick=()=>{
   const rows=[['tipo','nombre','matricula','planta','plaza','notas','temp','inicio','fin','minutos']];
   history.forEach(h=>rows.push([h.type,h.name,h.plate||'',h.floor||'',h.spot||'',h.notes||'',
@@ -782,11 +1247,13 @@ $('#wipeHist').onclick=()=>{
     history=[]; store.set('history',history); store.set('trash',trash); closeModal(); render(); toast('🧹 Historial en la papelera'); };
 };
 $('#wipeAll').onclick=()=>{
-  modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera y fotos</b> de este móvil. No se puede deshacer. ¿Seguro?</p>'
+  modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas de revisión/ITV y trabajos de taller</b> de este móvil. No se puede deshacer. ¿Seguro?</p>'
    +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Sí, borrar todo</button></div>');
   $('#okWipeA').onclick=()=>{
     if(!confirm('Última confirmación: ¿borrar todos los datos de Aparca2?')) return;
-    vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}}; persistAll(); closeModal(); render(); toast('☢️ Datos borrados');
+    vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};
+    maint={coche:{revision:'',itv:''},moto:{revision:'',itv:''}}; mlog=[]; mviews=[]; mSel.clear();
+    persistAll(); closeModal(); render(); renderMaint(); toast('☢️ Datos borrados');
   };
 };
 trash=trash.filter(t=>Date.now()-t.deleted<30*86400000); store.set('trash',trash);
@@ -799,7 +1266,7 @@ $('#installBtn').onclick=async ()=>{
 };
 $('#shareAppBtn').onclick=async ()=>{
   const url=location.href.split('#')[0];
-  const txt='🅿️ Aparca2: la app para no perder tu coche o moto. Gratis y privada: '+url;
+  const txt='🅿️ Aparca2: la app para no perder tu coche o moto, con mantenimiento e ITV. Gratis y privada: '+url;
   try{ if(navigator.share) await navigator.share({title:'Aparca2',text:txt,url});
     else{ await navigator.clipboard.writeText(txt); toast('📋 Enlace copiado. Pásalo por WhatsApp.'); } }catch(e){}
 };
@@ -820,10 +1287,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 }
 
 $('#verChip').textContent = 'v' + APP_VERSION;
-$('#verTxt').textContent = 'Aparca2 v' + APP_VERSION + ' · fotos, tiempo y temas activos';
+$('#verTxt').textContent = 'Aparca2 v' + APP_VERSION + ' · aparcamientos + mantenimiento e ITV';
 applyTheme();
+applySoundUI();
 applyMode();
 render();
+setView(store.get('view','park'));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
 </script>
 </body>
