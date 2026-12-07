@@ -565,4 +565,735 @@ function mIcon(e){ return mTypeDef(e.type).icon; }
 function todayStr(){ return new Date().toISOString().slice(0,10); }
 function daysUntil(ds){
   if(!ds) return null;
-  const t=new Date(ds+'T00:00:00'); if(isNaN(t)) return
+  const t=new Date(ds+'T00:00:00'); if(isNaN(t)) return null;
+  const n=new Date(); n.setHours(0,0,0,0);
+  return Math.round((t-n)/86400000);
+}
+function dueInfo(ds){
+  const d=daysUntil(ds);
+  if(d===null) return {cls:'',txt:'Sin fecha'};
+  if(d<0) return {cls:'bad',txt:'Vencida hace '+(-d)+' d'};
+  if(d<=30) return {cls:'warn',txt:'En '+d+' d'};
+  return {cls:'ok',txt:'En '+d+' d'};
+}
+function fmtDate(ds){ if(!ds) return '—'; const t=new Date(ds+'T00:00:00'); return isNaN(t)?'—':t.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'}); }
+function fmtMoney(n){ return (n||n===0)? Number(n).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €' : '—'; }
+
+/* ===== utilidades comunes ===== */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+let toastTimer;
+function toast(msg, actLabel, actFn){
+  const t=$('#toast');
+  t.innerHTML='<span>'+esc(msg)+'</span>'+(actLabel?'<button id="toastAct">'+esc(actLabel)+'</button>':'');
+  if(actLabel) $('#toastAct').onclick=()=>{ actFn&&actFn(); t.classList.remove('show'); };
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'), actLabel?6000:3200);
+}
+function beep(freqs){
+  if(!settings.sound) return;
+  try{
+    const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());
+    if(ctx.state==='suspended') ctx.resume();
+    freqs.forEach((f,i)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*.16;
+      o.frequency.value=f; o.type='triangle';
+      g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.055,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.14);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.17);
+    });
+  }catch(e){}
+}
+function buzz(p){ if(settings.sound && navigator.vibrate) navigator.vibrate(p); }
+function elapsed(t){
+  const m=Math.floor((Date.now()-t)/60000);
+  if(m<1) return 'ahora'; if(m<60) return m+' min';
+  const h=Math.floor(m/60); if(h<24) return h+' h '+(m%60)+' min';
+  return Math.floor(h/24)+' d '+(h%24)+' h';
+}
+function dist(a,b){
+  const R=6371000, dLa=(b.lat-a.lat)*Math.PI/180, dLo=(b.lng-a.lng)*Math.PI/180;
+  const x=Math.sin(dLa/2)**2 + Math.cos(a.lat*Math.PI/180)*Math.cos(b.lat*Math.PI/180)*Math.sin(dLo/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function bearing(a,b){
+  const f1=a.lat*Math.PI/180, f2=b.lat*Math.PI/180, dl=(b.lng-a.lng)*Math.PI/180;
+  const y=Math.sin(dl)*Math.cos(f2), x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function download(name, content, type){
+  const u=URL.createObjectURL(new Blob([content],{type}));
+  const a=document.createElement('a'); a.href=u; a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+function modal(html){ $('#modalBox').innerHTML=html; $('#modal').classList.add('show'); }
+function closeModal(){ $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+window.closeModal=closeModal;
+
+/* ===== TEMA / SONIDO ===== */
+function applyTheme(){
+  const t = settings.theme || 'dark';
+  document.body.setAttribute('data-theme', t);
+  const icons = {dark:'🌙',light:'☀️',blue:'💙',red:'❤️',auto:'🔄'};
+  $('#themeBtn').textContent = icons[t] || '🌙';
+  $$('#themeOptions .theme-opt').forEach(b=>b.classList.toggle('on', b.dataset.theme===t));
+  const colors = {dark:'#070B12',light:'#F5F7FA',blue:'#0A1628',red:'#1A0A0E'};
+  document.querySelector('meta[name=theme-color]').content = colors[t] || '#070B12';
+}
+$('#themeBtn').onclick=()=>{
+  const order=['dark','light','blue','red','auto'];
+  const i=order.indexOf(settings.theme);
+  settings.theme=order[(i+1)%order.length];
+  store.set('settings',settings); applyTheme(); beep([660]);
+};
+$$('#themeOptions .theme-opt').forEach(b=>b.onclick=()=>{
+  settings.theme=b.dataset.theme; store.set('settings',settings); applyTheme(); beep([660]);
+});
+function applySoundUI(){ $('#soundBtn').textContent = settings.sound?'🔔':''; $('#setSound').checked=settings.sound; }
+$('#soundBtn').onclick=()=>{ settings.sound=!settings.sound; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); toast(settings.sound?'🔔 Sonido activado':'🔕 Sonido silenciado'); };
+
+/* ===== FOTOS MÚLTIPLES ===== */
+function renderPhotoGrid(){
+  const g = $('#photoGrid');
+  g.innerHTML = currentPhotos.map((p,i)=>
+    '<div class="photo-thumb"><img src="'+p+'" alt="Foto '+ (i+1) +'" onclick="showPhoto('+i+')"><div class="rm" onclick="removePhoto('+i+')" role="button" aria-label="Quitar foto">✕</div></div>'
+  ).join('') + '<div class="photo-add" onclick="$(\'#fPhoto\').click()" role="button" aria-label="Añadir fotos">+</div>';
+}
+window.showPhoto = i => { $('#photoModalImg').src = currentPhotos[i]; $('#photoModal').classList.add('show'); };
+window.removePhoto = i => { currentPhotos.splice(i,1); renderPhotoGrid(); saveDraft(); };
+$('#fPhoto').addEventListener('change', e=>{
+  const files = [...e.target.files];
+  if(!files.length) return;
+  let pending = files.length;
+  files.forEach(f=>{
+    const img=new Image(), rd=new FileReader();
+    rd.onload=()=>{ img.onload=()=>{
+      const c=document.createElement('canvas'), max=700, r=Math.min(1,max/Math.max(img.width,img.height));
+      c.width=img.width*r; c.height=img.height*r;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      currentPhotos.push(c.toDataURL('image/jpeg',.6));
+      pending--;
+      if(pending===0){ renderPhotoGrid(); saveDraft(); toast('📷 '+files.length+' foto(s) lista(s)'); }
+    }; img.src=rd.result; };
+    rd.readAsDataURL(f);
+  });
+  e.target.value='';
+});
+
+/* ===== MODO COCHE/MOTO (borradores) ===== */
+function saveDraft(){
+  drafts[mode] = {
+    name: $('#fName').value, plate: $('#fPlate').value, floor: $('#fFloor').value,
+    spot: $('#fSpot').value, notes: $('#fNotes').value, photos: currentPhotos
+  };
+  store.set('drafts', drafts);
+}
+function restoreDraft(){
+  const d = drafts[mode] || {};
+  $('#fName').value = d.name || '';
+  $('#fPlate').value = d.plate || '';
+  $('#fFloor').value = d.floor || '';
+  $('#fSpot').value = d.spot || '';
+  $('#fNotes').value = d.notes || '';
+  currentPhotos = d.photos || [];
+  renderPhotoGrid();
+}
+function applyMode(){
+  const m=MODES[mode];
+  document.body.classList.toggle('moto', mode==='moto');
+  $$('.m-btn[data-mode]').forEach(b=>{ const on=b.dataset.mode===mode; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  $('#parkBtn').innerHTML=m.icon+' Aparcar mi '+m.label.toLowerCase()+' aquí';
+  $('#fName').placeholder=m.def;
+  store.set('mode',mode);
+  restoreDraft();
+}
+$$('.m-btn[data-mode]').forEach(b=>b.onclick=()=>{
+  if(b.dataset.mode!==mode){ saveDraft(); mode=b.dataset.mode; applyMode(); buzz(25); }
+});
+['fName','fPlate','fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).addEventListener('input', saveDraft));
+
+/* ===== TIEMPO ===== */
+async function fetchWeather(lat,lng){
+  try{
+    const r = await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lng+'&current=temperature_2m,weather_code,wind_speed_10m');
+    const d = await r.json();
+    const w = d.current || (d.current_weather ? {temperature_2m:d.current_weather.temperature, weather_code:d.current_weather.weathercode, wind_speed_10m:d.current_weather.windspeed} : null);
+    if(!w) return null;
+    const icons = {0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',71:'🌨️',73:'🌨️',75:'❄️',77:'❄️',80:'🌦️',81:'🌧️',82:'⛈️',85:'🌨️',86:'❄️',95:'⛈️',96:'⛈️',99:'⛈️'};
+    return {temp:Math.round(w.temperature_2m), code:w.weather_code, icon:icons[w.weather_code]||'🌡️', wind:Math.round(w.wind_speed_10m)};
+  }catch(e){ return null; }
+}
+
+$('#parkBtn').addEventListener('click', ()=>{
+  const reset=()=>{ $('#parkBtn').classList.remove('busy'); applyMode(); };
+  if(!navigator.geolocation){ saveVehicle(null,null); return; }
+  const btn=$('#parkBtn'); btn.classList.add('busy'); btn.textContent='🛰️ Obteniendo ubicación…';
+  navigator.geolocation.getCurrentPosition(
+    async p=>{
+      const coords = {lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};
+      btn.textContent='🌤️ Consultando tiempo…';
+      const weather = await fetchWeather(coords.lat, coords.lng);
+      reset(); saveVehicle(coords, weather);
+    },
+    err=>{ reset(); toast('⚠️ Sin GPS ('+(err.code===1?'permiso denegado':'señal débil')+'). Guardado con tus notas.'); saveVehicle(null,null); },
+    {enableHighAccuracy:true,timeout:12000,maximumAge:15000});
+});
+function saveVehicle(coords, weather){
+  const m=MODES[mode];
+  const v={ id:Date.now(), mode, type:m.icon,
+    name:$('#fName').value.trim()||m.def, plate:$('#fPlate').value.trim().toUpperCase(),
+    floor:$('#fFloor').value.trim(), spot:$('#fSpot').value.trim(), notes:$('#fNotes').value.trim(),
+    photos:[...currentPhotos], coords, weather, time:Date.now() };
+  vehicles.unshift(v); store.set('vehicles',vehicles);
+  currentPhotos=[]; $('#fPhoto').value=''; renderPhotoGrid();
+  drafts[mode] = {name:'',plate:'',floor:'',spot:'',notes:'',photos:[]};
+  store.set('drafts', drafts);
+  ['fFloor','fSpot','fNotes'].forEach(id=>$('#'+id).value='');
+  render(); beep([660,880]); buzz(60);
+  toast('✅ '+m.label+' aparcado'+(weather?' · '+weather.icon+' '+weather.temp+'°C':''));
+}
+
+window._nav=id=>{ const v=vehicles.find(x=>x.id===id); if(v&&v.coords)
+  window.open('https://www.google.com/maps/dir/?api=1&destination='+v.coords.lat+','+v.coords.lng+'&travelmode=walking','_blank'); };
+window._share=async id=>{
+  const v=vehicles.find(x=>x.id===id); if(!v) return;
+  let txt='🅿️ Aparca2: '+v.type+' '+v.name+(v.plate?' ('+v.plate+')':'')+' aparcado';
+  if(v.floor) txt+=' · '+v.floor; if(v.spot) txt+=' · plaza '+v.spot;
+  if(v.coords) txt+='\nhttps://maps.google.com/?q='+v.coords.lat+','+v.coords.lng;
+  try{ if(navigator.share) await navigator.share({title:'Aparca2',text:txt});
+    else{ await navigator.clipboard.writeText(txt); toast('📋 Copiado al portapapeles'); } }catch(e){}
+};
+window._del=id=>{
+  const i=vehicles.findIndex(v=>v.id===id); if(i<0) return;
+  const v=vehicles[i];
+  history.unshift({...v, end:Date.now()}); history=history.slice(0,100); store.set('history',history);
+  vehicles.splice(i,1); store.set('vehicles',vehicles); render();
+  toast('✔ '+v.name+' recogido','Deshacer',()=>{
+    const j=history.findIndex(h=>h.id===v.id); if(j>-1){ const back=history.splice(j,1)[0]; delete back.end;
+      vehicles.unshift(back); store.set('vehicles',vehicles); store.set('history',history); render(); }
+  });
+};
+window._edit=id=>{
+  const v=vehicles.find(x=>x.id===id); if(!v) return;
+  modal('<h3>✏️ Editar · '+esc(v.name)+'</h3>'
+   +'<div class="field" style="margin-bottom:10px"><label>Planta / zona</label><input id="eFloor" value="'+esc(v.floor||'')+'" maxlength="30"></div>'
+   +'<div class="field" style="margin-bottom:10px"><label>Plaza</label><input id="eSpot" value="'+esc(v.spot||'')+'" maxlength="10"></div>'
+   +'<div class="field" style="margin-bottom:14px"><label>Notas</label><input id="eNotes" value="'+esc(v.notes||'')+'" maxlength="80"></div>'
+   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-pri" onclick="_saveEdit('+id+')">Guardar</button></div>');
+};
+window._saveEdit=id=>{
+  const v=vehicles.find(x=>x.id===id); if(!v) return;
+  v.floor=$('#eFloor').value.trim(); v.spot=$('#eSpot').value.trim(); v.notes=$('#eNotes').value.trim();
+  store.set('vehicles',vehicles); closeModal(); render(); toast('✏️ Actualizado');
+};
+
+function tick(){
+  $('#clock').textContent=new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  $$('.v-elapsed').forEach(el=>el.textContent=elapsed(+el.dataset.t));
+  updateDueUI();
+}
+setInterval(tick,1000);
+
+function render(){
+  $('#count').textContent=vehicles.length;
+  const list=$('#vlist');
+  if(!vehicles.length){
+    list.innerHTML='<div class="empty"><span>🅿️</span>No hay vehículos aparcados.<br>Elige coche o moto y pulsa el botón grande.</div>';
+  } else {
+    list.innerHTML=vehicles.map(v=>{
+      const md=MODES[v.mode]||MODES.coche;
+      const meta=[v.floor&&'🏢 <b>'+esc(v.floor)+'</b>', v.spot&&'🔢 Plaza <b>'+esc(v.spot)+'</b>',
+        v.notes&&'📝 '+esc(v.notes), v.coords?'🛰️ GPS ±'+v.coords.acc+' m':'📵 Sin GPS'].filter(Boolean).join(' · ');
+      const weatherHtml = v.weather ? '<span class="v-weather">'+v.weather.icon+' '+v.weather.temp+'°C · 💨'+v.weather.wind+'km/h</span>' : '';
+      const photosHtml = v.photos && v.photos.length ? '<div class="v-photos">'+v.photos.map((p,i)=>'<img src="'+p+'" alt="Foto '+ (i+1) +' de '+esc(v.name)+'" onclick="showPhotoFull('+v.id+','+i+')">').join('')+'</div>' : '';
+      return '<article class="v-item" style="--vc:'+md.color+'">'
+        +'<div class="v-top"><div class="v-icon">'+v.type+'</div>'
+        +'<div class="v-info"><h3>'+esc(v.name)+'</h3><small>'+md.label+(v.plate?' <span class="plate">· '+esc(v.plate)+'</span>':'')+weatherHtml+'</small></div>'
+        +'<div class="v-time"><b class="v-elapsed" data-t="'+v.time+'">'+elapsed(v.time)+'</b>'
+        +'<span>'+new Date(v.time).toLocaleString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+'</span></div></div>'
+        +photosHtml
+        +'<div class="v-details">'+meta+'</div>'
+        +'<div class="v-actions">'
+        +(v.coords?'<button class="btn btn-pri" onclick="_nav('+v.id+')">🧭 Llegar</button>':'')
+        +'<button class="btn" onclick="_edit('+v.id+')">✏️</button>'
+        +'<button class="btn" onclick="_share('+v.id+')">📤</button>'
+        +'<button class="btn btn-del" onclick="_del('+v.id+')">✔ Recogido</button>'
+        +'</div></article>';
+    }).join('');
+  }
+  $('#histCount').textContent=history.length+' registros';
+  $('#hist').innerHTML=history.length? history.slice(0,12).map(h=>
+    '<div class="hist-row"><span>'+h.type+'</span><span>'+esc(h.name)+(h.floor?' · '+esc(h.floor):'')+'</span>'
+    +'<span class="ht">'+elapsed(h.time)+' → '+new Date(h.end).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'</span></div>').join('')
+    :'<div class="empty" style="padding:12px">Aún no hay historial.</div>';
+  const total=history.length+vehicles.length;
+  const mins=history.reduce((s,h)=>s+(h.end-h.time),0);
+  const avg=history.length? Math.round(mins/history.length/60000):0;
+  const places={}; history.concat(vehicles).forEach(h=>{ const k=h.floor||h.notes||''; if(k) places[k]=(places[k]||0)+1; });
+  const top=Object.entries(places).sort((a,b)=>b[1]-a[1])[0];
+  $('#stats').innerHTML=
+    '<div class="stat-box"><b>'+total+'</b><small>Aparcamientos</small></div>'
+   +'<div class="stat-box"><b>'+(avg>=60?Math.floor(avg/60)+'h'+avg%60:avg+'m')+'</b><small>Duración media</small></div>'
+   +'<div class="stat-box"><b style="font-size:.78rem">'+(top?esc(top[0]).slice(0,14):'—')+'</b><small>Sitio habitual</small></div>';
+  const withC=vehicles.filter(v=>v.coords);
+  $('#compassCard').classList.toggle('show', withC.length>0);
+  const sel=$('#compTarget'), prev=sel.value;
+  sel.innerHTML=withC.map(v=>'<option value="'+v.id+'">'+v.type+' '+esc(v.name)+'</option>').join('');
+  if(prev && withC.some(v=>String(v.id)===prev)) sel.value=prev;
+  $('#trashCount').textContent=trash.length;
+  renderMap(); updateStorage(); updateDueUI(); tick();
+}
+window.showPhotoFull = (vid,i) => {
+  const v = vehicles.find(x=>x.id===vid);
+  if(v && v.photos && v.photos[i]){ $('#photoModalImg').src = v.photos[i]; $('#photoModal').classList.add('show'); }
+};
+
+function renderMap(){
+  const wc=vehicles.filter(v=>v.coords);
+  if(typeof L==='undefined'){ const el=$('#map');
+    if(el && !el.classList.contains('map-offline')) el.outerHTML='<div class="map-offline" id="map">🗺️ El mapa necesita internet.<br>Todo lo demás funciona sin conexión.</div>';
+    return; }
+  if(!map){ map=L.map('map').setView([40.4168,-3.7038],5);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap',maxZoom:19}).addTo(map);
+    setTimeout(()=>{ map.invalidateSize(); }, 500); }
+  markers.forEach(m=>map.removeLayer(m)); markers=[];
+  wc.forEach(v=>{
+    markers.push(L.marker([v.coords.lat,v.coords.lng],{icon:L.divIcon({className:'',html:'<div style="font-size:25px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))">'+v.type+'</div>',iconSize:[29,29],iconAnchor:[14,14]})})
+      .addTo(map).bindPopup('<b>'+esc(v.name)+'</b><br>'+new Date(v.time).toLocaleString('es-ES')));
+  });
+  if(wc.length===1) map.setView([wc[0].coords.lat,wc[0].coords.lng],17);
+  else if(wc.length>1) map.fitBounds(L.latLngBounds(wc.map(v=>[v.coords.lat,v.coords.lng])).pad(.3));
+  setTimeout(()=>{ map.invalidateSize(); }, 300);
+}
+
+$('#compBtn').onclick=async ()=>{
+  if(compassOn){ stopCompass(); return; }
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+      const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted') throw 0;
+    }
+  }catch(e){ toast('⚠️ Permiso de brújula denegado'); return; }
+  compassOn=true; $('#compBtn').textContent='⏹ Detener brújula';
+  window.addEventListener('deviceorientationabsolute',onOrient,true);
+  window.addEventListener('deviceorientation',onOrient,true);
+  meWatch=navigator.geolocation.watchPosition(p=>{
+    myPos={lat:p.coords.latitude,lng:p.coords.longitude};
+    if(map){ if(meMarker) map.removeLayer(meMarker);
+      meMarker=L.circleMarker([myPos.lat,myPos.lng],{radius:7,color:'#4CC3FF',fillColor:'#4CC3FF',fillOpacity:.9}).addTo(map); }
+    updateCompass();
+  },()=>toast('⚠️ GPS no disponible'),{enableHighAccuracy:true,maximumAge:3000});
+  if(settings.wake && 'wakeLock' in navigator){ try{ wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} }
+  $('#compStatus').textContent='Gira hasta que la flecha apunte arriba y camina.';
+};
+function stopCompass(){
+  compassOn=false; $('#compBtn').textContent='🧭 Activar brújula';
+  window.removeEventListener('deviceorientationabsolute',onOrient,true);
+  window.removeEventListener('deviceorientation',onOrient,true);
+  if(meWatch!=null){ navigator.geolocation.clearWatch(meWatch); meWatch=null; }
+  if(wakeLock){ wakeLock.release().catch(()=>{}); wakeLock=null; }
+  $('#compStatus').textContent='Brújula detenida.';
+}
+function onOrient(e){
+  if(e.webkitCompassHeading!=null) heading=e.webkitCompassHeading;
+  else if(e.absolute && e.alpha!=null) heading=360-e.alpha;
+  updateCompass();
+}
+function updateCompass(){
+  const v=vehicles.find(x=>String(x.id)===$('#compTarget').value);
+  if(!v||!v.coords || !myPos){ $('#compDist').textContent='— m'; return; }
+  const d=dist(myPos,v.coords), b=bearing(myPos,v.coords);
+  $('#compDist').textContent=d>1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m';
+  if(d<15){ $('#compArrow').textContent='✅'; $('#compArrow').style.transform='none';
+    $('#compStatus').textContent='¡Estás al lado! Mira tus notas y la foto.'; return; }
+  if(heading==null){ $('#compArrow').style.transform='rotate('+b+'deg)';
+    $('#compStatus').textContent='Sin sensor de orientación: flecha relativa al norte.'; return; }
+  $('#compArrow').textContent='⬆️';
+  $('#compArrow').style.transform='rotate('+((b-heading+360)%360)+'deg)';
+  $('#compStatus').textContent='Gira hasta que la flecha apunte arriba y camina.';
+}
+$('#compTarget').onchange=updateCompass;
+
+/* ===== MANTENIMIENTO: UI ===== */
+function setView(v){
+  store.set('view',v);
+  $('#viewPark').hidden = v!=='park';
+  $('#viewMaint').hidden = v!=='maint';
+  $('#tabPark').classList.toggle('on', v==='park');
+  $('#tabMaint').classList.toggle('on', v==='maint');
+  $('#tabPark').setAttribute('aria-selected', v==='park');
+  $('#tabMaint').setAttribute('aria-selected', v==='maint');
+  if(v==='maint') renderMaint();
+  if(v==='park' && map) setTimeout(()=>map.invalidateSize(),200);
+}
+$('#tabPark').onclick=()=>setView('park');
+$('#tabMaint').onclick=()=>setView('maint');
+$('#goMaint').onclick=()=>setView('maint');
+
+$$('#mVehSel .m-btn').forEach(b=>b.onclick=()=>{
+  mVehicle=b.dataset.mv; store.set('mvehicle',mVehicle); renderMaint(); buzz(25);
+});
+
+function mOptions(sel){
+  return MTYPES.map(t=>'<option value="'+t.id+'"'+(t.id===sel?' selected':'')+'>'+t.icon+' '+t.label+'</option>').join('');
+}
+$('#mType').innerHTML=mOptions('aceite');
+$('#mFilterType').innerHTML='<option value="all">Todos los tipos</option>'+mOptions('');
+$('#mDate').value=todayStr();
+$('#mType').onchange=()=>{ $('#mCustomWrap').hidden = $('#mType').value!=='otro'; };
+
+function setDue(key, val){
+  maint[mVehicle][key]=val; store.set('maint',maint); renderMaint(); updateDueUI();
+  toast('📅 '+ (key==='revision'?'Revisión':'ITV') +' guardada: '+fmtDate(val));
+}
+$('#dueRevision').onchange=e=>setDue('revision', e.target.value);
+$('#dueItv').onchange=e=>setDue('itv', e.target.value);
+function plusYear(key){
+  const cur = maint[mVehicle][key];
+  const base = cur? new Date(cur+'T00:00:00') : new Date();
+  base.setFullYear(base.getFullYear()+1);
+  const val = base.toISOString().slice(0,10);
+  maint[mVehicle][key]=val; store.set('maint',maint); renderMaint(); updateDueUI();
+  toast('📅 +1 año → '+fmtDate(val));
+}
+$('#revYear').onclick=()=>plusYear('revision');
+$('#itvYear').onclick=()=>plusYear('itv');
+
+$('#mAdd').onclick=()=>{
+  const type=$('#mType').value;
+  const date=$('#mDate').value || todayStr();
+  const e={ id:Date.now(), vehicle:mVehicle, type,
+    custom: type==='otro'? ($('#mCustom').value.trim()||'Otro trabajo') : '',
+    date, km: $('#mKm').value? Number($('#mKm').value):null,
+    cost: $('#mCost').value? Number($('#mCost').value):null,
+    notes: $('#mNotes').value.trim(), created:Date.now() };
+  mlog.unshift(e); store.set('mlog',mlog);
+  $('#mKm').value=''; $('#mCost').value=''; $('#mNotes').value=''; $('#mCustom').value=''; $('#mDate').value=todayStr();
+  renderMaint(); beep([660,880]); buzz(60);
+  toast('🔧 '+mLabel(e)+' apuntado en '+MODES[mVehicle].label);
+};
+
+function mFiltered(){
+  let arr=mlog.slice();
+  if(mVeh!=='all') arr=arr.filter(e=>e.vehicle===mVeh);
+  if(mType!=='all') arr=arr.filter(e=>e.type===mType);
+  if(mQ){ const q=mQ.toLowerCase(); arr=arr.filter(e=> (mLabel(e)+' '+(e.notes||'')+' '+(e.custom||'')).toLowerCase().includes(q)); }
+  const cmp={
+    dateDesc:(a,b)=> (b.date||'').localeCompare(a.date||'') || b.id-a.id,
+    dateAsc:(a,b)=> (a.date||'').localeCompare(b.date||'') || a.id-b.id,
+    kmDesc:(a,b)=> (b.km||0)-(a.km||0),
+    costDesc:(a,b)=> (b.cost||0)-(a.cost||0)
+  }[mSort];
+  return arr.sort(cmp);
+}
+
+function renderMaint(){
+  $$('#mVehSel .m-btn').forEach(b=>{ const on=b.dataset.mv===mVehicle; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  const dr=$('#dueRevision'), di=$('#dueItv');
+  if(dr.value!==(maint[mVehicle].revision||'')) dr.value=maint[mVehicle].revision||'';
+  if(di.value!==(maint[mVehicle].itv||'')) di.value=maint[mVehicle].itv||'';
+  const pr=dueInfo(maint[mVehicle].revision), pi=dueInfo(maint[mVehicle].itv);
+  $('#pillRevision').className='pill '+pr.cls; $('#pillRevision').textContent=pr.txt;
+  $('#pillItv').className='pill '+pi.cls; $('#pillItv').textContent=pi.txt;
+
+  const ms=$('#mSearch'); if(ms.value!==mQ) ms.value=mQ;
+  $('#mFilterVeh').value=mVeh; $('#mFilterType').value=mType; $('#mSort').value=mSort;
+
+  $('#mViews').innerHTML = mviews.map(v=>
+    '<span class="view-chip" onclick="mViewApply('+v.id+')">'+esc(v.name)+' <b onclick="event.stopPropagation();mViewDel('+v.id+')" role="button" aria-label="Borrar vista">✕</b></span>'
+  ).join('') + '<span class="view-chip add" onclick="saveViewModal()">＋ Guardar vista</span>';
+
+  const arr=mFiltered();
+  $('#mCount').textContent=arr.length+' de '+mlog.length;
+  const list=$('#mList');
+  if(!arr.length){
+    list.innerHTML='<div class="empty"><span>🔧</span>No hay trabajos con estos filtros.<br>Apunta el primero en el formulario de la izquierda.</div>';
+  } else {
+    list.innerHTML=arr.map(e=>{
+      const sel=mSel.has(e.id);
+      const meta=[fmtDate(e.date), e.km? e.km.toLocaleString('es-ES')+' km':'', e.cost!=null? '<span class="cost">'+fmtMoney(e.cost)+'</span>':'', MODES[e.vehicle].icon+' '+MODES[e.vehicle].label].filter(Boolean).join(' · ');
+      return '<article class="m-row'+(sel?' sel':'')+'">'
+        +'<input type="checkbox" class="m-check" '+(sel?'checked':'')+' onchange="mToggle('+e.id+',this.checked)" aria-label="Seleccionar">'
+        +'<div class="m-icon">'+mIcon(e)+'</div>'
+        +'<div class="m-main"><h3>'+esc(mLabel(e))+'</h3><div class="m-meta">'+meta+'</div>'
+        +(e.notes?'<div class="m-notes">📝 '+esc(e.notes)+'</div>':'')+'</div>'
+        +'<div class="m-actions"><button class="btn" onclick="mView('+e.id+')" aria-label="Ver detalle">👁</button>'
+        +'<button class="btn" onclick="mEdit('+e.id+')" aria-label="Editar">✏️</button>'
+        +'<button class="btn btn-del" onclick="mDel('+e.id+')" aria-label="Eliminar">🗑️</button></div>'
+        +'</article>';
+    }).join('');
+  }
+  const visibleIds=arr.map(e=>e.id);
+  $('#mSelAll').checked = visibleIds.length>0 && visibleIds.every(id=>mSel.has(id));
+  $('#mBulk').classList.toggle('show', mSel.size>0);
+  $('#mBulkTxt').textContent=mSel.size+' trabajo(s) seleccionado(s)';
+
+  const year=new Date().getFullYear();
+  const totalCost=mlog.reduce((s,e)=>s+(e.cost||0),0);
+  const yearCost=mlog.filter(e=>(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(e.cost||0),0);
+  $('#mStats').innerHTML=
+    '<div class="stat-box"><b>'+mlog.length+'</b><small>Trabajos</small></div>'
+   +'<div class="stat-box"><b>'+fmtMoney(totalCost)+'</b><small>Gasto total</small></div>'
+   +'<div class="stat-box"><b>'+fmtMoney(yearCost)+'</b><small>Gasto '+year+'</small></div>';
+  updateDueUI();
+}
+
+$('#mSearch').addEventListener('input', e=>{ mQ=e.target.value; renderMaint(); });
+$('#mFilterVeh').onchange=e=>{ mVeh=e.target.value; renderMaint(); };
+$('#mFilterType').onchange=e=>{ mType=e.target.value; renderMaint(); };
+$('#mSort').onchange=e=>{ mSort=e.target.value; renderMaint(); };
+$('#mSelAll').onchange=e=>{
+  const ids=mFiltered().map(x=>x.id);
+  ids.forEach(id=> e.target.checked? mSel.add(id): mSel.delete(id));
+  renderMaint();
+};
+$('#mBulkClear').onclick=()=>{ mSel.clear(); renderMaint(); };
+$('#mBulkDel').onclick=()=>mDelete([...mSel]);
+$('#mCsv').onclick=()=>{
+  const rows=[['vehiculo','trabajo','fecha','km','coste_eur','notas']];
+  mFiltered().forEach(e=>rows.push([MODES[e.vehicle].label, mLabel(e), e.date||'', e.km||'', e.cost!=null?e.cost:'', e.notes||'']));
+  download('aparca2-mantenimiento.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
+  toast('📊 CSV de mantenimiento listo');
+};
+
+window.mToggle=(id,on)=>{ on? mSel.add(id): mSel.delete(id); renderMaint(); };
+window.mDel=id=>mDelete([id]);
+function mDelete(ids){
+  if(!ids.length) return;
+  const prev=mlog.slice();
+  mlog=mlog.filter(e=>!ids.includes(e.id));
+  ids.forEach(i=>mSel.delete(i));
+  store.set('mlog',mlog); closeMDrawer(); renderMaint();
+  toast('🗑️ '+ids.length+' trabajo(s) eliminados','Deshacer',()=>{ mlog=prev; store.set('mlog',mlog); renderMaint(); });
+}
+window.mView=id=>openMDrawer(id);
+function openMDrawer(id){
+  const e=mlog.find(x=>x.id===id); if(!e) return;
+  mdCurrent=id;
+  $('#mdTitle').innerHTML=mIcon(e)+' '+esc(mLabel(e))+' <button id="mdClose" aria-label="Cerrar">✕</button>';
+  $('#mdClose').onclick=closeMDrawer;
+  $('#mdBody').innerHTML=
+    '<div class="dl-row"><span>Vehículo</span><b>'+MODES[e.vehicle].icon+' '+MODES[e.vehicle].label+'</b></div>'
+   +'<div class="dl-row"><span>Fecha del trabajo</span><b>'+fmtDate(e.date)+'</b></div>'
+   +'<div class="dl-row"><span>Kilómetros</span><b>'+(e.km? e.km.toLocaleString('es-ES')+' km':'—')+'</b></div>'
+   +'<div class="dl-row"><span>Coste</span><b>'+fmtMoney(e.cost)+'</b></div>'
+   +'<div class="dl-row"><span>Taller / notas</span><b>'+esc(e.notes||'—')+'</b></div>'
+   +'<div class="dl-row"><span>Apuntado el</span><b>'+new Date(e.created||e.id).toLocaleString('es-ES')+'</b></div>';
+  $('#mdrawer').classList.add('show'); $('#overlay').classList.add('show');
+}
+function closeMDrawer(){ $('#mdrawer').classList.remove('show'); if(!$('#drawer').classList.contains('show')) $('#overlay').classList.remove('show'); mdCurrent=null; }
+$('#mdEdit').onclick=()=>{ if(mdCurrent!=null) mEditModal(mdCurrent); };
+$('#mdDel').onclick=()=>{ if(mdCurrent!=null) mDelete([mdCurrent]); };
+
+window.mEdit=id=>mEditModal(id);
+function mEditModal(id){
+  const e=mlog.find(x=>x.id===id); if(!e) return;
+  modal('<h3>✏️ Editar trabajo</h3>'
+   +'<div class="field" style="margin-bottom:10px"><label>Tipo</label><select id="eMType">'+mOptions(e.type)+'</select></div>'
+   +'<div class="field" style="margin-bottom:10px" id="eMCustomWrap"'+(e.type==='otro'?'':' hidden')+'><label>Describe el trabajo</label><input id="eMCustom" value="'+esc(e.custom||'')+'" maxlength="40"></div>'
+   +'<div class="field" style="margin-bottom:10px"><label>Fecha</label><input type="date" id="eMDate" value="'+(e.date||'')+'"></div>'
+   +'<div class="field" style="margin-bottom:10px"><label>Km</label><input type="number" id="eMKm" min="0" value="'+(e.km!=null?e.km:'')+'"></div>'
+   +'<div class="field" style="margin-bottom:10px"><label>Coste €</label><input type="number" id="eMCost" min="0" step="0.01" value="'+(e.cost!=null?e.cost:'')+'"></div>'
+   +'<div class="field" style="margin-bottom:14px"><label>Taller / notas</label><input id="eMNotes" value="'+esc(e.notes||'')+'" maxlength="80"></div>'
+   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-pri" id="eMSave">Guardar</button></div>');
+  $('#eMType').onchange=ev=>{ $('#eMCustomWrap').hidden = ev.target.value!=='otro'; };
+  $('#eMSave').onclick=()=>{
+    e.type=$('#eMType').value;
+    e.custom= e.type==='otro'? ($('#eMCustom').value.trim()||'Otro trabajo'):'';
+    e.date=$('#eMDate').value||e.date;
+    e.km=$('#eMKm').value? Number($('#eMKm').value):null;
+    e.cost=$('#eMCost').value? Number($('#eMCost').value):null;
+    e.notes=$('#eMNotes').value.trim();
+    store.set('mlog',mlog); closeModal(); renderMaint();
+    if(mdCurrent===id) openMDrawer(id);
+    toast('✏️ Trabajo actualizado');
+  };
+}
+
+window.mViewApply=id=>{
+  const v=mviews.find(x=>x.id===id); if(!v) return;
+  mVeh=v.veh; mType=v.type; mQ=v.q; mSort=v.sort; renderMaint();
+  toast('👁 Vista "'+v.name+'" aplicada');
+};
+window.mViewDel=id=>{
+  const prev=mviews.slice();
+  mviews=mviews.filter(v=>v.id!==id); store.set('mviews',mviews); renderMaint();
+  toast('🗑️ Vista borrada','Deshacer',()=>{ mviews=prev; store.set('mviews',mviews); renderMaint(); });
+};
+window.saveViewModal=()=>{
+  modal('<h3>💾 Guardar vista actual</h3><p>Guarda los filtros y el orden actuales para volver a ellos con un toque.</p>'
+   +'<div class="field" style="margin-bottom:14px"><label>Nombre de la vista</label><input id="vName" maxlength="24" placeholder="Frenos del coche"></div>'
+   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-pri" id="vSave">Guardar</button></div>');
+  $('#vSave').onclick=()=>{
+    const name=$('#vName').value.trim()||'Mi vista';
+    mviews.push({id:Date.now(), name, veh:mVeh, type:mType, q:mQ, sort:mSort});
+    store.set('mviews',mviews); closeModal(); renderMaint(); toast('💾 Vista "'+name+'" guardada');
+  };
+};
+
+let dueSig='';
+function updateDueUI(){
+  const items=[];
+  ['coche','moto'].forEach(v=>{
+    ['revision','itv'].forEach(k=>{
+      const ds=maint[v]&&maint[v][k];
+      if(ds) items.push({v,k,ds,d:daysUntil(ds)});
+    });
+  });
+  const sig=items.map(i=>i.v+i.k+i.ds).join('|')+new Date().toDateString();
+  if(sig===dueSig) return;
+  dueSig=sig;
+  const due=items.filter(i=>i.d!==null && i.d<=30);
+  const badge=$('#maintBadge');
+  badge.hidden = due.length===0;
+  badge.textContent=due.length;
+  const sum=$('#maintSummary');
+  if(!items.length){
+    sum.innerHTML='<div class="empty" style="padding:12px">Sin fechas apuntadas.<br>Entra en Mantenimiento y pon revisión e ITV.</div>';
+    return;
+  }
+  sum.innerHTML=['coche','moto'].map(v=>{
+    const mine=items.filter(i=>i.v===v);
+    if(!mine.length) return '<div class="hist-row"><span>'+MODES[v].icon+'</span><span>'+MODES[v].label+'</span><span class="pill">Sin fechas</span></div>';
+    mine.sort((a,b)=>a.d-b.d);
+    const n=mine[0]; const info=dueInfo(n.ds);
+    return '<div class="hist-row"><span>'+MODES[v].icon+'</span><span>'+MODES[v].label+' · '+(n.k==='revision'?'Revisión':'ITV')+' '+fmtDate(n.ds)+'</span><span class="pill '+info.cls+'">'+info.txt+'</span></div>';
+  }).join('');
+}
+
+/* ===== AJUSTES / DRAWER ===== */
+const openDrawer=()=>{ $('#drawer').classList.add('show'); $('#overlay').classList.add('show'); };
+const closeDrawer=()=>{ $('#drawer').classList.remove('show'); if(!$('#mdrawer').classList.contains('show')) $('#overlay').classList.remove('show'); };
+$('#settingsBtn').onclick=openDrawer; $('#drawerClose').onclick=closeDrawer;
+$('#overlay').onclick=()=>{ closeDrawer(); closeMDrawer(); };
+$('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); };
+$('#setWake').checked=settings.wake;
+$('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings',settings); };
+
+$('#forceUpdate').onclick=async ()=>{
+  toast('🔄 Limpiando caché y recargando…');
+  try{
+    if('caches' in window){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }
+    if('serviceWorker' in navigator){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); }
+  }catch(e){}
+  setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()), 400);
+};
+
+$('#expJson').onclick=()=>{
+  download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',
+    JSON.stringify({app:'Aparca2',version:8,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews},null,1),'application/json');
+  toast('💾 Respaldo descargado. Guárdalo en tu nube.');
+};
+$('#impJson').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{ try{
+      const d=JSON.parse(rd.result);
+      if(!Array.isArray(d.vehicles)) throw 0;
+      modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros y <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos de taller.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'
+       +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'
+       +'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');
+      $('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];
+        if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);
+        if(d.maint) maint=d.maint; if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;
+        persistAll(); applyTheme(); applySoundUI(); applyMode(); closeModal(); render(); renderMaint(); toast('✅ Respaldo restaurado'); };
+      $('#impMerge').onclick=()=>{
+        const ids=new Set(vehicles.map(v=>v.id));
+        d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });
+        const hids=new Set(history.map(h=>h.id));
+        (d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });
+        history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);
+        const mids=new Set(mlog.map(m=>m.id));
+        (d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });
+        const vids=new Set(mviews.map(v=>v.id));
+        (d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });
+        if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });
+        if(d.drafts) Object.assign(drafts, d.drafts);
+        persistAll(); closeModal(); render(); renderMaint(); toast('✅ Datos combinados'); };
+    }catch(err){ toast('⚠️ Archivo no válido'); } };
+  rd.readAsText(f); e.target.value='';
+};
+function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); }
+$('#expCsv').onclick=()=>{
+  const rows=[['tipo','nombre','matricula','planta','plaza','notas','temp','inicio','fin','minutos']];
+  history.forEach(h=>rows.push([h.type,h.name,h.plate||'',h.floor||'',h.spot||'',h.notes||'',
+    h.weather?h.weather.temp+'°C':'',new Date(h.time).toLocaleString('es-ES'),new Date(h.end).toLocaleString('es-ES'),Math.round((h.end-h.time)/60000)]));
+  download('aparca2-historial.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
+  toast('📊 CSV listo para Excel');
+};
+function updateStorage(){
+  let bytes=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('aparca2.')) bytes+=(localStorage.getItem(k)||'').length*2; } }catch(e){}
+  const pct=Math.min(100,bytes/(5*1024*1024)*100);
+  $('#storageFill').style.width=pct+'%';
+  $('#storageTxt').textContent='Memoria usada: '+(bytes/1024).toFixed(0)+' KB de ~5 MB ('+pct.toFixed(1)+' %)';
+}
+
+$('#trashBtn').onclick=()=>{
+  modal('<h3>🗑️ Papelera</h3>'+(trash.length? trash.map(t=>
+    '<div class="hist-row"><span>'+t.item.type+'</span><span>'+esc(t.item.name)+'</span>'
+    +'<button class="btn" style="margin-left:auto" onclick="_restore('+t.item.id+')">Restaurar</button></div>').join('')
+    :'<p>La papelera está vacía. Los elementos borrados del historial se guardan aquí 30 días.</p>')
+    +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cerrar</button></div>');
+};
+window._restore=id=>{
+  const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;
+  const it=trash.splice(i,1)[0].item;
+  if(it.end) history.unshift(it); else vehicles.unshift(it);
+  persistAll(); closeModal(); render(); toast('♻️ Restaurado');
+};
+$('#wipeHist').onclick=()=>{
+  modal('<h3>🧹 Borrar historial</h3><p>Se moverán '+history.length+' registros a la papelera (recuperables 30 días). Los vehículos aparcados ahora NO se tocan.</p>'
+   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeH">Borrar</button></div>');
+  $('#okWipeH').onclick=()=>{ const now=Date.now(); history.forEach(h=>trash.push({item:h,deleted:now}));
+    history=[]; store.set('history',history); store.set('trash',trash); closeModal(); render(); toast('🧹 Historial en la papelera'); };
+};
+$('#wipeAll').onclick=()=>{
+  modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas de revisión/ITV y trabajos de taller</b> de este móvil. No se puede deshacer. ¿Seguro?</p>'
+   +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Sí, borrar todo</button></div>');
+  $('#okWipeA').onclick=()=>{
+    if(!confirm('Última confirmación: ¿borrar todos los datos de Aparca2?')) return;
+    vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};
+    maint={coche:{revision:'',itv:''},moto:{revision:'',itv:''}}; mlog=[]; mviews=[]; mSel.clear();
+    persistAll(); closeModal(); render(); renderMaint(); toast('☢️ Datos borrados');
+  };
+};
+trash=trash.filter(t=>Date.now()-t.deleted<30*86400000); store.set('trash',trash);
+
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; });
+$('#installBtn').onclick=async ()=>{
+  if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; return; }
+  modal('<h3>📲 Instalar Aparca2</h3><p><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar app».<br><br><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>'
+   +'<div class="m-actions"><button class="btn btn-pri" onclick="closeModal()">Entendido</button></div>');
+};
+$('#shareAppBtn').onclick=async ()=>{
+  const url=location.href.split('#')[0];
+  const txt='🅿️ Aparca2: la app para no perder tu coche o moto, con mantenimiento e ITV. Gratis y privada: '+url;
+  try{ if(navigator.share) await navigator.share({title:'Aparca2',text:txt,url});
+    else{ await navigator.clipboard.writeText(txt); toast('📋 Enlace copiado. Pásalo por WhatsApp.'); } }catch(e){}
+};
+
+function netBadge(){ $('#offlineBadge').classList.toggle('show',!navigator.onLine); }
+addEventListener('online',netBadge); addEventListener('offline',netBadge); netBadge();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/', updateViaCache: 'none' })
+    .then(reg => { reg.update().catch(()=>{}); })
+    .catch(() => {});
+}
+
+$('#verChip').textContent = 'v' + APP_VERSION;
+$('#verTxt').textContent = 'Aparca2 v' + APP_VERSION + ' · aparcamientos + mantenimiento e ITV';
+applyTheme();
+applySoundUI();
+applyMode();
+render();
+setView(store.get('view','park'));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tick(); });
+</script>
+</body>
+</html>
