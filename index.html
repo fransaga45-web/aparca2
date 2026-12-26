@@ -184,12 +184,14 @@ main{max-width:1060px;margin:0 auto;padding:14px clamp(13px,3.5vw,28px) 100px;di
 .m-icon{font-size:1.15rem;width:38px;height:38px;display:grid;place-items:center;background:color-mix(in srgb,var(--amber) 12%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 30%,transparent);border-radius:10px;flex-shrink:0}
 .m-main{flex:1;min-width:0}
 .m-main h3{font-family:var(--disp);font-size:.9rem;font-weight:700}
-.m-meta{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:.64rem;color:var(--muted);margin-top:2px}
+.m-meta{display:flex;gap:8px;flex-wrap:wrap;font-family:var(--mono);font-size:.64rem;color:var(--muted);margin-top:2px;align-items:center}
 .m-meta .cost{color:var(--green)}
 .m-meta .buy{color:var(--violet)}
 .m-meta .spec{color:var(--blue)}
 .m-notes{font-size:.74rem;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m-actions{display:flex;gap:6px;flex-shrink:0}
+.buy-link{color:var(--violet);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.buy-link:hover{color:var(--accent)}
 #overlay{position:fixed;inset:0;background:rgba(3,6,12,.65);z-index:90;opacity:0;pointer-events:none;transition:.3s}
 body[data-theme="light"] #overlay{background:rgba(200,210,230,.6)}
 #overlay.show{opacity:1;pointer-events:auto}
@@ -472,7 +474,7 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p>
   </div>
 
-  <p class="about">Aparca2 v14.0 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
+  <p class="about">Aparca2 v14.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · GPS requiere HTTPS</p>
 </aside>
 
 <aside id="mdrawer" aria-label="Detalle del trabajo">
@@ -487,12 +489,12 @@ body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
-<footer>Aparca2 v14.0 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<footer>Aparca2 v14.1 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
-const APP_VERSION = '14.0';
+const APP_VERSION = '14.1';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const store = {
@@ -1215,7 +1217,11 @@ function renderMaint(){
       const sel=mSel.has(e.id);
       const buy=buyText(e);
       const spec=specSummary(e);
-      const meta=[fmtDate(e.date), e.km? e.km.toLocaleString('es-ES')+' km':'', e.cost!=null? '<span class="cost">'+fmtMoney(e.cost)+'</span>':'', spec? '<span class="spec">'+esc(spec)+'</span>':'', buy? '<span class="buy">'+esc(buy)+'</span>':'', MODES[e.vehicle].icon+' '+MODES[e.vehicle].label].filter(Boolean).join(' · ');
+      let buyHtml = buy? '<span class="buy">'+esc(buy)+'</span>' : '';
+      if(e.buyKind==='web' && e.buyUrl){
+        buyHtml = '<a class="buy-link" href="'+esc(e.buyUrl)+'" target="_blank" rel="noopener noreferrer" title="Abrir '+esc(e.buyName||'')+'">'+esc(buy)+'</a>';
+      }
+      const meta=[fmtDate(e.date), e.km? e.km.toLocaleString('es-ES')+' km':'', e.cost!=null? '<span class="cost">'+fmtMoney(e.cost)+'</span>':'', spec? '<span class="spec">'+esc(spec)+'</span>':'', buyHtml, MODES[e.vehicle].icon+' '+MODES[e.vehicle].label].filter(Boolean).join(' · ');
       return '<article class="m-row'+(sel?' sel':'')+'" data-id="'+e.id+'">'
         +'<input type="checkbox" class="m-check" '+(sel?'checked':'')+' onchange="mToggle('+e.id+',this.checked)" aria-label="Seleccionar">'
         +'<div class="m-icon">'+mIcon(e)+'</div>'
