@@ -34,18 +34,25 @@ main{max-width:1060px;margin:0 auto;padding:14px clamp(13px,3.5vw,28px) 100px;di
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:17px}.col{display:flex;flex-direction:column;gap:17px}@media(max-width:860px){.grid-2{grid-template-columns:1fr}}.grid-360{display:grid;grid-template-columns:360px 1fr;gap:17px}@media(max-width:980px){.grid-360{grid-template-columns:1fr}}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:19px;position:relative;overflow:hidden}.card::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 35%,transparent),transparent)}.card h2{font-size:.68rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:15px;display:flex;align-items:center;gap:8px}.card h2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}.card h2 .count{margin-left:auto;color:var(--text);font-weight:600}
 .mode-sel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}.m-btn{padding:14px 10px;border-radius:13px;border:2px solid var(--border);background:var(--surface2);text-align:center;transition:.22s;position:relative;color:var(--muted)}.m-btn span{display:block;margin-bottom:4px;filter:grayscale(.8);opacity:.6;transition:.22s}.m-btn b{font-family:var(--disp);font-size:.92rem;font-weight:700;display:block}.m-btn .m-kind{display:block;font-style:normal;font-family:var(--mono);font-size:.56rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:2px}.m-btn:hover{transform:translateY(-2px)}.m-btn.on{color:var(--text);border-color:var(--mc);background:color-mix(in srgb,var(--mc) 11%,var(--surface2));box-shadow:0 6px 22px color-mix(in srgb,var(--mc) 22%,transparent)}.m-btn.on span{filter:none;opacity:1;transform:scale(1.06)}.m-btn.on::after{content:"✓";position:absolute;top:7px;right:9px;width:18px;height:18px;border-radius:50%;background:var(--mc);color:#070B12;font-size:.68rem;font-weight:700;display:grid;place-items:center}.m-btn[data-mode="coche"],.m-btn[data-mv="coche"],.m-btn[data-fv="coche"]{--mc:#4CC3FF}.m-btn[data-mode="moto"],.m-btn[data-mv="moto"],.m-btn[data-fv="moto"]{--mc:#FFB020}
-.veh-slot{position:relative;overflow:hidden;display:inline-grid;place-items:center;background:var(--surface2);border:1px solid var(--border);flex-shrink:0;vertical-align:middle}
+.veh-slot{position:relative;overflow:hidden;display:inline-grid;place-items:center;background:#0A0D12;border:1px solid var(--border);flex-shrink:0;vertical-align:middle}
 .veh-slot.veh-lg{width:112px;height:62px;border-radius:11px}
 .veh-slot.veh-md{width:46px;height:32px;border-radius:8px}
 .veh-slot.veh-sm{width:28px;height:18px;border-radius:5px;vertical-align:-4px}
-.veh-img{position:absolute;top:0;left:0;height:100%;width:100%;object-fit:cover}
-.veh-img.f-left{width:200%}
-.veh-img.f-right{width:200%;left:-100%}
-.veh-img.f-center{width:170%;left:-35%}
+.veh-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .veh-slot svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
 svg.veh-lg{width:96px;height:48px}svg.veh-md{width:40px;height:22px}svg.veh-sm{width:25px;height:14px}
 @media(max-width:480px){.veh-slot.veh-lg{width:92px;height:52px}svg.veh-lg{width:78px;height:39px}}
-.veh-prev-slot{width:64px;height:38px;border-radius:8px}
+.crop-canvas{width:100%;display:block;border-radius:10px;border:1px solid var(--border);background:#000}
+.crop-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.crop-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:12px}
+@media(max-width:520px){.crop-tools{grid-template-columns:1fr}}
+.crop-row{display:flex;align-items:center;gap:10px;font-size:.72rem;color:var(--muted)}
+.crop-row input[type=range]{flex:1;accent-color:var(--accent)}
+.crop-row b{width:78px;flex-shrink:0;font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.08em}
+.crop-row span{width:44px;text-align:right;font-family:var(--mono);font-size:.66rem;color:var(--text)}
+.crop-row input[type=color]{width:44px;height:28px;padding:2px;border:1px solid var(--border);border-radius:7px;background:var(--surface2);cursor:pointer}
+.crop-fit{display:flex;gap:6px}
+.crop-fit .btn.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface2))}
 .park-btn{width:100%;padding:18px;border-radius:13px;font-family:var(--disp);font-weight:700;font-size:1.1rem;color:#070B12;background:linear-gradient(120deg,var(--accent),var(--accent2));box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 28%,transparent);display:flex;align-items:center;justify-content:center;gap:10px;transition:.22s;letter-spacing:-.2px}.park-btn:hover{transform:translateY(-2px);filter:brightness(1.05)}.park-btn:active{transform:scale(.98)}.park-btn.busy{opacity:.65;pointer-events:none}
 .sub-hint{font-size:.72rem;color:var(--dim);text-align:center;margin-top:9px}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:15px}@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
@@ -74,7 +81,7 @@ svg.veh-lg{width:96px;height:48px}svg.veh-md{width:40px;height:22px}svg.veh-sm{w
 .theme-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}.theme-opt{padding:9px 6px;border-radius:9px;border:2px solid var(--border);background:var(--surface2);text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.15s}.theme-opt.on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface2))}.theme-opt:hover{border-color:var(--accent)}
 .set-btns{display:flex;flex-direction:column;gap:7px}.s-btn{width:100%;text-align:left;padding:11px 13px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);font-size:.82rem;font-weight:500;transition:.15s;display:flex;gap:8px;align-items:center}.s-btn:hover{border-color:var(--accent)}.s-btn.danger{color:var(--red);border-color:rgba(255,77,109,.25)}
 .storage-bar{height:5px;border-radius:3px;background:var(--surface2);overflow:hidden;margin-top:10px}.storage-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width .3s}.about{font-size:.66rem;color:var(--dim);text-align:center;margin-top:15px;line-height:1.7}
-#modal{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(3,6,12,.72);padding:18px}body[data-theme="light"] #modal{background:rgba(200,210,230,.7)}#modal.show{display:grid}.m-box{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:22px;max-width:430px;width:100%;max-height:84vh;overflow-y:auto;animation:pop .22s var(--ease)}.m-box h3{font-family:var(--disp);font-size:1rem;margin-bottom:10px}.m-box p{font-size:.84rem;color:var(--muted);margin-bottom:15px;line-height:1.6}.m-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#modal{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(3,6,12,.72);padding:18px}body[data-theme="light"] #modal{background:rgba(200,210,230,.7)}#modal.show{display:grid}.m-box{background:var(--surface);border:1px solid var(--border);border-radius:17px;padding:22px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;animation:pop .22s var(--ease)}.m-box h3{font-family:var(--disp);font-size:1rem;margin-bottom:10px}.m-box p{font-size:.84rem;color:var(--muted);margin-bottom:15px;line-height:1.6}.m-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(85px);z-index:120;background:var(--surface2);border:1px solid var(--accent);border-radius:11px;padding:12px 17px;font-size:.82rem;opacity:0;transition:.3s;max-width:92vw;display:flex;gap:12px;align-items:center}#toast.show{transform:translateX(-50%);opacity:1}#toast button{color:var(--accent);font-weight:700;text-decoration:underline;font-size:.8rem}
 #offlineBadge{display:none;position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:60;background:var(--surface);border:1px solid var(--amber);color:var(--amber);font-size:.68rem;font-family:var(--mono);padding:4px 13px;border-radius:99px}#offlineBadge.show{display:block}
 footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font-size:.62rem;color:var(--dim);background:rgba(7,11,18,.92);border-top:1px solid var(--border);z-index:40}body[data-theme="light"] footer{background:rgba(245,247,250,.95)}body[data-theme="blue"] footer{background:rgba(10,22,40,.95)}body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
@@ -226,13 +233,12 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 <aside id="drawer" aria-label="Ajustes">
   <h2>⚙️ Ajustes <button id="drawerClose" aria-label="Cerrar">✕</button></h2>
   <div class="set-section"><h3>📸 Tus vehículos</h3>
-    <div class="set-row"><span id="prevCoche"></span><span style="flex:1">Coche<small>Foto real o imagen del modelo</small></span><input type="file" id="photoCoche" accept="image/*" hidden><button class="btn" id="pickCoche">Elegir</button><button class="btn btn-del" id="rmCoche" title="Quitar foto">✕</button></div>
-    <div class="set-row"><span>Encuadre</span><select class="m-sel" id="frameCoche"><option value="full">Completa</option><option value="left">Mitad izquierda</option><option value="right">Mitad derecha</option><option value="center">Zoom centro</option></select></div>
+    <div class="set-row"><span id="prevCoche" style="flex:0 0 auto"></span><span style="flex:1">Coche<small>Foto real recortada a tu gusto</small></span><input type="file" id="photoCoche" accept="image/*" hidden><button class="btn" id="pickCoche">Elegir</button><button class="btn" id="cropCoche" title="Reencuadrar">✂️</button><button class="btn btn-del" id="rmCoche" title="Quitar foto">✕</button></div>
     <div class="field" style="margin-top:8px"><label>Nombre del coche</label><input id="nameCoche" maxlength="24" placeholder="Hyundai i30"></div>
-    <div class="set-row" style="margin-top:10px"><span id="prevMoto"></span><span style="flex:1">Moto<small>Foto real o imagen del modelo</small></span><input type="file" id="photoMoto" accept="image/*" hidden><button class="btn" id="pickMoto">Elegir</button><button class="btn btn-del" id="rmMoto" title="Quitar foto">✕</button></div>
-    <div class="set-row"><span>Encuadre</span><select class="m-sel" id="frameMoto"><option value="full">Completa</option><option value="left">Mitad izquierda</option><option value="right">Mitad derecha</option><option value="center">Zoom centro</option></select></div>
+    <div class="set-row" style="margin-top:10px"><span id="prevMoto" style="flex:0 0 auto"></span><span style="flex:1">Moto<small>Foto real recortada a tu gusto</small></span><input type="file" id="photoMoto" accept="image/*" hidden><button class="btn" id="pickMoto">Elegir</button><button class="btn" id="cropMoto" title="Reencuadrar">✂️</button><button class="btn btn-del" id="rmMoto" title="Quitar foto">✕</button></div>
     <div class="field" style="margin-top:8px"><label>Nombre de la moto</label><input id="nameMoto" maxlength="24" placeholder="Zontes 125X"></div>
-    <p class="sub-hint" style="text-align:left">Sin foto propia se usan <code>veh-coche.png</code> / <code>veh-moto.png</code> del repositorio y, si faltan, el dibujo vectorial. Si una imagen contiene los dos vehículos, usa el encuadre por mitades.</p>
+    <div class="m-actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="sameImg">Usar la última imagen para el otro vehículo</button></div>
+    <p class="sub-hint" style="text-align:left">Vale cualquier foto: cuadrada, panorámica o con los dos vehículos juntos. El recortador permite encajarla entera, recortarla, girarla y exportarla como PNG para el repositorio.</p>
   </div>
   <div class="set-section"><h3>🎨 Tema</h3><div class="theme-options" id="themeOptions"><button class="theme-opt" data-theme="dark">🌙 Oscuro</button><button class="theme-opt" data-theme="light">☀️ Claro</button><button class="theme-opt" data-theme="blue">💙 Azul</button><button class="theme-opt" data-theme="red">❤️ Rojo</button><button class="theme-opt" data-theme="auto">🔄 Auto</button></div></div>
   <div class="set-section"><h3>Preferencias</h3><div class="set-row"><span>Sonido y vibración<small>Avisos al guardar</small></span><label class="toggle"><input type="checkbox" id="setSound" checked><i></i></label></div><div class="set-row"><span>Pantalla siempre activa<small>Mientras usas la brújula</small></span><label class="toggle"><input type="checkbox" id="setWake"><i></i></label></div></div>
@@ -251,7 +257,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   </div>
   <div class="set-section"><h3>🗑️ Papelera y privacidad</h3><div class="set-btns"><button class="s-btn" id="trashBtn">🗑️ Ver papelera (<span id="trashCount">0</span>)</button><button class="s-btn danger" id="wipeHist">🧹 Borrar historial de aparcamientos</button><button class="s-btn danger" id="wipeAll">☢️ Borrar TODOS mis datos</button></div></div>
   <div class="set-section"><h3>📲 Instalar y compartir</h3><div class="set-btns"><button class="s-btn" id="installBtn">📲 Instalar Aparca2 en este móvil</button><button class="s-btn" id="shareAppBtn">📤 Compartir Aparca2 con un amigo</button></div><p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p></div>
-  <p class="about">Aparca2 v16.0 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
+  <p class="about">Aparca2 v16.2 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
 </aside>
 
 <aside id="mdrawer" aria-label="Detalle del trabajo"><h2 id="mdTitle">Detalle <button id="mdClose" aria-label="Cerrar">✕</button></h2><div id="mdBody"></div><div class="m-actions" style="margin-top:14px;justify-content:flex-start"><button class="btn" id="mdEdit">✏️ Editar</button><button class="btn btn-del" id="mdDel">🗑️ Eliminar</button></div></aside>
@@ -259,12 +265,12 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
-<footer>Aparca2 v16.0 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<footer>Aparca2 v16.2 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
-const APP_VERSION = '16.0';
+const APP_VERSION = '16.2';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const store = {
@@ -315,16 +321,15 @@ function vehIcon(mode, cls){
   return '<svg'+c+' viewBox="0 0 120 60" role="img" aria-label="'+label+'" xmlns="http://www.w3.org/2000/svg">'+art+'</svg>';
 }
 let vehPhotos = store.get('vehPhotos', {});
-let vehFrame = store.get('vehFrame', {coche:'full', moto:'full'});
+let vehOrig = store.get('vehOrig', {});
+let vehSource = null;
 function vehArt(mode, cls){
   const src = vehPhotos[mode] || ('veh-'+mode+'.png');
-  const frame = vehFrame[mode] || 'full';
-  return '<span class="veh-slot '+cls+'"><img class="veh-img f-'+frame+'" data-mode="'+mode+'" src="'+src+'" alt="'+esc(MODES[mode].label)+'" onerror="vehFallback(this)"></span>';
+  return '<span class="veh-slot '+cls+'"><img class="veh-img" data-mode="'+mode+'" data-cls="'+cls+'" src="'+src+'" alt="'+esc(MODES[mode].label)+'" onerror="vehFallback(this)"></span>';
 }
 window.vehFallback = img => {
   const slot = img.parentElement; if(!slot) return;
-  const cls = (slot.className.match(/veh-(lg|md|sm)/)||[])[0] || 'veh-md';
-  slot.innerHTML = vehIcon(img.dataset.mode, cls);
+  slot.innerHTML = vehIcon(img.dataset.mode, img.dataset.cls);
 };
 function fillVehArt(){ $$('[data-veh-art]').forEach(el=>{ el.innerHTML=vehArt(el.dataset.vehArt,'veh-lg'); }); }
 
@@ -498,7 +503,7 @@ addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(confirmResolver) finis
 function applyTheme(){const t = settings.theme || 'dark';document.body.setAttribute('data-theme', t);const icons = {dark:'🌙',light:'☀️',blue:'💙',red:'❤️',auto:'🔄'};$('#themeBtn').textContent = icons[t] || '🌙';$$('#themeOptions .theme-opt').forEach(b=>b.classList.toggle('on', b.dataset.theme===t));const colors = {dark:'#070B12',light:'#F5F7FA',blue:'#0A1628',red:'#1A0A0E'};document.querySelector('meta[name=theme-color]').content = colors[t] || '#070B12';}
 $('#themeBtn').onclick=()=>{const order=['dark','light','blue','red','auto'];const i=order.indexOf(settings.theme);settings.theme=order[(i+1)%order.length];store.set('settings',settings); applyTheme(); beep([660]);};
 $$('#themeOptions .theme-opt').forEach(b=>b.onclick=()=>{settings.theme=b.dataset.theme; store.set('settings',settings); applyTheme(); beep([660]);});
-function applySoundUI(){ $('#soundBtn').textContent = settings.sound?'🔔':'🔕'; $('#setSound').checked=settings.sound; }
+function applySoundUI(){ $('#soundBtn').textContent = settings.sound?'🔔':''; $('#setSound').checked=settings.sound; }
 $('#soundBtn').onclick=()=>{ settings.sound=!settings.sound; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); toast(settings.sound?'🔔 Sonido activado':'🔕 Sonido silenciado'); };
 
 function renderPhotoGrid(){const g = $('#photoGrid');g.innerHTML = currentPhotos.map((p,i)=>'<div class="photo-thumb"><img src="'+p+'" alt="Foto '+ (i+1) +'" onclick="showPhoto('+i+')"><div class="rm" onclick="removePhoto('+i+')" role="button" aria-label="Quitar foto">✕</div></div>').join('') + '<div class="photo-add" onclick="$(\'#fPhoto\').click()" role="button" aria-label="Añadir fotos">+</div>';}
@@ -895,28 +900,130 @@ $('#gasLimit').onchange=renderGas;
 $('#gasSource').value=gasSourcePref;
 $('#gasSource').onchange=e=>{ gasSourcePref=e.target.value; store.set('gasSourcePref',gasSourcePref); gasNational=null; toast('Fuente para la próxima descarga: '+(gasSourcePref==='auto'?'automática (oficial → espejo)':GAS_SOURCES[gasSourcePref].label)); };
 
-/* ===== FOTOS Y NOMBRES DE TUS VEHÍCULOS ===== */
-function compressVehPhoto(file, cb){
+/* ===== FOTOS DE TUS VEHÍCULOS + RECORTADOR COMPLETO ===== */
+const CROP_W=480, CROP_H=267, CROP_A=CROP_W/CROP_H;
+const CROP_PRESETS={
+  completa:{z:1,x:.5,y:.5,fit:'contain'},
+  centro:{z:1,x:.5,y:.5,fit:'cover'},
+  izquierda:{z:.5,x:.25,y:.5,fit:'cover'},
+  derecha:{z:.5,x:.75,y:.5,fit:'cover'},
+  coche:{z:.68,x:.33,y:.5,fit:'cover'},
+  moto:{z:.40,x:.82,y:.5,fit:'cover'}
+};
+let cropState={mode:'moto', z:1, x:.5, y:.5, rot:0, fit:'contain', bg:'#0A0D12'};
+let cropImg=null;
+function compressTo(file, max, q, cb){
   const img=new Image(), rd=new FileReader();
-  rd.onload=()=>{ img.onload=()=>{ const c=document.createElement('canvas'), max=900, r=Math.min(1,max/Math.max(img.width,img.height)); c.width=Math.round(img.width*r); c.height=Math.round(img.height*r); c.getContext('2d').drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',.78)); }; img.src=rd.result; };
+  rd.onload=()=>{ img.onload=()=>{ const c=document.createElement('canvas'), r=Math.min(1,max/Math.max(img.width,img.height)); c.width=Math.round(img.width*r); c.height=Math.round(img.height*r); c.getContext('2d').drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',q)); }; img.src=rd.result; };
   rd.readAsDataURL(file);
 }
+function cropDefaults(){
+  const wide = cropImg && cropImg.naturalWidth/cropImg.naturalHeight > 2.2;
+  const p = wide ? (CROP_PRESETS[cropState.mode]||CROP_PRESETS.centro) : CROP_PRESETS.completa;
+  cropState.z=p.z; cropState.x=p.x; cropState.y=p.y; cropState.rot=0; cropState.fit=p.fit;
+}
+function drawCrop(){
+  const c=$('#cropCanvas'); if(!c||!cropImg||!cropImg.complete||!cropImg.naturalWidth) return;
+  const ctx=c.getContext('2d');
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle=cropState.bg; ctx.fillRect(0,0,CROP_W,CROP_H);
+  ctx.save();
+  ctx.translate(CROP_W/2, CROP_H/2);
+  ctx.rotate(cropState.rot*Math.PI/180);
+  if(cropState.fit==='cover'){
+    let w=cropState.z*cropImg.naturalWidth, h=w/CROP_A;
+    if(h>cropImg.naturalHeight){ h=cropImg.naturalHeight; w=h*CROP_A; }
+    let sx=cropState.x*cropImg.naturalWidth - w/2;
+    let sy=cropState.y*cropImg.naturalHeight - h/2;
+    sx=Math.max(0,Math.min(cropImg.naturalWidth-w,sx));
+    sy=Math.max(0,Math.min(cropImg.naturalHeight-h,sy));
+    ctx.drawImage(cropImg,sx,sy,w,h,-CROP_W/2,-CROP_H/2,CROP_W,CROP_H);
+  } else {
+    const base=Math.min(CROP_W/cropImg.naturalWidth, CROP_H/cropImg.naturalHeight);
+    const s=base*cropState.z;
+    const dw=cropImg.naturalWidth*s, dh=cropImg.naturalHeight*s;
+    const ox=(cropState.x-.5)*CROP_W*.6, oy=(cropState.y-.5)*CROP_H*.6;
+    ctx.drawImage(cropImg,0,0,cropImg.naturalWidth,cropImg.naturalHeight, -dw/2+ox, -dh/2+oy, dw, dh);
+  }
+  ctx.restore();
+}
+function syncCropUI(){
+  $('#cropZoom').value=cropState.z; $('#cropZoomVal').textContent=Math.round(cropState.z*100)+'%';
+  $('#cropX').value=cropState.x; $('#cropY').value=cropState.y;
+  $('#cropRot').value=cropState.rot; $('#cropRotVal').textContent=cropState.rot+'°';
+  $('#cropBg').value=cropState.bg;
+  $$('#cropFit .btn').forEach(b=>b.classList.toggle('on', b.dataset.fit===cropState.fit));
+  const wide = cropImg && cropImg.naturalWidth/cropImg.naturalHeight > 2.2;
+  $('#preCoche').hidden=!wide; $('#preMoto').hidden=!wide;
+  drawCrop();
+}
+function openCrop(mode, src){
+  cropState.mode=mode;
+  cropImg=new Image();
+  cropImg.onload=()=>{ cropDefaults(); syncCropUI(); };
+  cropImg.src=src;
+  modal('<h3>✂️ Encuadre de '+esc(MODES[mode].label)+'</h3>'
+    +'<canvas id="cropCanvas" class="crop-canvas" width="'+CROP_W+'" height="'+CROP_H+'"></canvas>'
+    +'<div class="crop-presets">'
+    +'<button class="btn" data-crop="completa">Encajar entera</button>'
+    +'<button class="btn" data-crop="centro">Recortar centro</button>'
+    +'<button class="btn" data-crop="izquierda">Mitad izquierda</button>'
+    +'<button class="btn" data-crop="derecha">Mitad derecha</button>'
+    +'<button class="btn" id="preCoche" data-crop="coche" hidden>Coche (imagen doble)</button>'
+    +'<button class="btn" id="preMoto" data-crop="moto" hidden>Moto (imagen doble)</button>'
+    +'</div>'
+    +'<div class="crop-tools">'
+    +'<div class="crop-row"><b>Zoom</b><input type="range" id="cropZoom" min="0.3" max="2.5" step="0.01" value="1"><span id="cropZoomVal">100%</span></div>'
+    +'<div class="crop-row"><b>Giro</b><input type="range" id="cropRot" min="-20" max="20" step="1" value="0"><span id="cropRotVal">0°</span></div>'
+    +'<div class="crop-row"><b>Horizontal</b><input type="range" id="cropX" min="0" max="1" step="0.01" value="0.5"><span></span></div>'
+    +'<div class="crop-row"><b>Vertical</b><input type="range" id="cropY" min="0" max="1" step="0.01" value="0.5"><span></span></div>'
+    +'<div class="crop-row"><b>Ajuste</b><span class="crop-fit" id="cropFit" style="flex:1"><button class="btn" data-fit="contain">Encajar</button><button class="btn" data-fit="cover">Recortar</button></span></div>'
+    +'<div class="crop-row"><b>Fondo</b><input type="color" id="cropBg" value="#0A0D12"><button class="btn" id="cropReset">Restablecer</button></div>'
+    +'</div>'
+    +'<div class="m-actions" style="margin-top:14px"><button class="btn" id="cropCancel">Cancelar</button><button class="btn" id="cropPng">⬇️ PNG</button><button class="btn btn-pri" id="cropSave">Guardar recorte</button></div>');
+  $('#cropZoom').oninput=e=>{ cropState.z=+e.target.value; $('#cropZoomVal').textContent=Math.round(cropState.z*100)+'%'; drawCrop(); };
+  $('#cropRot').oninput=e=>{ cropState.rot=+e.target.value; $('#cropRotVal').textContent=cropState.rot+'°'; drawCrop(); };
+  $('#cropX').oninput=e=>{ cropState.x=+e.target.value; drawCrop(); };
+  $('#cropY').oninput=e=>{ cropState.y=+e.target.value; drawCrop(); };
+  $('#cropBg').oninput=e=>{ cropState.bg=e.target.value; drawCrop(); };
+  $('#cropReset').onclick=()=>{ cropDefaults(); syncCropUI(); };
+  $('#cropCancel').onclick=closeModal;
+  $('#cropPng').onclick=()=>{ drawCrop(); const a=document.createElement('a'); a.href=$('#cropCanvas').toDataURL('image/png'); a.download='veh-'+mode+'.png'; a.click(); toast('⬇️ veh-'+mode+'.png descargado: súbelo a la raíz del repo si quieres usarlo sin foto propia'); };
+  $('#cropSave').onclick=()=>{
+    drawCrop();
+    vehPhotos[mode]=$('#cropCanvas').toDataURL('image/jpeg',.85);
+    store.set('vehPhotos',vehPhotos);
+    closeModal(); refreshVehUI(); beep([660,880]);
+    toast('📸 Encuadre de '+MODES[mode].label+' guardado');
+  };
+  syncCropUI();
+}
+document.addEventListener('click', e=>{
+  const f=e.target.closest('#cropFit .btn'); if(f){ cropState.fit=f.dataset.fit; syncCropUI(); return; }
+  const b=e.target.closest('button[data-crop]'); if(!b) return;
+  const p=CROP_PRESETS[b.dataset.crop]; if(!p) return;
+  cropState.z=p.z; cropState.x=p.x; cropState.y=p.y; cropState.rot=0; cropState.fit=p.fit;
+  syncCropUI();
+});
 function refreshVehUI(){
   fillVehArt();
   $('#prevCoche').innerHTML = vehArt('coche','veh-md');
   $('#prevMoto').innerHTML = vehArt('moto','veh-md');
-  $('#frameCoche').value = vehFrame.coche||'full';
-  $('#frameMoto').value = vehFrame.moto||'full';
   render(); renderMaint(); renderFuel();
 }
 $('#pickCoche').onclick=()=>$('#photoCoche').click();
 $('#pickMoto').onclick=()=>$('#photoMoto').click();
-$('#photoCoche').onchange=e=>{ const f=e.target.files[0]; if(!f) return; compressVehPhoto(f, d=>{ vehPhotos.coche=d; store.set('vehPhotos',vehPhotos); refreshVehUI(); toast('📸 Foto del coche actualizada'); }); e.target.value=''; };
-$('#photoMoto').onchange=e=>{ const f=e.target.files[0]; if(!f) return; compressVehPhoto(f, d=>{ vehPhotos.moto=d; store.set('vehPhotos',vehPhotos); refreshVehUI(); toast('📸 Foto de la moto actualizada'); }); e.target.value=''; };
-$('#rmCoche').onclick=()=>{ delete vehPhotos.coche; store.set('vehPhotos',vehPhotos); refreshVehUI(); toast('🗑️ Foto del coche quitada'); };
-$('#rmMoto').onclick=()=>{ delete vehPhotos.moto; store.set('vehPhotos',vehPhotos); refreshVehUI(); toast('🗑️ Foto de la moto quitada'); };
-$('#frameCoche').onchange=e=>{ vehFrame.coche=e.target.value; store.set('vehFrame',vehFrame); refreshVehUI(); };
-$('#frameMoto').onchange=e=>{ vehFrame.moto=e.target.value; store.set('vehFrame',vehFrame); refreshVehUI(); };
+$('#photoCoche').onchange=e=>{ const f=e.target.files[0]; if(!f) return; compressTo(f,1400,.85,d=>{ vehOrig.coche=d; vehSource=d; store.set('vehOrig',vehOrig); openCrop('coche',d); }); e.target.value=''; };
+$('#photoMoto').onchange=e=>{ const f=e.target.files[0]; if(!f) return; compressTo(f,1400,.85,d=>{ vehOrig.moto=d; vehSource=d; store.set('vehOrig',vehOrig); openCrop('moto',d); }); e.target.value=''; };
+$('#cropCoche').onclick=()=>{ const src=vehOrig.coche||vehSource; if(!src){ toast('Primero elige una foto del coche'); return; } openCrop('coche',src); };
+$('#cropMoto').onclick=()=>{ const src=vehOrig.moto||vehSource; if(!src){ toast('Primero elige una foto de la moto'); return; } openCrop('moto',src); };
+$('#sameImg').onclick=()=>{
+  const src=vehSource||vehOrig.coche||vehOrig.moto;
+  if(!src){ toast('Primero elige una imagen con "Elegir"'); return; }
+  openCrop(mode==='coche'?'moto':'coche', src);
+};
+$('#rmCoche').onclick=()=>{ delete vehPhotos.coche; delete vehOrig.coche; store.set('vehPhotos',vehPhotos); store.set('vehOrig',vehOrig); refreshVehUI(); toast('🗑️ Foto del coche quitada'); };
+$('#rmMoto').onclick=()=>{ delete vehPhotos.moto; delete vehOrig.moto; store.set('vehPhotos',vehPhotos); store.set('vehOrig',vehOrig); refreshVehUI(); toast('🗑️ Foto de la moto quitada'); };
 $('#nameCoche').onchange=e=>{ settings.name_coche=e.target.value.trim()||'Hyundai i30'; store.set('settings',settings); applyNames(); refreshVehUI(); };
 $('#nameMoto').onchange=e=>{ settings.name_moto=e.target.value.trim()||'Zontes 125X'; store.set('settings',settings); applyNames(); refreshVehUI(); };
 
@@ -943,10 +1050,10 @@ $('#settingsBtn').onclick=openDrawer; $('#drawerClose').onclick=closeDrawer;$('#
 $('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); };$('#setWake').checked=settings.wake;$('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings',settings); };
 $('#forceUpdate').onclick=async ()=>{toast('🔄 Limpiando caché y recargando…');try{if('caches' in window){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }if('serviceWorker' in navigator){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); }}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()), 400);};
 
-$('#expJson').onclick=()=>{settings.lastExport=Date.now(); store.set('settings',settings);download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'Aparca2',version:16,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews,fuelLog,gasStations,gasZones,gasLastUpdate,gasSourceUsed,gasDataDate,gasSourcePref,vehPhotos,vehFrame},null,1),'application/json');updateStorage(); toast('💾 Respaldo descargado. Guárdalo en tu nube.');};
+$('#expJson').onclick=()=>{settings.lastExport=Date.now(); store.set('settings',settings);download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'Aparca2',version:16,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews,fuelLog,gasStations,gasZones,gasLastUpdate,gasSourceUsed,gasDataDate,gasSourcePref,vehPhotos,vehOrig},null,1),'application/json');updateStorage(); toast('💾 Respaldo descargado. Guárdalo en tu nube.');};
 $('#impJson').onclick=()=>$('#impFile').click();
-$('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return;const rd=new FileReader();rd.onload=()=>{ try{const d=JSON.parse(rd.result);if(!Array.isArray(d.vehicles)) throw 0;modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros, <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos, <b>'+((d.fuelLog&&d.fuelLog.length)||0)+'</b> repostajes y <b>'+((d.gasStations&&d.gasStations.length)||0)+'</b> gasolineras guardadas.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'+'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');$('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);if(d.maint){ maint=d.maint; if(!maint.coche) maint.coche={revision:'',itv:'',km:0}; if(!maint.moto) maint.moto={revision:'',itv:'',km:0}; delete maint.moto.revKm; }if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;if(Array.isArray(d.fuelLog)) fuelLog=d.fuelLog;if(Array.isArray(d.gasStations)) gasStations=d.gasStations;if(Array.isArray(d.gasZones)) gasZones=d.gasZones;gasLastUpdate=d.gasLastUpdate||0;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';if(d.gasSourcePref) gasSourcePref=d.gasSourcePref;if(d.vehPhotos) vehPhotos=d.vehPhotos;if(d.vehFrame) vehFrame=Object.assign(vehFrame,d.vehFrame);gasZoneView='all';persistAll(); applyTheme(); applySoundUI(); applyNames(); applyMode(); closeModal(); refreshVehUI(); toast('✅ Respaldo restaurado'); };$('#impMerge').onclick=()=>{const ids=new Set(vehicles.map(v=>v.id));d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });const hids=new Set(history.map(h=>h.id));(d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);const mids=new Set(mlog.map(m=>m.id));(d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });const vids=new Set(mviews.map(v=>v.id));(d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });const fids=new Set(fuelLog.map(f=>f.id));(d.fuelLog||[]).forEach(f=>{ if(!fids.has(f.id)) fuelLog.push(f); });if(Array.isArray(d.gasZones)&&Array.isArray(d.gasStations)){d.gasZones.forEach(z=>{const i=gasZones.findIndex(x=>x.id===z.id);if(i<0|| (z.date||0)>(gasZones[i].date||0)){gasStations=gasStations.filter(s=>s.zone!==z.id).concat(d.gasStations.filter(s=>s.zone===z.id));if(i<0)gasZones.push(z);else gasZones[i]=z;}});if((d.gasLastUpdate||0)>gasLastUpdate){gasLastUpdate=d.gasLastUpdate;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';}}if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });delete maint.moto.revKm;if(d.drafts) Object.assign(drafts, d.drafts);if(d.vehPhotos) vehPhotos=Object.assign(vehPhotos,d.vehPhotos);if(d.vehFrame) vehFrame=Object.assign(vehFrame,d.vehFrame);persistAll(); closeModal(); applyNames(); refreshVehUI(); toast('✅ Datos combinados'); };}catch(err){ toast('⚠️ Archivo no válido'); } };rd.readAsText(f); e.target.value='';};
-function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); store.set('fuelLog',fuelLog); store.set('gasStations',gasStations); store.set('gasZones',gasZones); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); store.set('gasSourcePref',gasSourcePref); store.set('vehPhotos',vehPhotos); store.set('vehFrame',vehFrame); }
+$('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return;const rd=new FileReader();rd.onload=()=>{ try{const d=JSON.parse(rd.result);if(!Array.isArray(d.vehicles)) throw 0;modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros, <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos, <b>'+((d.fuelLog&&d.fuelLog.length)||0)+'</b> repostajes y <b>'+((d.gasStations&&d.gasStations.length)||0)+'</b> gasolineras guardadas.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'+'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');$('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);if(d.maint){ maint=d.maint; if(!maint.coche) maint.coche={revision:'',itv:'',km:0}; if(!maint.moto) maint.moto={revision:'',itv:'',km:0}; delete maint.moto.revKm; }if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;if(Array.isArray(d.fuelLog)) fuelLog=d.fuelLog;if(Array.isArray(d.gasStations)) gasStations=d.gasStations;if(Array.isArray(d.gasZones)) gasZones=d.gasZones;gasLastUpdate=d.gasLastUpdate||0;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';if(d.gasSourcePref) gasSourcePref=d.gasSourcePref;if(d.vehPhotos) vehPhotos=d.vehPhotos;if(d.vehOrig) vehOrig=d.vehOrig;gasZoneView='all';persistAll(); applyTheme(); applySoundUI(); applyNames(); applyMode(); closeModal(); refreshVehUI(); toast('✅ Respaldo restaurado'); };$('#impMerge').onclick=()=>{const ids=new Set(vehicles.map(v=>v.id));d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });const hids=new Set(history.map(h=>h.id));(d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);const mids=new Set(mlog.map(m=>m.id));(d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });const vids=new Set(mviews.map(v=>v.id));(d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });const fids=new Set(fuelLog.map(f=>f.id));(d.fuelLog||[]).forEach(f=>{ if(!fids.has(f.id)) fuelLog.push(f); });if(Array.isArray(d.gasZones)&&Array.isArray(d.gasStations)){d.gasZones.forEach(z=>{const i=gasZones.findIndex(x=>x.id===z.id);if(i<0|| (z.date||0)>(gasZones[i].date||0)){gasStations=gasStations.filter(s=>s.zone!==z.id).concat(d.gasStations.filter(s=>s.zone===z.id));if(i<0)gasZones.push(z);else gasZones[i]=z;}});if((d.gasLastUpdate||0)>gasLastUpdate){gasLastUpdate=d.gasLastUpdate;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';}}if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });delete maint.moto.revKm;if(d.drafts) Object.assign(drafts, d.drafts);if(d.vehPhotos) vehPhotos=Object.assign(vehPhotos,d.vehPhotos);if(d.vehOrig) vehOrig=Object.assign(vehOrig,d.vehOrig);persistAll(); closeModal(); applyNames(); refreshVehUI(); toast('✅ Datos combinados'); };}catch(err){ toast('⚠️ Archivo no válido'); } };rd.readAsText(f); e.target.value='';};
+function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); store.set('fuelLog',fuelLog); store.set('gasStations',gasStations); store.set('gasZones',gasZones); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); store.set('gasSourcePref',gasSourcePref); store.set('vehPhotos',vehPhotos); store.set('vehOrig',vehOrig); }
 $('#expCsv').onclick=()=>{const rows=[['tipo','nombre','matricula','planta','plaza','notas','temp','inicio','fin','minutos']];history.forEach(h=>rows.push([h.type,h.name,h.plate||'',h.floor||'',h.spot||'',h.notes||'',h.weather?h.weather.temp+'°C':'',new Date(h.time).toLocaleString('es-ES'),new Date(h.end).toLocaleString('es-ES'),Math.round((h.end-h.time)/60000)]));download('aparca2-historial.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');toast('📊 CSV listo para Excel');};
 function updateStorage(){let bytes=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('aparca2.')) bytes+=(localStorage.getItem(k)||'').length*2; } }catch(e){}const pct=Math.min(100,bytes/(5*1024*1024)*100);$('#storageFill').style.width=pct+'%';$('#storageTxt').textContent='Memoria usada: '+(bytes/1024).toFixed(0)+' KB de ~5 MB ('+pct.toFixed(1)+' %)';const n=$('#backupNudge');const hasData=(vehicles.length+history.length+mlog.length+fuelLog.length)>0;if(!settings.lastExport){ n.textContent = hasData? '⚠️ Aún no has exportado ninguna copia. Hazlo ahora y guárdala en tu nube.' : ''; }else{const days=Math.floor((Date.now()-settings.lastExport)/86400000);n.textContent = days>=30? '⚠️ Hace '+days+' días que no exportas una copia. Conviene renovar el respaldo.' : '✅ Última copia hace '+days+' día(s).';n.style.color = days>=30? 'var(--amber)':'var(--green)';}}
 
@@ -971,7 +1078,7 @@ window._trashWipe=async ()=>{
   trash=[]; persistAll(); closeModal(); render(); toast('🧹 Papelera vaciada');
 };
 $('#wipeHist').onclick=()=>{modal('<h3>🧹 Borrar historial</h3><p>Se moverán '+history.length+' registros a la papelera (recuperables 30 días). Los vehículos aparcados ahora NO se tocan.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeH">Borrar</button></div>');$('#okWipeH').onclick=()=>{ const now=Date.now(); history.forEach(h=>trash.push({item:h,deleted:now}));history=[]; store.set('history',history); store.set('trash',trash); closeModal(); render(); toast('🧹 Historial en la papelera'); };};
-$('#wipeAll').onclick=()=>{modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas, km, componentes, compras, repostajes, zonas y gasolineras guardadas y trabajos de taller</b> de este móvil.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Continuar</button></div>');$('#okWipeA').onclick=async ()=>{const ok=await askConfirm({title:'Última confirmación', text:'¿Borrar todos los datos de Aparca2 en este dispositivo? No se puede deshacer.', ok:'Sí, borrar todo', danger:true}); if(!ok) return;vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};maint={coche:{revision:'',itv:'',km:0},moto:{revision:'',itv:'',km:0}}; mlog=[]; mviews=[]; mSel.clear(); fuelLog=[]; gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all';persistAll(); closeModal(); render(); renderMaint(); renderFuel(); renderGas(); toast('☢️ Datos borrados');};};
+$('#wipeAll').onclick=()=>{modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas, km, componentes, compras, repostajes, zonas y gasolineras guardadas y trabajos de taller</b> de este móvil.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Continuar</button></div>');$('#okWipeA').onclick=async ()=>{const ok=await askConfirm({title:'Última confirmación', text:'¿Borrar todos los datos de Aparca2 en este dispositivo? No se puede deshacer.', ok:'Sí, borrar todo', danger:true}); if(!ok) return;vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};maint={coche:{revision:'',itv:'',km:0},moto:{revision:'',itv:'',km:0}}; mlog=[]; mviews=[]; mSel.clear(); fuelLog=[]; gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all'; vehPhotos={}; vehOrig={}; persistAll(); closeModal(); applyNames(); refreshVehUI(); renderGas(); toast('☢️ Datos borrados');};};
 trash=trash.filter(t=>Date.now()-t.deleted<30*86400000); store.set('trash',trash);
 
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; });
