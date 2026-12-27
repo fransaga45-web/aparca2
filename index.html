@@ -1474,17 +1474,46 @@ function updateStorage(){
 }
 
 $('#trashBtn').onclick=()=>{
-  modal('<h3>🗑️ Papelera</h3>'+(trash.length? trash.map(t=>
-    '<div class="hist-row"><span>'+t.item.type+'</span><span>'+esc(t.item.name)+'</span>'
-    +'<button class="btn" style="margin-left:auto" onclick="_restore('+t.item.id+')">Restaurar</button></div>').join('')
-    :'<p>La papelera está vacía. Los elementos borrados del historial se guardan aquí 30 días.</p>')
-    +'<div class="m-actions"><button class="btn" onclick="closeModal()">Cerrar</button></div>');
+  const rows = trash.length
+    ? trash.map(t=>{
+        const label = t.item.type==='🚗'?'Coche':t.item.type==='🏍️'?'Moto':t.item.type;
+        return '<div class="hist-row">'
+          +'<span>'+label+'</span>'
+          +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.item.name)+'</span>'
+          +'<button class="btn" onclick="_restore('+t.item.id+')" title="Devolver a su lugar">♻️</button>'
+          +'<button class="btn btn-del" onclick="_trashDel('+t.item.id+')" title="Eliminar definitivamente">🗑️</button>'
+          +'</div>';
+      }).join('')
+    : '<p style="text-align:center;color:var(--dim);padding:16px">🗑️ La papelera está vacía.</p>';
+  const wipe = trash.length
+    ? '<button class="btn btn-del" onclick="_trashWipe()" style="margin-right:auto">🧹 Vaciar papelera</button>'
+    : '';
+  modal('<h3>🗑️ Papelera</h3>'
+    +'<p style="font-size:.72rem;color:var(--dim);margin-bottom:12px">Los elementos se borran automáticamente tras 30 días. Puedes restaurarlos o eliminarlos definitivamente ahora.</p>'
+    +'<div style="display:flex;flex-direction:column;gap:6px">'+rows+'</div>'
+    +'<div class="m-actions" style="margin-top:14px">'+wipe+'<button class="btn" onclick="closeModal()">Cerrar</button></div>');
 };
 window._restore=id=>{
   const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;
   const it=trash.splice(i,1)[0].item;
   if(it.end) history.unshift(it); else vehicles.unshift(it);
   persistAll(); closeModal(); render(); toast('♻️ Restaurado');
+};
+window._trashDel=id=>{
+  const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;
+  const it=trash[i].item;
+  if(!confirm('¿Eliminar definitivamente "'+it.name+'"? Esta acción no se puede deshacer.')) return;
+  trash.splice(i,1);
+  persistAll(); closeModal();
+  $('#trashBtn').click();
+  toast('🗑️ Eliminado definitivamente');
+};
+window._trashWipe=()=>{
+  if(!trash.length) return;
+  if(!confirm('¿Vaciar la papelera completa? Se eliminarán '+trash.length+' elemento(s) de forma definitiva.')) return;
+  trash=[];
+  persistAll(); closeModal(); render();
+  toast('🧹 Papelera vaciada');
 };
 $('#wipeHist').onclick=()=>{
   modal('<h3>🧹 Borrar historial</h3><p>Se moverán '+history.length+' registros a la papelera (recuperables 30 días). Los vehículos aparcados ahora NO se tocan.</p>'
