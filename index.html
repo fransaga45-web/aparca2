@@ -148,7 +148,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
           <button class="park-btn" id="fAdd" style="margin-top:12px">⛽ Guardar repostaje</button>
           <div class="m-actions" style="margin-top:12px;justify-content:center;gap:8px;flex-wrap:wrap">
             <a class="btn" href="https://especiales.datadista.com/interactivos/mapa-gasolineras-baratas-espana/" target="_blank" rel="noopener noreferrer">📊 Precios España (DATADISTA)</a>
-            <a class="btn" href="https://sedeaplicaciones.minetur.gob.es/ListaCarburantes/" target="_blank" rel="noopener noreferrer">🏛️ Web Oficial</a>
+            <a class="btn" href="https://geoportalgasolineras.es/geoportal-instalaciones/Inicio" target="_blank" rel="noopener noreferrer">🏛️ Geoportal oficial (MITECO)</a>
           </div>
         </section>
         <section class="card">
@@ -158,7 +158,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
         </section>
         <section class="card">
           <h2>📥 Precios cerca de ti <span class="count" id="gasCount">0</span></h2>
-          <p class="sub-hint" style="text-align:left;margin-top:0">Descarga con internet y consulta sin conexión. Fuente: API oficial de Precios de Carburantes (Ministerio de España).</p>
+          <p class="sub-hint" style="text-align:left;margin-top:0">Descarga con internet y consulta sin conexión. Fuente: Geoportal de Hidrocarburos / API oficial de Precios de Carburantes (MITECO).</p>
           <div class="m-actions" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px">
             <button class="btn btn-pri" id="gasDownload">📥 Descargar cercanos</button>
             <button class="btn" id="gasRefresh">🔄 Actualizar</button>
@@ -210,7 +210,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   </div>
   <div class="set-section"><h3>🗑️ Papelera y privacidad</h3><div class="set-btns"><button class="s-btn" id="trashBtn">🗑️ Ver papelera (<span id="trashCount">0</span>)</button><button class="s-btn danger" id="wipeHist">🧹 Borrar historial de aparcamientos</button><button class="s-btn danger" id="wipeAll">☢️ Borrar TODOS mis datos</button></div></div>
   <div class="set-section"><h3>📲 Instalar y compartir</h3><div class="set-btns"><button class="s-btn" id="installBtn">📲 Instalar Aparca2 en este móvil</button><button class="s-btn" id="shareAppBtn">📤 Compartir Aparca2 con un amigo</button></div><p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p></div>
-  <p class="about">Aparca2 v15.2 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © Ministerio de España</p>
+  <p class="about">Aparca2 v15.3 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO (Geoportal de Hidrocarburos)</p>
 </aside>
 
 <aside id="mdrawer" aria-label="Detalle del trabajo"><h2 id="mdTitle">Detalle <button id="mdClose" aria-label="Cerrar">✕</button></h2><div id="mdBody"></div><div class="m-actions" style="margin-top:14px;justify-content:flex-start"><button class="btn" id="mdEdit">✏️ Editar</button><button class="btn btn-del" id="mdDel">🗑️ Eliminar</button></div></aside>
@@ -218,12 +218,12 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
-<footer>Aparca2 v15.2 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<footer>Aparca2 v15.3 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
-const APP_VERSION = '15.2';
+const APP_VERSION = '15.3';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const store = {
@@ -469,7 +469,12 @@ $('#fCsv').onclick=()=>{const rows=[['vehiculo','fecha','km','litros','precio_l'
 
 /* ===== PRECIOS DE GASOLINERAS GUARDADOS (offline) ===== */
 async function gasFetchJSON(){
-  const wraps=[u=>u, u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u), u=>'https://corsproxy.io/?url='+encodeURIComponent(u)];
+  const wraps=[
+    u=>u,
+    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+    u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
+    u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)
+  ];
   let lastErr=null;
   for(const wrap of wraps){
     try{
@@ -490,7 +495,7 @@ function renderGas(){
   $('#gasCount').textContent=gasStations.length;
   const net = navigator.onLine? '' : ' · 📴 sin conexión (mostrando datos guardados)';
   $('#gasLastUpdate').textContent = gasStations.length
-    ? '📅 Guardado: '+new Date(gasLastUpdate).toLocaleString('es-ES')+' · '+gasStations.length+' estaciones · fuente oficial'+net
+    ? '📅 Guardado: '+new Date(gasLastUpdate).toLocaleString('es-ES')+' · '+gasStations.length+' estaciones · fuente oficial MITECO'+net
     : '⚠️ Sin datos guardados. Pulsa "📥 Descargar cercanos" con internet antes de salir.'+net;
   const list=$('#gasList');
   if(!gasStations.length){ list.innerHTML='<div class="empty"><span>📥</span>Sin gasolineras guardadas.<br>Descarga con internet y consúltalas luego sin conexión.</div>'; return; }
@@ -549,7 +554,7 @@ async function gasDownload(){
     renderGas(); beep([660,880]); buzz(60);
     toast('✅ '+gasStations.length+' gasolineras guardadas (radio '+radius+' km). Ya puedes consultarlas sin internet.');
   }catch(e){
-    toast('⚠️ No se pudieron descargar los precios (conexión o servicio). Se mantienen los guardados.');
+    toast('⚠️ No se pudieron descargar los precios (conexión o servicio). Se mantienen los guardados; también puedes abrir el Geoportal oficial.');
   }finally{ btn.textContent=old; btn.classList.remove('busy'); }
 }
 $('#gasDownload').onclick=gasDownload;
