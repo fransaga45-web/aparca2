@@ -47,6 +47,7 @@ main{max-width:1060px;margin:0 auto;padding:14px clamp(13px,3.5vw,28px) 100px;di
 .empty{text-align:center;padding:28px;color:var(--dim);font-size:.84rem}.empty span{font-size:2rem;display:block;margin-bottom:7px}
 .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:12px;text-align:center}.stat-box b{font-family:var(--mono);font-size:1.1rem;display:block;margin-bottom:2px;color:var(--accent)}.stat-box small{font-size:.58rem;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
 .hist-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed var(--border);font-size:.78rem}.hist-row:last-child{border:none}.hist-row .ht{margin-left:auto;font-family:var(--mono);font-size:.64rem;color:var(--dim)}
+.zone-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface2);transition:.2s;animation:pop .25s var(--ease)}.zone-row.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface2))}.zone-row .zi{font-size:1.1rem;width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;background:var(--surface);flex-shrink:0}.zone-row .zl{flex:1;min-width:0}.zone-row .zl b{display:block;font-family:var(--disp);font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zone-row .zl small{font-family:var(--mono);font-size:.62rem;color:var(--muted)}
 .due-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.due-grid{grid-template-columns:1fr}}.due-tile{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px}.due-tile h4{font-size:.6rem;font-family:var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:8px}.due-tile input[type="date"],.due-tile input[type="number"]{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 9px;font-size:.82rem;color:var(--text)}.due-tile input:focus{outline:none;border-color:var(--accent)}.due-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
 .pill{font-family:var(--mono);font-size:.64rem;padding:4px 9px;border-radius:99px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}.pill.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent);background:color-mix(in srgb,var(--green) 10%,transparent)}.pill.warn{color:var(--amber);border-color:color-mix(in srgb,var(--amber) 45%,transparent);background:color-mix(in srgb,var(--amber) 10%,transparent)}.pill.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
 .m-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.m-toolbar input[type="search"]{flex:1;min-width:150px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:.84rem;color:var(--text)}.m-toolbar input[type="search"]:focus{outline:none;border-color:var(--accent)}.m-sel{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 10px;font-size:.78rem;color:var(--text)}.m-sel:focus{outline:none;border-color:var(--accent)}
@@ -157,19 +158,25 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
           <div id="fConsumption" style="margin-top:14px"></div>
         </section>
         <section class="card">
-          <h2>📥 Precios cerca de ti <span class="count" id="gasCount">0</span></h2>
-          <p class="sub-hint" style="text-align:left;margin-top:0">Descarga con internet y consulta sin conexión. Fuente oficial MITECO; si su sede falla, se usa automáticamente el espejo diario de datos abiertos (GitHub, CC BY 4.0).</p>
+          <h2>📥 Precios: mi zona y mi destino <span class="count" id="gasCount">0</span></h2>
+          <p class="sub-hint" style="text-align:left;margin-top:0">Guarda con internet los precios de tu zona (GPS) y de la población a la que vas. Ambas quedan en el móvil para consultarlas sin conexión. Fuente oficial MITECO con espejo diario automático.</p>
           <div class="m-actions" style="justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:10px">
-            <button class="btn btn-pri" id="gasDownload">📥 Descargar cercanos</button>
-            <button class="btn" id="gasRefresh">🔄 Actualizar</button>
-            <button class="btn btn-del" id="gasClear">🗑️ Borrar</button>
+            <button class="btn btn-pri" id="gasDownload">📥 Mi zona (GPS)</button>
+            <button class="btn btn-pri" id="gasTownDownload">🎯 Descargar destino</button>
+            <button class="btn" id="gasRefresh">🔄 Actualizar todo</button>
+            <button class="btn btn-del" id="gasZoneClear" hidden>🗑️ Borrar zona</button>
+            <button class="btn btn-del" id="gasClear">🗑️ Borrar todo</button>
           </div>
+          <p class="sub-hint" style="text-align:left;margin-top:14px"><b style="color:var(--muted)">🗺️ Zonas guardadas</b> · 👁 ver · 🔄 actualizar esa zona · 🗑️ borrarla cuando ya no te sirva</p>
+          <div class="vlist" id="gasZonesList" style="margin-top:8px"></div>
           <div class="form-grid" style="margin-top:12px">
-            <div class="field"><label>Radio de búsqueda</label><select id="gasRadius"><option value="5">5 km</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
-            <div class="field"><label>Máx. gasolineras</label><select id="gasLimit"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select></div>
+            <div class="field full"><label>🎯 Población de destino</label><input id="gasTown" list="townList" placeholder="Ej. Benidorm, Cangas de Onís, Soria…" autocomplete="off"><datalist id="townList"></datalist></div>
+            <div class="field"><label>Zona guardada</label><select id="gasZone"><option value="all">Todas las zonas</option></select></div>
+            <div class="field"><label>Radio (zona GPS)</label><select id="gasRadius"><option value="5">5 km</option><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option><option value="100">100 km</option></select></div>
+            <div class="field"><label>Máx. por zona</label><select id="gasLimit"><option value="50">50</option><option value="100" selected>100</option><option value="200">200</option></select></div>
             <div class="field"><label>Combustible</label><select id="gasFuel"><option value="Precio Gasoleo A">Gasóleo A</option><option value="Precio Gasoleo Premium">Gasóleo Premium</option><option value="Precio Gasolina 95 E5" selected>Gasolina 95</option><option value="Precio Gasolina 98 E5">Gasolina 98</option><option value="Precio Gases licuados del petróleo">GLP</option></select></div>
             <div class="field"><label>Ordenar por</label><select id="gasSort"><option value="dist">Cercanía</option><option value="price">Precio ↑</option></select></div>
-            <div class="field full"><label>Fuente de datos</label><select id="gasSource"><option value="auto" selected>Automática (oficial → espejo diario)</option><option value="miteco">Solo oficial MITECO</option><option value="mirror">Solo espejo diario (GitHub)</option></select></div>
+            <div class="field"><label>Fuente de datos</label><select id="gasSource"><option value="auto" selected>Automática (oficial → espejo)</option><option value="miteco">Solo oficial MITECO</option><option value="mirror">Solo espejo diario (GitHub)</option></select></div>
             <div class="field full"><label>Buscar</label><input type="search" id="gasSearch" placeholder="Rótulo, dirección, localidad…"></div>
           </div>
           <p class="sub-hint" id="gasLastUpdate" style="text-align:left;margin-top:10px"></p>
@@ -211,7 +218,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   </div>
   <div class="set-section"><h3>🗑️ Papelera y privacidad</h3><div class="set-btns"><button class="s-btn" id="trashBtn">🗑️ Ver papelera (<span id="trashCount">0</span>)</button><button class="s-btn danger" id="wipeHist">🧹 Borrar historial de aparcamientos</button><button class="s-btn danger" id="wipeAll">☢️ Borrar TODOS mis datos</button></div></div>
   <div class="set-section"><h3>📲 Instalar y compartir</h3><div class="set-btns"><button class="s-btn" id="installBtn">📲 Instalar Aparca2 en este móvil</button><button class="s-btn" id="shareAppBtn">📤 Compartir Aparca2 con un amigo</button></div><p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p></div>
-  <p class="about">Aparca2 v15.4 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
+  <p class="about">Aparca2 v15.7 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
 </aside>
 
 <aside id="mdrawer" aria-label="Detalle del trabajo"><h2 id="mdTitle">Detalle <button id="mdClose" aria-label="Cerrar">✕</button></h2><div id="mdBody"></div><div class="m-actions" style="margin-top:14px;justify-content:flex-start"><button class="btn" id="mdEdit">✏️ Editar</button><button class="btn btn-del" id="mdDel">🗑️ Eliminar</button></div></aside>
@@ -219,17 +226,17 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
-<footer>Aparca2 v15.4 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<footer>Aparca2 v15.7 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
-const APP_VERSION = '15.4';
+const APP_VERSION = '15.7';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const store = {
   get(k,d){ try{ return JSON.parse(localStorage.getItem('aparca2.'+k)) ?? d }catch(e){ return d } },
-  set(k,v){ try{ localStorage.setItem('aparca2.'+k, JSON.stringify(v)); return true }catch(e){ toast('⚠️ Almacenamiento lleno. Exporta y borra fotos antiguas.'); return false } }
+  set(k,v){ try{ localStorage.setItem('aparca2.'+k, JSON.stringify(v)); return true }catch(e){ toast(e && e.name==='SecurityError' ? '⚠️ Este entorno bloquea el almacenamiento: los cambios duran solo esta sesión.' : '⚠️ Almacenamiento lleno. Exporta y borra fotos antiguas.'); return false } }
 };
 try{const vk='aparca2.appver';if(localStorage.getItem(vk)!==APP_VERSION){localStorage.setItem(vk,APP_VERSION);if('caches' in window) caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{});}}catch(e){}
 try{if(!localStorage.getItem('aparca2.vehicles')){for(const old of ['anchor','kokopark','parkspot']){const v=localStorage.getItem(old+'.vehicles');if(v){localStorage.setItem('aparca2.vehicles', v);const h=localStorage.getItem(old+'.history'); if(h) localStorage.setItem('aparca2.history', h);const t=localStorage.getItem(old+'.trash'); if(t) localStorage.setItem('aparca2.trash', t);const s=localStorage.getItem(old+'.settings'); if(s) localStorage.setItem('aparca2.settings', s);break;}}}}catch(e){}
@@ -281,10 +288,13 @@ let fVehicle = store.get('fvehicle','coche');
 let fVeh='all', fSort='dateDesc';
 
 let gasStations = store.get('gasStations', []);
+let gasZones = store.get('gasZones', []);
 let gasLastUpdate = store.get('gasLastUpdate', 0);
 let gasSourceUsed = store.get('gasSourceUsed', '');
 let gasDataDate = store.get('gasDataDate', '');
 let gasSourcePref = store.get('gasSourcePref', 'auto');
+let gasZoneView = 'all';
+let gasNational=null, gasNationalSource='', gasNationalDate='';
 let gasQ='', gasFuelKey='Precio Gasolina 95 E5', gasSortBy='dist';
 const GAS_KEYS=['Precio Gasoleo A','Precio Gasoleo Premium','Precio Gasolina 95 E5','Precio Gasolina 98 E5','Precio Gases licuados del petróleo'];
 const GAS_LABEL={'Precio Gasoleo A':'Gasóleo A','Precio Gasoleo Premium':'Gasóleo Premium','Precio Gasolina 95 E5':'Gasolina 95','Precio Gasolina 98 E5':'Gasolina 98','Precio Gases licuados del petróleo':'GLP'};
@@ -326,6 +336,11 @@ const GAS_SOURCES={
     }
   }
 };
+if(gasStations.length && !gasZones.length){
+  gasZones=[{id:'gps', label:'Mi zona (GPS)', kind:'gps', lat:null, lng:null, name:'', date:gasLastUpdate, count:gasStations.length}];
+  gasStations.forEach(s=>{ s.zone='gps'; s.zoneKind='gps'; s.zoneLabel='Mi zona (GPS)'; });
+  store.set('gasZones',gasZones); store.set('gasStations',gasStations);
+}
 
 if(!localStorage.getItem('aparca2.mseed')){
   const D = o => new Date(Date.now()+o*86400000).toISOString().slice(0,10);
@@ -356,8 +371,9 @@ function buyText(e){if(e.buyKind==='local') return '🏬 '+(e.buyName||'Local f�
 function gasNum(s){ const n=parseFloat(String(s==null?'':s).replace(',','.')); return isFinite(n)?n:null; }
 function fmtGasPrice(v){ return v==null?'—':v.toFixed(3).replace('.',',')+' €'; }
 function haversineKm(lat1,lon1,lat2,lon2){const R=6371,dLa=(lat2-lat1)*Math.PI/180,dLo=(lon2-lon1)*Math.PI/180;const a=Math.sin(dLa/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLo/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function normTown(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(); }
 
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;') }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;') }
 let toastTimer;
 function toast(msg, actLabel, actFn){const t=$('#toast');t.innerHTML='<span>'+esc(msg)+'</span>'+(actLabel?'<button id="toastAct">'+esc(actLabel)+'</button>':'');if(actLabel) $('#toastAct').onclick=()=>{ actFn&&actFn(); t.classList.remove('show'); };t.classList.add('show'); clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'), actLabel?6000:3200);}
 function beep(freqs){if(!settings.sound) return;try{const ctx = beep.ctx || (beep.ctx = new (window.AudioContext||window.webkitAudioContext)());if(ctx.state==='suspended') ctx.resume();freqs.forEach((f,i)=>{const o=ctx.createOscillator(), g=ctx.createGain(), t=ctx.currentTime+i*.16;o.frequency.value=f; o.type='triangle';g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.055,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+.17);});}catch(e){}}
@@ -368,8 +384,19 @@ function bearing(a,b){const f1=a.lat*Math.PI/180, f2=b.lat*Math.PI/180, dl=(b.ln
 function download(name, content, type){const u=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a'); a.href=u; a.download=name; a.click();setTimeout(()=>URL.revokeObjectURL(u),4000);}
 function modal(html){ $('#modalBox').innerHTML=html; $('#modal').classList.add('show'); }
 function closeModal(){ $('#modal').classList.remove('show'); }
-$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 window.closeModal=closeModal;
+let confirmResolver=null;
+function finishConfirm(v){ const r=confirmResolver; confirmResolver=null; closeModal(); if(r) r(v); }
+function askConfirm(o){
+  return new Promise(res=>{
+    confirmResolver=res;
+    modal('<h3>'+esc(o.title||'¿Confirmar?')+'</h3><p>'+esc(o.text||'')+'</p><div class="m-actions"><button class="btn" id="cNo">Cancelar</button><button class="btn '+(o.danger?'btn-del':'btn-pri')+'" id="cYes">'+esc(o.ok||'Confirmar')+'</button></div>');
+    $('#cNo').onclick=()=>finishConfirm(false);
+    $('#cYes').onclick=()=>finishConfirm(true);
+  });
+}
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal'){ if(confirmResolver) finishConfirm(false); else closeModal(); } });
+addEventListener('keydown', e=>{ if(e.key==='Escape'){ if(confirmResolver) finishConfirm(false); else if($('#photoModal').classList.contains('show')) $('#photoModal').classList.remove('show'); else closeModal(); } });
 
 function applyTheme(){const t = settings.theme || 'dark';document.body.setAttribute('data-theme', t);const icons = {dark:'🌙',light:'☀️',blue:'💙',red:'❤️',auto:'🔄'};$('#themeBtn').textContent = icons[t] || '🌙';$$('#themeOptions .theme-opt').forEach(b=>b.classList.toggle('on', b.dataset.theme===t));const colors = {dark:'#070B12',light:'#F5F7FA',blue:'#0A1628',red:'#1A0A0E'};document.querySelector('meta[name=theme-color]').content = colors[t] || '#070B12';}
 $('#themeBtn').onclick=()=>{const order=['dark','light','blue','red','auto'];const i=order.indexOf(settings.theme);settings.theme=order[(i+1)%order.length];store.set('settings',settings); applyTheme(); beep([660]);};
@@ -508,7 +535,7 @@ $('#fFilterVeh').onchange=e=>{ fVeh=e.target.value; renderFuel(); };$('#fSort').
 window.fDel=id=>{const prev=fuelLog.slice();fuelLog=fuelLog.filter(e=>e.id!==id);store.set('fuelLog',fuelLog); renderFuel(); toast('🗑️ Repostaje eliminado','Deshacer',()=>{fuelLog=prev;store.set('fuelLog',fuelLog);renderFuel();});};
 $('#fCsv').onclick=()=>{const rows=[['vehiculo','fecha','km','litros','precio_l','total','gasolinera']];fFiltered().forEach(e=>rows.push([MODES[e.vehicle].label, e.date||'', e.km||'', e.liters||'', e.price||'', e.total||'', e.station||'']));download('aparca2-combustible.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');toast('📊 CSV de combustible listo');};
 
-/* ===== PRECIOS DE GASOLINERAS GUARDADOS (offline, multi-fuente) ===== */
+/* ===== PRECIOS GUARDADOS: MI ZONA + DESTINOS (offline, multi-fuente) ===== */
 function gasFetchText(url, ms){
   return new Promise((ok,no)=>{
     const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(), ms);
@@ -537,25 +564,73 @@ async function gasCollect(){
   }
   throw lastErr||new Error('red');
 }
+function fillTownDatalist(){
+  if(!gasNational) return;
+  const names=[...new Set(gasNational.map(s=>s.loc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+  $('#townList').innerHTML=names.slice(0,2000).map(n=>'<option value="'+esc(n)+'"></option>').join('');
+}
+async function gasEnsureNational(force){
+  if(gasNational && !force) return {source:gasNationalSource, list:gasNational, date:gasNationalDate};
+  const got=await gasCollect();
+  gasNational=got.list; gasNationalSource=got.source; gasNationalDate=got.date;
+  fillTownDatalist();
+  return got;
+}
 function gasParams(){ return { radius:Number($('#gasRadius').value)||25, limit:Number($('#gasLimit').value)||100 }; }
+function gasSaveAll(){ store.set('gasStations',gasStations); store.set('gasZones',gasZones); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); }
+function gasMergeZone(zone, stations){
+  gasStations = gasStations.filter(s=>s.zone!==zone.id).concat(stations);
+  const i=gasZones.findIndex(z=>z.id===zone.id);
+  zone.count=stations.length; zone.date=Date.now();
+  if(i>=0) gasZones[i]=zone; else gasZones.push(zone);
+  while(gasStations.length>900 && gasZones.length>1){
+    const oldest=gasZones.slice().sort((a,b)=>a.date-b.date)[0];
+    gasStations=gasStations.filter(s=>s.zone!==oldest.id);
+    gasZones=gasZones.filter(z=>z.id!==oldest.id);
+  }
+  gasLastUpdate=Date.now();
+  gasSaveAll();
+}
+function gasZoneLabel(id){ const z=gasZones.find(x=>x.id===id); return z?z.label:id; }
+function renderGasZones(){
+  const box=$('#gasZonesList');
+  if(!gasZones.length){ box.innerHTML='<div class="empty" style="padding:14px"><span>🗺️</span>Aún no has guardado ninguna zona.<br>Descarga tu zona (GPS) o una población de destino.</div>'; return; }
+  box.innerHTML=gasZones.slice().sort((a,b)=>(a.kind==='gps'?-1:1)-(b.kind==='gps'?-1:1) || a.label.localeCompare(b.label,'es')).map(z=>{
+    const when=z.date? new Date(z.date).toLocaleDateString('es-ES',{day:'2-digit',month:'short'}) : '—';
+    return '<div class="zone-row'+(gasZoneView===z.id?' on':'')+'">'
+      +'<span class="zi">'+(z.kind==='gps'?'📍':'🎯')+'</span>'
+      +'<span class="zl"><b>'+esc(z.label)+'</b><small>'+z.count+' gasolineras · guardada '+when+'</small></span>'
+      +'<button class="btn" data-gas="zone-view" data-zone="'+esc(z.id)+'" title="Ver esta zona">👁</button>'
+      +'<button class="btn" data-gas="zone-refresh" data-zone="'+esc(z.id)+'" title="Actualizar esta zona">🔄</button>'
+      +'<button class="btn btn-del" data-gas="zone-delete" data-zone="'+esc(z.id)+'" title="Borrar esta zona">🗑️</button>'
+      +'</div>';
+  }).join('');
+}
 function renderGas(){
   const {radius,limit}=gasParams();
   $('#gasCount').textContent=gasStations.length;
+  const zsel=$('#gasZone');
+  zsel.innerHTML='<option value="all">Todas las zonas ('+gasZones.length+')</option>'+gasZones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.label)+' ('+z.count+')</option>').join('');
+  if(gasZoneView!=='all' && !gasZones.some(z=>z.id===gasZoneView)) gasZoneView='all';
+  zsel.value=gasZoneView;
+  $('#gasZoneClear').hidden = gasZoneView==='all';
+  renderGasZones();
   const net = navigator.onLine? '' : ' · 📴 sin conexión (mostrando datos guardados)';
   const src = gasSourceUsed? (GAS_SOURCES[gasSourceUsed]? GAS_SOURCES[gasSourceUsed].label : gasSourceUsed) : '';
   const prod = gasSourceUsed==='mirror'? ' · productos: '+GAS_SOURCES.mirror.note : '';
   $('#gasLastUpdate').textContent = gasStations.length
-    ? '📅 Guardado: '+new Date(gasLastUpdate).toLocaleString('es-ES')+(gasDataDate?' · datos de: '+gasDataDate:'')+' · '+gasStations.length+' estaciones · fuente: '+src+prod+net
-    : '⚠️ Sin datos guardados. Pulsa "📥 Descargar cercanos" con internet antes de salir.'+net;
+    ? '📅 Guardado: '+new Date(gasLastUpdate).toLocaleString('es-ES')+(gasDataDate?' · datos de: '+gasDataDate:'')+' · '+gasZones.length+' zona(s) · '+gasStations.length+' estaciones · fuente: '+src+prod+net
+    : '⚠️ Sin datos guardados. Descarga con internet tu zona y/o tu destino antes de salir.'+net;
   const list=$('#gasList');
   if(!gasStations.length){ list.innerHTML='<div class="empty"><span>📥</span>Sin gasolineras guardadas.<br>Descarga con internet y consúltalas luego sin conexión.</div>'; return; }
-  let arr=gasStations.filter(s=>s.dist<=radius);
-  if(gasQ){ const q=gasQ.toLowerCase(); arr=arr.filter(s=>(s.rotulo+' '+s.dir+' '+s.loc+' '+s.prov).toLowerCase().includes(q)); }
+  let arr=gasStations.filter(s=> gasZoneView==='all' ? true : s.zone===gasZoneView);
+  arr=arr.filter(s=> s.zoneKind==='town' ? true : s.dist<=radius);
+  if(gasQ){ const q=gasQ.toLowerCase(); arr=arr.filter(s=>(s.rotulo+' '+s.dir+' '+s.loc+' '+s.prov+' '+(s.zoneLabel||'')).toLowerCase().includes(q)); }
   arr.sort(gasSortBy==='price'
     ? (a,b)=>{const pa=a.p[gasFuelKey],pb=b.p[gasFuelKey];if(pa==null&&pb==null)return a.dist-b.dist;if(pa==null)return 1;if(pb==null)return -1;return pa-pb||a.dist-b.dist;}
     : (a,b)=>a.dist-b.dist);
   arr=arr.slice(0,limit);
-  if(!arr.length){ list.innerHTML='<div class="empty"><span>🔍</span>Sin resultados en '+radius+' km para esta búsqueda.<br>Amplía el radio o descarga de nuevo.</div>'; return; }
+  if(!arr.length){ list.innerHTML='<div class="empty"><span>🔍</span>Sin resultados con estos filtros.<br>Amplía el radio (zona GPS), cambia de zona o descarga de nuevo.</div>'; return; }
   const prices=arr.map(s=>s.p[gasFuelKey]).filter(v=>v!=null);
   const minP=prices.length?Math.min(...prices):null;
   list.innerHTML=arr.map(s=>{
@@ -566,64 +641,162 @@ function renderGas(){
       +'<div class="m-icon">⛽</div>'
       +'<div class="m-main"><h3>'+esc(s.rotulo)+(cheap?' <span class="pill ok">Más barata</span>':'')+'</h3>'
       +'<div class="m-meta">'+esc(s.dir)+' · '+esc(s.loc)+' ('+esc(s.prov)+')</div>'
-      +'<div class="m-meta"><span class="dist">a '+s.dist.toLocaleString('es-ES',{maximumFractionDigits:1})+' km</span><span class="gas-price">'+GAS_LABEL[gasFuelKey]+': '+fmtGasPrice(p)+'</span></div>'
+      +'<div class="m-meta"><span class="dist">a '+s.dist.toLocaleString('es-ES',{maximumFractionDigits:1})+' km</span><span class="gas-price">'+GAS_LABEL[gasFuelKey]+': '+fmtGasPrice(p)+'</span>'+(gasZoneView==='all'?'<span class="pill">'+esc(s.zoneLabel||gasZoneLabel(s.zone))+'</span>':'')+'</div>'
       +(s.hor?'<div class="m-notes">🕒 '+esc(s.hor)+'</div>':'')
       +'</div>'
-      +'<div class="m-actions"><button class="btn" onclick="gasUse(\''+esc(s.id)+'\')" title="Copiar al formulario de repostaje">⛽</button><a class="btn" href="'+maps+'" target="_blank" rel="noopener noreferrer" title="Cómo llegar">🧭</a></div>'
+      +'<div class="m-actions"><button class="btn" data-gas="use" data-id="'+esc(s.id)+'" data-zone="'+esc(s.zone)+'" title="Copiar al formulario de repostaje">⛽</button><a class="btn" href="'+maps+'" target="_blank" rel="noopener noreferrer" title="Cómo llegar">🧭</a></div>'
       +'</article>';
   }).join('');
 }
-window.gasUse=id=>{
-  const s=gasStations.find(x=>String(x.id)===String(id)); if(!s) return;
+function gasUseStation(id,zone){
+  const s=gasStations.find(x=>String(x.id)===String(id)&&x.zone===zone); if(!s) return;
   $('#fStation').value=s.rotulo;
   $('#fuelFormCard').scrollIntoView({behavior:'smooth',block:'center'});
   toast('⛽ '+s.rotulo+' copiada al formulario de repostaje');
-};
-async function gasDownload(){
+}
+async function gasZoneDelete(id){
+  const z=gasZones.find(x=>x.id===id); if(!z) return;
+  const ok=await askConfirm({title:'Borrar zona', text:'Se eliminarán "'+z.label+'" y sus '+z.count+' gasolineras guardadas. Justo después podrás deshacer.', ok:'Borrar zona', danger:true});
+  if(!ok) return;
+  const prevS=gasStations.slice(), prevZ=gasZones.slice(), prevV=gasZoneView;
+  gasStations=gasStations.filter(s=>s.zone!==id);
+  gasZones=gasZones.filter(x=>x.id!==id);
+  if(gasZoneView===id) gasZoneView='all';
+  gasSaveAll(); renderGas();
+  toast('🗑️ Zona "'+z.label+'" borrada','Deshacer',()=>{gasStations=prevS;gasZones=prevZ;gasZoneView=prevV;gasSaveAll();renderGas();});
+}
+function gasBusy(btn,on,label){ if(!btn) return; if(on){ btn.dataset.old=btn.textContent; btn.textContent=label||'⏳'; btn.classList.add('busy'); } else { btn.textContent=btn.dataset.old||btn.textContent; btn.classList.remove('busy'); } }
+async function gasRefreshZones(ids, btn){
+  if(!ids.length){ toast('No hay zonas guardadas que actualizar'); return; }
+  if(!navigator.onLine){ toast('⚠️ Necesitas internet para actualizar. Los guardados siguen disponibles.'); return; }
+  gasBusy(btn,true,'⏳ Actualizando…');
+  try{
+    const got=await gasEnsureNational(true);
+    const {radius,limit}=gasParams();
+    const keep=gasStations.filter(s=>!ids.includes(s.zone));
+    let rebuilt=[]; const zones=gasZones.slice();
+    for(const id of ids){
+      const z=zones.find(x=>x.id===id); if(!z) continue;
+      let rows=[];
+      if(z.kind==='gps'){
+        let lat=z.lat, lng=z.lng;
+        if(lat==null||lng==null){
+          try{ const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:8000,maximumAge:60000})); lat=pos.coords.latitude; lng=pos.coords.longitude; }catch(e){ lat=null; }
+        }
+        if(lat==null){ rows=gasStations.filter(s=>s.zone===z.id); }
+        else{
+          z.lat=lat; z.lng=lng;
+          rows=got.list.filter(s=>haversineKm(lat,lng,s.lat,s.lng)<=radius).map(s=>Object.assign({},s,{dist:Math.round(haversineKm(lat,lng,s.lat,s.lng)*10)/10}));
+          rows.sort((a,b)=>a.dist-b.dist); rows=rows.slice(0,limit);
+        }
+      } else {
+        const key=normTown(z.name||z.label.replace(/^🎯\s*/,''));
+        let match=got.list.filter(s=>normTown(s.loc)===key);
+        if(!match.length) match=got.list.filter(s=>normTown(s.loc).includes(key));
+        if(match.length){
+          const lat=match.reduce((a,s)=>a+s.lat,0)/match.length, lng=match.reduce((a,s)=>a+s.lng,0)/match.length;
+          z.lat=lat; z.lng=lng;
+          rows=match.map(s=>Object.assign({},s,{dist:Math.round(haversineKm(lat,lng,s.lat,s.lng)*10)/10}));
+          rows.sort((a,b)=>a.dist-b.dist); rows=rows.slice(0,limit);
+        } else { rows=gasStations.filter(s=>s.zone===z.id); }
+      }
+      rows.forEach(s=>{ s.zone=z.id; s.zoneKind=z.kind; s.zoneLabel=z.label; });
+      z.count=rows.length; z.date=Date.now();
+      rebuilt=rebuilt.concat(rows);
+    }
+    gasStations=keep.concat(rebuilt);
+    gasZones=zones;
+    gasSourceUsed=got.source; gasDataDate=got.date||''; gasLastUpdate=Date.now();
+    gasSaveAll(); renderGas(); beep([660,880]); buzz(60);
+    toast('🔄 '+ids.length+' zona(s) actualizadas · fuente: '+GAS_SOURCES[got.source].label);
+  }catch(e){
+    toast('⚠️ No se pudo actualizar (conexión o servicio). Se mantienen los datos guardados.');
+  }finally{ gasBusy(btn,false); }
+}
+async function gasDownloadGPS(){
   if(!navigator.onLine){ toast('⚠️ Necesitas internet para descargar precios. Los guardados siguen disponibles.'); return; }
   if(!navigator.geolocation){ toast('⚠️ Este dispositivo no ofrece GPS'); return; }
-  const btn=$('#gasDownload'); const old=btn.textContent; btn.textContent='⏳ Descargando…'; btn.classList.add('busy');
+  const btn=$('#gasDownload'); gasBusy(btn,true,'⏳ Descargando…');
   try{
     const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:10000,maximumAge:60000}));
     const lat=pos.coords.latitude, lng=pos.coords.longitude;
-    const got=await gasCollect();
+    const got=await gasEnsureNational(false);
     const {radius,limit}=gasParams();
     const near=[];
     got.list.forEach(s=>{
-      const distKm=haversineKm(lat,lng,s.lat,s.lng);
-      if(distKm>radius) return;
-      near.push(Object.assign({}, s, {dist:Math.round(distKm*10)/10}));
+      const d=haversineKm(lat,lng,s.lat,s.lng);
+      if(d>radius) return;
+      near.push(Object.assign({},s,{dist:Math.round(d*10)/10, zone:'gps', zoneKind:'gps', zoneLabel:'Mi zona (GPS)'}));
     });
     near.sort((a,b)=>a.dist-b.dist);
-    gasStations=near.slice(0,limit);
-    gasLastUpdate=Date.now();
-    gasSourceUsed=got.source;
-    gasDataDate=got.date||'';
-    store.set('gasStations',gasStations); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate);
+    const zone={id:'gps', label:'Mi zona (GPS)', kind:'gps', lat, lng, name:''};
+    gasSourceUsed=got.source; gasDataDate=got.date||'';
+    gasMergeZone(zone, near.slice(0,limit));
+    gasZoneView='gps';
     renderGas(); beep([660,880]); buzz(60);
-    toast('✅ '+gasStations.length+' gasolineras guardadas (radio '+radius+' km) · fuente: '+GAS_SOURCES[got.source].label+'. Ya puedes consultarlas sin internet.');
+    toast('✅ '+Math.min(near.length,limit)+' gasolineras de tu zona guardadas (radio '+radius+' km) · fuente: '+GAS_SOURCES[got.source].label);
   }catch(e){
-    toast('⚠️ No se pudieron descargar los precios ni de la sede oficial ni del espejo diario. Se mantienen los guardados; revisa la conexión o prueba más tarde.');
-  }finally{ btn.textContent=old; btn.classList.remove('busy'); }
+    toast('⚠️ No se pudieron descargar los precios de tu zona. Se mantienen los guardados; revisa la conexión o prueba más tarde.');
+  }finally{ gasBusy(btn,false); }
 }
-$('#gasDownload').onclick=gasDownload;
-$('#gasRefresh').onclick=gasDownload;
-$('#gasClear').onclick=()=>{
+async function gasDownloadTown(){
+  const name=$('#gasTown').value.trim();
+  if(!name){ toast('✍️ Escribe la población de destino (ej. Benidorm)'); $('#gasTown').focus(); return; }
+  if(!navigator.onLine && !gasNational){ toast('⚠️ Sin internet y sin datos de esta sesión: no puedo buscar esa población. Conéctate un momento y reintenta.'); return; }
+  const btn=$('#gasTownDownload'); gasBusy(btn,true,'⏳ Buscando…');
+  try{
+    const got=await gasEnsureNational(false);
+    const key=normTown(name);
+    let match=got.list.filter(s=>normTown(s.loc)===key);
+    if(!match.length) match=got.list.filter(s=>normTown(s.loc).includes(key));
+    if(!match.length){ toast('⚠️ No encuentro "'+name+'" en los datos. Prueba el nombre oficial del municipio o revisa la ortografía.'); return; }
+    const lat=match.reduce((a,s)=>a+s.lat,0)/match.length;
+    const lng=match.reduce((a,s)=>a+s.lng,0)/match.length;
+    const {limit}=gasParams();
+    const rows=match.map(s=>Object.assign({},s,{dist:Math.round(haversineKm(lat,lng,s.lat,s.lng)*10)/10}));
+    rows.sort((a,b)=>a.dist-b.dist);
+    const label=match[0].loc||name;
+    const zone={id:'town:'+key, label:'🎯 '+label, kind:'town', lat, lng, name:label};
+    rows.forEach(s=>{ s.zone=zone.id; s.zoneKind='town'; s.zoneLabel=zone.label; });
+    gasSourceUsed=got.source; gasDataDate=got.date||'';
+    gasMergeZone(zone, rows.slice(0,limit));
+    gasZoneView=zone.id;
+    renderGas(); beep([660,880]); buzz(60);
+    toast('✅ '+Math.min(rows.length,limit)+' gasolineras de '+label+' guardadas para consultar sin internet');
+  }catch(e){
+    toast('⚠️ No se pudo descargar el destino (conexión o servicio). Se mantienen los guardados.');
+  }finally{ gasBusy(btn,false); }
+}
+document.addEventListener('click', e=>{
+  const b=e.target.closest('button[data-gas]'); if(!b) return;
+  const act=b.dataset.gas, z=b.dataset.zone||'', id=b.dataset.id||'';
+  if(act==='zone-view'){ gasZoneView=z; renderGas(); toast('👁 Mostrando: '+gasZoneLabel(z)); }
+  else if(act==='zone-refresh'){ gasRefreshZones([z], b); }
+  else if(act==='zone-delete'){ gasZoneDelete(z); }
+  else if(act==='use'){ gasUseStation(id,z); }
+});
+$('#gasDownload').onclick=gasDownloadGPS;
+$('#gasTownDownload').onclick=gasDownloadTown;
+$('#gasTown').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); gasDownloadTown(); } });
+$('#gasRefresh').onclick=function(){ gasRefreshZones(gasZones.map(z=>z.id), this); };
+$('#gasZoneClear').onclick=()=>{ if(gasZoneView!=='all') gasZoneDelete(gasZoneView); };
+$('#gasClear').onclick=async ()=>{
   if(!gasStations.length){ toast('No hay precios guardados que borrar'); return; }
-  if(!confirm('¿Borrar las '+gasStations.length+' gasolineras guardadas?')) return;
-  const prevS=gasStations, prevT=gasLastUpdate, prevSrc=gasSourceUsed, prevD=gasDataDate;
-  gasStations=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate='';
-  store.set('gasStations',[]); store.set('gasLastUpdate',0); store.set('gasSourceUsed',''); store.set('gasDataDate','');
-  renderGas();
-  toast('🗑️ Precios borrados','Deshacer',()=>{gasStations=prevS;gasLastUpdate=prevT;gasSourceUsed=prevSrc;gasDataDate=prevD;store.set('gasStations',prevS);store.set('gasLastUpdate',prevT);store.set('gasSourceUsed',prevSrc);store.set('gasDataDate',prevD);renderGas();});
+  const ok=await askConfirm({title:'Borrar todos los precios', text:'Se eliminarán todas las zonas ('+gasZones.length+') y las '+gasStations.length+' gasolineras guardadas. Podrás deshacer justo después.', ok:'Borrar todo', danger:true});
+  if(!ok) return;
+  const prevS=gasStations.slice(), prevZ=gasZones.slice(), prevT=gasLastUpdate, prevSrc=gasSourceUsed, prevD=gasDataDate;
+  gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all';
+  gasSaveAll(); renderGas();
+  toast('🗑️ Precios borrados','Deshacer',()=>{gasStations=prevS;gasZones=prevZ;gasLastUpdate=prevT;gasSourceUsed=prevSrc;gasDataDate=prevD;gasSaveAll();renderGas();});
 };
+$('#gasZone').onchange=e=>{ gasZoneView=e.target.value; renderGas(); };
 $('#gasSearch').addEventListener('input', e=>{ gasQ=e.target.value; renderGas(); });
 $('#gasFuel').onchange=e=>{ gasFuelKey=e.target.value; renderGas(); };
 $('#gasSort').onchange=e=>{ gasSortBy=e.target.value; renderGas(); };
 $('#gasRadius').onchange=renderGas;
 $('#gasLimit').onchange=renderGas;
 $('#gasSource').value=gasSourcePref;
-$('#gasSource').onchange=e=>{ gasSourcePref=e.target.value; store.set('gasSourcePref',gasSourcePref); toast('Fuente para la próxima descarga: '+(gasSourcePref==='auto'?'automática (oficial → espejo)':GAS_SOURCES[gasSourcePref].label)); };
+$('#gasSource').onchange=e=>{ gasSourcePref=e.target.value; store.set('gasSourcePref',gasSourcePref); gasNational=null; toast('Fuente para la próxima descarga: '+(gasSourcePref==='auto'?'automática (oficial → espejo)':GAS_SOURCES[gasSourcePref].label)); };
 
 $('#printBook').onclick=()=>{
   const w=window.open('','_blank');
@@ -648,31 +821,47 @@ $('#settingsBtn').onclick=openDrawer; $('#drawerClose').onclick=closeDrawer;$('#
 $('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); };$('#setWake').checked=settings.wake;$('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings',settings); };
 $('#forceUpdate').onclick=async ()=>{toast('🔄 Limpiando caché y recargando…');try{if('caches' in window){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }if('serviceWorker' in navigator){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); }}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()), 400);};
 
-$('#expJson').onclick=()=>{settings.lastExport=Date.now(); store.set('settings',settings);download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'Aparca2',version:15,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews,fuelLog,gasStations,gasLastUpdate,gasSourceUsed,gasDataDate,gasSourcePref},null,1),'application/json');updateStorage(); toast('💾 Respaldo descargado. Guárdalo en tu nube.');};
+$('#expJson').onclick=()=>{settings.lastExport=Date.now(); store.set('settings',settings);download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'Aparca2',version:15,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews,fuelLog,gasStations,gasZones,gasLastUpdate,gasSourceUsed,gasDataDate,gasSourcePref},null,1),'application/json');updateStorage(); toast('💾 Respaldo descargado. Guárdalo en tu nube.');};
 $('#impJson').onclick=()=>$('#impFile').click();
-$('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return;const rd=new FileReader();rd.onload=()=>{ try{const d=JSON.parse(rd.result);if(!Array.isArray(d.vehicles)) throw 0;modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros, <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos, <b>'+((d.fuelLog&&d.fuelLog.length)||0)+'</b> repostajes y <b>'+((d.gasStations&&d.gasStations.length)||0)+'</b> gasolineras guardadas.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'+'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');$('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);if(d.maint){ maint=d.maint; if(!maint.coche) maint.coche={revision:'',itv:'',km:0}; if(!maint.moto) maint.moto={revision:'',itv:'',km:0}; delete maint.moto.revKm; }if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;if(Array.isArray(d.fuelLog)) fuelLog=d.fuelLog;if(Array.isArray(d.gasStations)) gasStations=d.gasStations;gasLastUpdate=d.gasLastUpdate||0;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';if(d.gasSourcePref) gasSourcePref=d.gasSourcePref;persistAll(); applyTheme(); applySoundUI(); applyMode(); closeModal(); render(); renderMaint(); renderFuel(); renderGas(); toast('✅ Respaldo restaurado'); };$('#impMerge').onclick=()=>{const ids=new Set(vehicles.map(v=>v.id));d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });const hids=new Set(history.map(h=>h.id));(d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);const mids=new Set(mlog.map(m=>m.id));(d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });const vids=new Set(mviews.map(v=>v.id));(d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });const fids=new Set(fuelLog.map(f=>f.id));(d.fuelLog||[]).forEach(f=>{ if(!fids.has(f.id)) fuelLog.push(f); });if((d.gasLastUpdate||0)>gasLastUpdate&&Array.isArray(d.gasStations)){gasStations=d.gasStations;gasLastUpdate=d.gasLastUpdate;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';}if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });delete maint.moto.revKm;if(d.drafts) Object.assign(drafts, d.drafts);persistAll(); closeModal(); render(); renderMaint(); renderFuel(); renderGas(); toast('✅ Datos combinados'); };}catch(err){ toast('⚠️ Archivo no válido'); } };rd.readAsText(f); e.target.value='';};
-function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); store.set('fuelLog',fuelLog); store.set('gasStations',gasStations); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); store.set('gasSourcePref',gasSourcePref); }
+$('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return;const rd=new FileReader();rd.onload=()=>{ try{const d=JSON.parse(rd.result);if(!Array.isArray(d.vehicles)) throw 0;modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros, <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos, <b>'+((d.fuelLog&&d.fuelLog.length)||0)+'</b> repostajes y <b>'+((d.gasStations&&d.gasStations.length)||0)+'</b> gasolineras guardadas.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'+'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');$('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);if(d.maint){ maint=d.maint; if(!maint.coche) maint.coche={revision:'',itv:'',km:0}; if(!maint.moto) maint.moto={revision:'',itv:'',km:0}; delete maint.moto.revKm; }if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;if(Array.isArray(d.fuelLog)) fuelLog=d.fuelLog;if(Array.isArray(d.gasStations)) gasStations=d.gasStations;if(Array.isArray(d.gasZones)) gasZones=d.gasZones;gasLastUpdate=d.gasLastUpdate||0;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';if(d.gasSourcePref) gasSourcePref=d.gasSourcePref;gasZoneView='all';persistAll(); applyTheme(); applySoundUI(); applyMode(); closeModal(); render(); renderMaint(); renderFuel(); renderGas(); toast('✅ Respaldo restaurado'); };$('#impMerge').onclick=()=>{const ids=new Set(vehicles.map(v=>v.id));d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });const hids=new Set(history.map(h=>h.id));(d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);const mids=new Set(mlog.map(m=>m.id));(d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });const vids=new Set(mviews.map(v=>v.id));(d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });const fids=new Set(fuelLog.map(f=>f.id));(d.fuelLog||[]).forEach(f=>{ if(!fids.has(f.id)) fuelLog.push(f); });if(Array.isArray(d.gasZones)&&Array.isArray(d.gasStations)){d.gasZones.forEach(z=>{const i=gasZones.findIndex(x=>x.id===z.id);if(i<0|| (z.date||0)>(gasZones[i].date||0)){gasStations=gasStations.filter(s=>s.zone!==z.id).concat(d.gasStations.filter(s=>s.zone===z.id));if(i<0)gasZones.push(z);else gasZones[i]=z;}});if((d.gasLastUpdate||0)>gasLastUpdate){gasLastUpdate=d.gasLastUpdate;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';}}if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });delete maint.moto.revKm;if(d.drafts) Object.assign(drafts, d.drafts);persistAll(); closeModal(); render(); renderMaint(); renderFuel(); renderGas(); toast('✅ Datos combinados'); };}catch(err){ toast('⚠️ Archivo no válido'); } };rd.readAsText(f); e.target.value='';};
+function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); store.set('fuelLog',fuelLog); store.set('gasStations',gasStations); store.set('gasZones',gasZones); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); store.set('gasSourcePref',gasSourcePref); }
 $('#expCsv').onclick=()=>{const rows=[['tipo','nombre','matricula','planta','plaza','notas','temp','inicio','fin','minutos']];history.forEach(h=>rows.push([h.type,h.name,h.plate||'',h.floor||'',h.spot||'',h.notes||'',h.weather?h.weather.temp+'°C':'',new Date(h.time).toLocaleString('es-ES'),new Date(h.end).toLocaleString('es-ES'),Math.round((h.end-h.time)/60000)]));download('aparca2-historial.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');toast('📊 CSV listo para Excel');};
 function updateStorage(){let bytes=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('aparca2.')) bytes+=(localStorage.getItem(k)||'').length*2; } }catch(e){}const pct=Math.min(100,bytes/(5*1024*1024)*100);$('#storageFill').style.width=pct+'%';$('#storageTxt').textContent='Memoria usada: '+(bytes/1024).toFixed(0)+' KB de ~5 MB ('+pct.toFixed(1)+' %)';const n=$('#backupNudge');const hasData=(vehicles.length+history.length+mlog.length+fuelLog.length)>0;if(!settings.lastExport){ n.textContent = hasData? '⚠️ Aún no has exportado ninguna copia. Hazlo ahora y guárdala en tu nube.' : ''; }else{const days=Math.floor((Date.now()-settings.lastExport)/86400000);n.textContent = days>=30? '⚠️ Hace '+days+' días que no exportas una copia. Conviene renovar el respaldo.' : '✅ Última copia hace '+days+' día(s).';n.style.color = days>=30? 'var(--amber)':'var(--green)';}}
 
-$('#trashBtn').onclick=()=>{const rows = trash.length? trash.map(t=>{const label = t.item.type==='🚗'?'Coche':t.item.type==='🏍️'?'Moto':t.item.type;return '<div class="hist-row"><span>'+label+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.item.name)+'</span><button class="btn" onclick="_restore('+t.item.id+')" title="Devolver">♻️</button><button class="btn btn-del" onclick="_trashDel('+t.item.id+')" title="Eliminar">🗑️</button></div>';}).join(''): '<p style="text-align:center;color:var(--dim);padding:16px">🗑️ La papelera está vacía.</p>';const wipe = trash.length? '<button class="btn btn-del" onclick="_trashWipe()" style="margin-right:auto">🧹 Vaciar papelera</button>' : '';modal('<h3>🗑️ Papelera</h3><p style="font-size:.72rem;color:var(--dim);margin-bottom:12px">Los elementos se borran automáticamente tras 30 días.</p><div style="display:flex;flex-direction:column;gap:6px">'+rows+'</div><div class="m-actions" style="margin-top:14px">'+wipe+'<button class="btn" onclick="closeModal()">Cerrar</button></div>');};
+function openTrash(){
+  const rows = trash.length? trash.map(t=>{const label = t.item.type==='🚗'?'Coche':t.item.type==='🏍️'?'Moto':t.item.type;return '<div class="hist-row"><span>'+label+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.item.name)+'</span><button class="btn" onclick="_restore('+t.item.id+')" title="Devolver">♻️</button><button class="btn btn-del" onclick="_trashDel('+t.item.id+')" title="Eliminar">🗑️</button></div>';}).join(''): '<p style="text-align:center;color:var(--dim);padding:16px">🗑️ La papelera está vacía.</p>';
+  const wipe = trash.length? '<button class="btn btn-del" onclick="_trashWipe()" style="margin-right:auto">🧹 Vaciar papelera</button>' : '';
+  modal('<h3>🗑️ Papelera</h3><p style="font-size:.72rem;color:var(--dim);margin-bottom:12px">Los elementos se borran automáticamente tras 30 días.</p><div style="display:flex;flex-direction:column;gap:6px">'+rows+'</div><div class="m-actions" style="margin-top:14px">'+wipe+'<button class="btn" onclick="closeModal()">Cerrar</button></div>');
+}
+$('#trashBtn').onclick=openTrash;
 window._restore=id=>{const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;const it=trash.splice(i,1)[0].item;if(it.end) history.unshift(it); else vehicles.unshift(it);persistAll(); closeModal(); render(); toast('♻️ Restaurado');};
-window._trashDel=id=>{const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;const it=trash[i].item;if(!confirm('¿Eliminar definitivamente "'+it.name+'"? Esta acción no se puede deshacer.')) return;trash.splice(i,1);persistAll(); closeModal();$('#trashBtn').click();toast('🗑️ Eliminado definitivamente');};
-window._trashWipe=()=>{if(!trash.length) return;if(!confirm('¿Vaciar la papelera completa? Se eliminarán '+trash.length+' elemento(s) de forma definitiva.')) return;trash=[];persistAll(); closeModal(); render();toast('🧹 Papelera vaciada');};
+window._trashDel=async id=>{
+  const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;
+  const it=trash[i].item;
+  const ok=await askConfirm({title:'Eliminar definitivamente', text:'"'+it.name+'" se eliminará para siempre. Esta acción no se puede deshacer.', ok:'Eliminar', danger:true});
+  if(!ok){ openTrash(); return; }
+  trash.splice(i,1); persistAll(); render(); openTrash(); toast('🗑️ Eliminado definitivamente');
+};
+window._trashWipe=async ()=>{
+  if(!trash.length) return;
+  const ok=await askConfirm({title:'Vaciar papelera', text:'Se eliminarán '+trash.length+' elemento(s) de forma definitiva.', ok:'Vaciar', danger:true});
+  if(!ok){ openTrash(); return; }
+  trash=[]; persistAll(); closeModal(); render(); toast('🧹 Papelera vaciada');
+};
 $('#wipeHist').onclick=()=>{modal('<h3>🧹 Borrar historial</h3><p>Se moverán '+history.length+' registros a la papelera (recuperables 30 días). Los vehículos aparcados ahora NO se tocan.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeH">Borrar</button></div>');$('#okWipeH').onclick=()=>{ const now=Date.now(); history.forEach(h=>trash.push({item:h,deleted:now}));history=[]; store.set('history',history); store.set('trash',trash); closeModal(); render(); toast('🧹 Historial en la papelera'); };};
-$('#wipeAll').onclick=()=>{modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas, km, componentes, compras, repostajes, gasolineras guardadas y trabajos de taller</b> de este móvil. No se puede deshacer. ¿Seguro?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Sí, borrar todo</button></div>');$('#okWipeA').onclick=()=>{if(!confirm('Última confirmación: ¿borrar todos los datos de Aparca2?')) return;vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};maint={coche:{revision:'',itv:'',km:0},moto:{revision:'',itv:'',km:0}}; mlog=[]; mviews=[]; mSel.clear(); fuelLog=[]; gasStations=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate='';persistAll(); closeModal(); render(); renderMaint(); renderFuel(); renderGas(); toast('☢️ Datos borrados');};};
+$('#wipeAll').onclick=()=>{modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas, km, componentes, compras, repostajes, zonas y gasolineras guardadas y trabajos de taller</b> de este móvil.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Continuar</button></div>');$('#okWipeA').onclick=async ()=>{const ok=await askConfirm({title:'Última confirmación', text:'¿Borrar todos los datos de Aparca2 en este dispositivo? No se puede deshacer.', ok:'Sí, borrar todo', danger:true}); if(!ok) return;vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};maint={coche:{revision:'',itv:'',km:0},moto:{revision:'',itv:'',km:0}}; mlog=[]; mviews=[]; mSel.clear(); fuelLog=[]; gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all';persistAll(); closeModal(); render(); renderMaint(); renderFuel(); renderGas(); toast('☢️ Datos borrados');};};
 trash=trash.filter(t=>Date.now()-t.deleted<30*86400000); store.set('trash',trash);
 
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; });
 $('#installBtn').onclick=async ()=>{if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; return; }modal('<h3>📲 Instalar Aparca2</h3><p><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar app».<br><br><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>'+'<div class="m-actions"><button class="btn btn-pri" onclick="closeModal()">Entendido</button></div>');};
-$('#shareAppBtn').onclick=async ()=>{const url=location.href.split('#')[0];const txt='🅿️ Aparca2: la app para no perder tu coche o moto, con mantenimiento, ITV, gasolina y precios offline. Gratis y privada: '+url;try{ if(navigator.share) await navigator.share({title:'Aparca2',text:txt,url});else{ await navigator.clipboard.writeText(txt); toast('📋 Enlace copiado. Pásalo por WhatsApp.'); } }catch(e){}};
+$('#shareAppBtn').onclick=async ()=>{const url=location.href.split('#')[0];const txt='🅿️ Aparca2: la app para no perder tu coche o moto, con mantenimiento, ITV, gasolina y precios offline por zonas. Gratis y privada: '+url;try{ if(navigator.share) await navigator.share({title:'Aparca2',text:txt,url});else{ await navigator.clipboard.writeText(txt); toast('📋 Enlace copiado. Pásalo por WhatsApp.'); } }catch(e){}};
 
 function netBadge(){ $('#offlineBadge').classList.toggle('show',!navigator.onLine); renderGas(); }
 addEventListener('online',netBadge); addEventListener('offline',netBadge); netBadge();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {let refreshing = false;navigator.serviceWorker.addEventListener('controllerchange', () => {if (refreshing) return;refreshing = true;location.reload();});navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/', updateViaCache: 'none' }).then(reg => { reg.update().catch(()=>{}); }).catch(() => {});}
 
-$('#verChip').textContent = 'v' + APP_VERSION;$('#verTxt').textContent = 'Aparca2 v' + APP_VERSION + ' · aparcamientos + taller + gasolina + precios offline';
+$('#verChip').textContent = 'v' + APP_VERSION;$('#verTxt').textContent = 'Aparca2 v' + APP_VERSION + ' · aparcamientos + taller + gasolina + precios offline por zonas';
 applyTheme();applySoundUI();applyMode();render();renderMaint();renderFuel();renderGas();setView(store.get('view','park'));applyNotifUI();if(settings.notif) notifyDue();document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tick(); if(settings.notif) notifyDue(); } });
 </script>
 </body>
