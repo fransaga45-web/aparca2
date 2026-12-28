@@ -291,6 +291,11 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
       <button class="s-btn" id="proTrial">🎁 Probar Pro 7 días (una vez)</button>
       <button class="s-btn" id="proRestore">♻️ Restaurar compra</button>
     </div>
+    <div class="set-row" style="margin-top:10px"><span style="flex:1">🔑 Activación de propietario<small>Desbloqueo permanente en este dispositivo, sin pago</small></span></div>
+    <div class="m-actions" style="justify-content:flex-start;gap:8px">
+      <input id="ownerCode" type="password" placeholder="Código de propietario" autocomplete="off" style="flex:1;min-width:140px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font-size:.84rem;color:var(--text)">
+      <button class="btn btn-pro" id="ownerGo">Activar</button>
+    </div>
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Pro: destinos sin conexión, varias zonas, Libro del Vehículo y Ficha de componentes en PDF, vistas guardadas, calendario, temas extra y fotos ilimitadas. Tus datos y sus CSV siguen siendo gratis.</p>
   </div>
   <div class="set-section"><h3>📸 Tus vehículos</h3>
@@ -321,7 +326,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   </div>
   <div class="set-section"><h3>🗑️ Papelera y privacidad</h3><div class="set-btns"><button class="s-btn" id="trashBtn">🗑️ Ver papelera (<span id="trashCount">0</span>)</button><button class="s-btn danger" id="wipeHist">🧹 Borrar historial de aparcamientos</button><button class="s-btn danger" id="wipeAll">☢️ Borrar TODOS mis datos</button></div></div>
   <div class="set-section"><h3>📲 Instalar y compartir</h3><div class="set-btns"><button class="s-btn" id="installBtn">📲 Instalar Aparca2 en este móvil</button><button class="s-btn" id="shareAppBtn">📤 Compartir Aparca2 con un amigo</button></div><p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p></div>
-  <p class="about">Aparca2 v18.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
+  <p class="about">Aparca2 v18.2 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
 </aside>
 
 <aside id="mdrawer" aria-label="Detalle del trabajo"><h2 id="mdTitle">Detalle <button id="mdClose" aria-label="Cerrar">✕</button></h2><div id="mdBody"></div><div class="m-actions" style="margin-top:14px;justify-content:flex-start"><button class="btn" id="mdEdit">✏️ Editar</button><button class="btn btn-del" id="mdDel">🗑️ Eliminar</button></div></aside>
@@ -329,12 +334,16 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
-<footer>Aparca2 v18.1 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<footer>Aparca2 v18.2 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
-const APP_VERSION = '18.1';
+const APP_VERSION = '18.2';
+/* 🔑 Código de propietario: cámbialo por uno tuyo antes de publicar el repo.
+   Es una comodidad para tus dispositivos; el control real de Pro en la tienda
+   lo hace la facturación de Google (compra / código promocional). */
+const OWNER_CODE = 'APARCA2-OWNER-2026';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const store = {
@@ -347,7 +356,7 @@ try{if(!localStorage.getItem('aparca2.vehicles')){for(const old of ['anchor','ko
 /* ===== PRO ===== */
 const PRO_PRODUCT='pro_unlock';
 const PRO_PRICE='3,99 €';
-let pro = store.get('pro', {unlocked:false, trialUntil:0, trialUsed:false});
+let pro = store.get('pro', {unlocked:false, owner:false, trialUntil:0, trialUsed:false});
 function isPro(){ return !!pro.unlocked || (pro.trialUntil||0) > Date.now(); }
 function proDaysLeft(){ return Math.max(0, Math.ceil(((pro.trialUntil||0)-Date.now())/86400000)); }
 function proUI(){
@@ -355,13 +364,14 @@ function proUI(){
   document.body.classList.toggle('is-pro', on);
   const chip=$('#proChip');
   chip.hidden=!on;
-  chip.textContent = pro.unlocked? 'PRO' : ('PRO · '+proDaysLeft()+' d');
+  chip.textContent = pro.owner? 'PRO · DUEÑO' : (pro.unlocked? 'PRO' : ('PRO · '+proDaysLeft()+' d'));
   const st=$('#proState');
-  if(pro.unlocked) st.textContent='✅ Pro desbloqueado para siempre en este dispositivo. Gracias por apoyar el proyecto.';
+  if(pro.owner) st.textContent='🔑 Modo propietario activo en este dispositivo: todo desbloqueado para siempre, sin pago.';
+  else if(pro.unlocked) st.textContent='✅ Pro desbloqueado para siempre en este dispositivo. Gracias por apoyar el proyecto.';
   else if(on) st.textContent='🎁 Prueba Pro activa: quedan '+proDaysLeft()+' día(s). Al terminar, tus datos guardados siguen visibles y exportables.';
   else st.textContent='Versión gratuita. Pro es un pago único de '+PRO_PRICE+' (sin suscripciones).';
   $('#proTrial').hidden = pro.trialUsed || on;
-  $('#proBuy').hidden = pro.unlocked;
+  $('#proBuy').hidden = pro.unlocked || pro.owner;
   const pl=$('#photoLimit'); if(pl) pl.textContent = on? '(ilimitadas)' : '(gratis: 3)';
 }
 function needPro(feature){ if(isPro()) return true; openPro(feature); return false; }
@@ -395,13 +405,21 @@ function startTrial(){
   store.set('pro',pro); closeModal(); proUI(); beep([660,880]);
   toast('🎁 Pro activo durante 7 días. ¡Pruébalo todo!');
 }
+$('#ownerGo').onclick=()=>{
+  const v=($('#ownerCode').value||'').trim();
+  if(!v){ toast('Escribe el código de propietario.'); return; }
+  if(v!==OWNER_CODE){ toast('⚠️ Código incorrecto.'); return; }
+  pro.unlocked=true; pro.owner=true; store.set('pro',pro);
+  $('#ownerCode').value=''; proUI(); beep([660,880,1100]);
+  toast('🔑 Modo propietario activado: todo desbloqueado en este dispositivo.');
+};
 async function dgService(){
   if(!('getDigitalGoodsService' in window)) return null;
   try{ return await window.getDigitalGoodsService('https://play.google.com/billing'); }catch(e){ return null; }
 }
 async function buyPro(){
   const s=await dgService();
-  if(!s){ toast('ℹ️ La compra se hace en la app instalada desde Google Play. En el navegador puedes usar la prueba de 7 días.'); return; }
+  if(!s){ toast('ℹ️ La compra se hace en la app instalada desde Google Play. En el navegador puedes usar la prueba de 7 días o tu código de propietario.'); return; }
   try{
     const items=await s.getDetails([PRO_PRODUCT]);
     if(!items||!items.length){ toast('El producto Pro aún no está publicado en Play Store.'); return; }
@@ -1345,7 +1363,7 @@ $('#histCsv').onclick=doParkCsv;
 
 $('#expJson').onclick=()=>{settings.lastExport=Date.now(); store.set('settings',settings);download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'Aparca2',version:18,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews,fuelLog,gasStations,gasZones,gasLastUpdate,gasSourceUsed,gasDataDate,gasSourcePref,vehPhotos,vehOrig,pro},null,1),'application/json');updateStorage(); toast('💾 Respaldo descargado. Guárdalo en tu nube.');};
 $('#impJson').onclick=()=>$('#impFile').click();
-$('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return;const rd=new FileReader();rd.onload=()=>{ try{const d=JSON.parse(rd.result);if(!Array.isArray(d.vehicles)) throw 0;modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros, <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos, <b>'+((d.fuelLog&&d.fuelLog.length)||0)+'</b> repostajes y <b>'+((d.gasStations&&d.gasStations.length)||0)+'</b> gasolineras guardadas.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'+'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');$('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);if(d.maint){ maint=d.maint; if(!maint.coche) maint.coche={revision:'',itv:'',km:0}; if(!maint.moto) maint.moto={revision:'',itv:'',km:0}; delete maint.moto.revKm; }if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;if(Array.isArray(d.fuelLog)) fuelLog=d.fuelLog;if(Array.isArray(d.gasStations)) gasStations=d.gasStations;if(Array.isArray(d.gasZones)) gasZones=d.gasZones;gasLastUpdate=d.gasLastUpdate||0;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';if(d.gasSourcePref) gasSourcePref=d.gasSourcePref;if(d.vehPhotos) vehPhotos=d.vehPhotos;if(d.vehOrig) vehOrig=d.vehOrig;if(d.pro) pro=Object.assign(pro,d.pro);gasZoneView='all';persistAll(); applyTheme(); applySoundUI(); applyNames(); applyMode(); closeModal(); refreshVehUI(); proUI(); toast('✅ Respaldo restaurado'); };$('#impMerge').onclick=()=>{const ids=new Set(vehicles.map(v=>v.id));d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });const hids=new Set(history.map(h=>h.id));(d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);const mids=new Set(mlog.map(m=>m.id));(d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });const vids=new Set(mviews.map(v=>v.id));(d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });const fids=new Set(fuelLog.map(f=>f.id));(d.fuelLog||[]).forEach(f=>{ if(!fids.has(f.id)) fuelLog.push(f); });if(Array.isArray(d.gasZones)&&Array.isArray(d.gasStations)){d.gasZones.forEach(z=>{const i=gasZones.findIndex(x=>x.id===z.id);if(i<0|| (z.date||0)>(gasZones[i].date||0)){gasStations=gasStations.filter(s=>s.zone!==z.id).concat(d.gasStations.filter(s=>s.zone===z.id));if(i<0)gasZones.push(z);else gasZones[i]=z;}});if((d.gasLastUpdate||0)>gasLastUpdate){gasLastUpdate=d.gasLastUpdate;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';}}if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });delete maint.moto.revKm;if(d.drafts) Object.assign(drafts, d.drafts);if(d.vehPhotos) vehPhotos=Object.assign(vehPhotos,d.vehPhotos);if(d.vehOrig) vehOrig=Object.assign(vehOrig,d.vehOrig);if(d.pro&&d.pro.unlocked) pro.unlocked=true;persistAll(); closeModal(); applyNames(); refreshVehUI(); proUI(); toast('✅ Datos combinados'); };}catch(err){ toast('⚠️ Archivo no válido'); } };rd.readAsText(f); e.target.value='';};
+$('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return;const rd=new FileReader();rd.onload=()=>{ try{const d=JSON.parse(rd.result);if(!Array.isArray(d.vehicles)) throw 0;modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros, <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos, <b>'+((d.fuelLog&&d.fuelLog.length)||0)+'</b> repostajes y <b>'+((d.gasStations&&d.gasStations.length)||0)+'</b> gasolineras guardadas.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'+'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');$('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);if(d.maint){ maint=d.maint; if(!maint.coche) maint.coche={revision:'',itv:'',km:0}; if(!maint.moto) maint.moto={revision:'',itv:'',km:0}; delete maint.moto.revKm; }if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;if(Array.isArray(d.fuelLog)) fuelLog=d.fuelLog;if(Array.isArray(d.gasStations)) gasStations=d.gasStations;if(Array.isArray(d.gasZones)) gasZones=d.gasZones;gasLastUpdate=d.gasLastUpdate||0;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';if(d.gasSourcePref) gasSourcePref=d.gasSourcePref;if(d.vehPhotos) vehPhotos=d.vehPhotos;if(d.vehOrig) vehOrig=d.vehOrig;if(d.pro) pro=Object.assign(pro,d.pro);gasZoneView='all';persistAll(); applyTheme(); applySoundUI(); applyNames(); applyMode(); closeModal(); refreshVehUI(); proUI(); toast('✅ Respaldo restaurado'); };$('#impMerge').onclick=()=>{const ids=new Set(vehicles.map(v=>v.id));d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });const hids=new Set(history.map(h=>h.id));(d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);const mids=new Set(mlog.map(m=>m.id));(d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });const vids=new Set(mviews.map(v=>v.id));(d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });const fids=new Set(fuelLog.map(f=>f.id));(d.fuelLog||[]).forEach(f=>{ if(!fids.has(f.id)) fuelLog.push(f); });if(Array.isArray(d.gasZones)&&Array.isArray(d.gasStations)){d.gasZones.forEach(z=>{const i=gasZones.findIndex(x=>x.id===z.id);if(i<0|| (z.date||0)>(gasZones[i].date||0)){gasStations=gasStations.filter(s=>s.zone!==z.id).concat(d.gasStations.filter(s=>s.zone===z.id));if(i<0)gasZones.push(z);else gasZones[i]=z;}});if((d.gasLastUpdate||0)>gasLastUpdate){gasLastUpdate=d.gasLastUpdate;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';}}if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });delete maint.moto.revKm;if(d.drafts) Object.assign(drafts, d.drafts);if(d.vehPhotos) vehPhotos=Object.assign(vehPhotos,d.vehPhotos);if(d.vehOrig) vehOrig=Object.assign(vehOrig,d.vehOrig);if(d.pro&&(d.pro.unlocked||d.pro.owner)){pro.unlocked=true; if(d.pro.owner) pro.owner=true;}persistAll(); closeModal(); applyNames(); refreshVehUI(); proUI(); toast('✅ Datos combinados'); };}catch(err){ toast('⚠️ Archivo no válido'); } };rd.readAsText(f); e.target.value='';};
 function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); store.set('fuelLog',fuelLog); store.set('gasStations',gasStations); store.set('gasZones',gasZones); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); store.set('gasSourcePref',gasSourcePref); store.set('vehPhotos',vehPhotos); store.set('vehOrig',vehOrig); store.set('pro',pro); }
 function updateStorage(){let bytes=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('aparca2.')) bytes+=(localStorage.getItem(k)||'').length*2; } }catch(e){}const pct=Math.min(100,bytes/(5*1024*1024)*100);$('#storageFill').style.width=pct+'%';$('#storageTxt').textContent='Memoria usada: '+(bytes/1024).toFixed(0)+' KB de ~5 MB ('+pct.toFixed(1)+' %)';const n=$('#backupNudge');const hasData=(vehicles.length+history.length+mlog.length+fuelLog.length)>0;if(!settings.lastExport){ n.textContent = hasData? '⚠️ Aún no has exportado ninguna copia. Hazlo ahora y guárdala en tu nube.' : ''; }else{const days=Math.floor((Date.now()-settings.lastExport)/86400000);n.textContent = days>=30? '⚠️ Hace '+days+' días que no exportas una copia. Conviene renovar el respaldo.' : '✅ Última copia hace '+days+' día(s).';n.style.color = days>=30? 'var(--amber)':'var(--green)';}}
 
@@ -1370,7 +1388,7 @@ window._trashWipe=async ()=>{
   trash=[]; persistAll(); closeModal(); render(); toast('🧹 Papelera vaciada');
 };
 $('#wipeHist').onclick=()=>{modal('<h3>🧹 Borrar historial</h3><p>Se moverán '+history.length+' registros a la papelera (recuperables 30 días). Los vehículos aparcados ahora NO se tocan.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeH">Borrar</button></div>');$('#okWipeH').onclick=()=>{ const now=Date.now(); history.forEach(h=>trash.push({item:h,deleted:now}));history=[]; store.set('history',history); store.set('trash',trash); closeModal(); render(); toast('🧹 Historial en la papelera'); };};
-$('#wipeAll').onclick=()=>{modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas, km, componentes, compras, repostajes, zonas y gasolineras guardadas y trabajos de taller</b> de este móvil. Tu compra Pro se conserva.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Continuar</button></div>');$('#okWipeA').onclick=async ()=>{const ok=await askConfirm({title:'Última confirmación', text:'¿Borrar todos los datos de Aparca2 en este dispositivo? No se puede deshacer.', ok:'Sí, borrar todo', danger:true}); if(!ok) return;vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};maint={coche:{revision:'',itv:'',km:0},moto:{revision:'',itv:'',km:0}}; mlog=[]; mviews=[]; mSel.clear(); fuelLog=[]; gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all'; vehPhotos={}; vehOrig={}; persistAll(); closeModal(); applyNames(); refreshVehUI(); renderGas(); proUI(); toast('☢️ Datos borrados');};};
+$('#wipeAll').onclick=()=>{modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas, km, componentes, compras, repostajes, zonas y gasolineras guardadas y trabajos de taller</b> de este móvil. Tu compra Pro y tu modo propietario se conservan.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Continuar</button></div>');$('#okWipeA').onclick=async ()=>{const ok=await askConfirm({title:'Última confirmación', text:'¿Borrar todos los datos de Aparca2 en este dispositivo? No se puede deshacer.', ok:'Sí, borrar todo', danger:true}); if(!ok) return;vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};maint={coche:{revision:'',itv:'',km:0},moto:{revision:'',itv:'',km:0}}; mlog=[]; mviews=[]; mSel.clear(); fuelLog=[]; gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all'; vehPhotos={}; vehOrig={}; persistAll(); closeModal(); applyNames(); refreshVehUI(); renderGas(); proUI(); toast('☢️ Datos borrados');};};
 trash=trash.filter(t=>Date.now()-t.deleted<30*86400000); store.set('trash',trash);
 
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; });
