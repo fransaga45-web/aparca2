@@ -1404,5 +1404,19 @@ $('#verChip').textContent = 'v' + APP_VERSION;$('#verTxt').textContent = 'Aparca
 applyNames();
 applyTheme();applySoundUI();applyMode();refreshVehUI();renderGas();proUI();setView(store.get('view','park'));applyNotifUI();if(settings.notif) notifyDue();document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tick(); if(settings.notif) notifyDue(); } });
 </script>
+<script>
+/* Botón flotante de Galería dentro de la app (v19.2) */
+(function(){
+  if(document.getElementById('galFab'))return;
+  var b=document.createElement('button');
+  b.id='galFab';
+  b.textContent='📚';
+  b.title='Galería de modelos';
+  b.setAttribute('aria-label','Abrir galería de modelos');
+  b.style.cssText='position:fixed;left:14px;bottom:52px;z-index:70;width:46px;height:46px;border-radius:50%;border:1px solid rgba(130,165,220,.35);background:linear-gradient(120deg,#FFB020,#FF7A3D);color:#071018;font-size:1.3rem;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer';
+  b.onclick=function(){location.href='galeria.html';};
+  document.body.appendChild(b);
+})();
+</script>  
 </body>
 </html>
