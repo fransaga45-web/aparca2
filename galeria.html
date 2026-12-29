@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galería de vehículos · Aparca2</title>
+<meta name="theme-color" content="#070B12">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070B12;--s1:#0D1420;--s2:#131C2C;--line:rgba(130,165,220,.16);--tx:#EAF1FB;--mu:#8CA0BE;--dim:#54657F;--blue:#4CC3FF;--green:#3DDC84;--amber:#FFB020;--orange:#FF7A3D;--red:#FF4D6D;--disp:"Space Grotesk",system-ui,sans-serif;--font:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);line-height:1.55;min-height:100vh;padding-bottom:60px;background-image:radial-gradient(55% 38% at 85% 0%,rgba(76,195,255,.09),transparent 70%),radial-gradient(45% 35% at 0% 100%,rgba(255,176,32,.06),transparent 70%)}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:13px clamp(14px,4vw,28px);background:rgba(7,11,18,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .mark{width:38px;height:38px;flex-shrink:0}
+header h1{font-family:var(--disp);font-size:1.08rem;letter-spacing:-.3px}
+header small{display:block;font-family:var(--mono);font-size:.55rem;color:var(--mu);letter-spacing:1.6px}
+.back{margin-left:auto;display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:10px;background:linear-gradient(120deg,var(--blue),var(--green));color:#071018;font-weight:700;font-size:.82rem;text-decoration:none}
+main{max-width:1000px;margin:0 auto;padding:18px clamp(14px,4vw,28px)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:16px}
+.card h2{font-family:var(--mono);font-size:.66rem;text-transform:uppercase;letter-spacing:.13em;color:var(--mu);margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.current{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:620px){.current{grid-template-columns:1fr}}
+.cur{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--line);border-radius:13px;padding:12px}
+.cur .slot{width:96px;height:54px;border-radius:10px;background:#0A0D12;border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;flex-shrink:0}
+.cur .slot img{width:100%;height:100%;object-fit:contain}
+.cur .txt{flex:1;min-width:0}
+.cur .txt b{font-family:var(--disp);font-size:.92rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cur .txt small{font-family:var(--mono);font-size:.6rem;color:var(--mu)}
+.mini{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--s1);font-size:.7rem;font-weight:600;color:var(--mu)}
+.mini:hover{border-color:var(--red);color:var(--red)}
+.seg{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.seg button{flex:1;min-width:130px;padding:11px 10px;border-radius:11px;border:2px solid var(--line);background:var(--s2);color:var(--mu);font-family:var(--disp);font-weight:700;font-size:.88rem;transition:.2s var(--ease)}
+.seg button.on{color:var(--tx);border-color:var(--blue);background:rgba(76,195,255,.12)}
+.seg.sub button{font-size:.78rem;padding:9px 8px}
+.seg.sub button.on{border-color:var(--amber);background:rgba(255,176,32,.12)}
+.search{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--s2);color:var(--tx);font-size:.9rem;margin-bottom:13px}
+.search:focus{outline:none;border-color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:11px}
+.item{position:relative;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:11px 9px;text-align:center;cursor:pointer;transition:.2s var(--ease)}
+.item:hover{border-color:var(--blue);transform:translateY(-3px)}
+.item.sel{border-color:var(--green);background:rgba(61,220,132,.09)}
+.item .art{height:46px;display:grid;place-items:center;margin-bottom:7px}
+.item .art svg,.item .art img{max-width:100%;max-height:46px;object-fit:contain}
+.item b{display:block;font-family:var(--disp);font-size:.76rem;line-height:1.25}
+.item small{font-family:var(--mono);font-size:.56rem;color:var(--mu)}
+.item .del{position:absolute;top:5px;right:5px;width:21px;height:21px;border-radius:50%;background:rgba(255,77,109,.92);color:#fff;font-size:.66rem;display:grid;place-items:center}
+.add{border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;min-height:104px;cursor:pointer;color:var(--mu);transition:.2s}
+.add:hover{border-color:var(--blue);color:var(--blue)}
+.add span{font-size:1.7rem;display:block;text-align:center}
+.add small{font-size:.7rem}
+.empty{text-align:center;padding:26px;color:var(--dim);font-size:.85rem}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.btn{padding:10px 15px;border-radius:10px;border:1px solid var(--line);background:var(--s2);font-size:.8rem;font-weight:600;color:var(--tx)}
+.btn:hover{border-color:var(--blue)}
+.btn.pri{background:linear-gradient(120deg,var(--blue),var(--green));color:#071018;border:none}
+.btn.amber{background:linear-gradient(120deg,var(--amber),var(--orange));color:#071018;border:none}
+.hint{font-size:.72rem;color:var(--dim);margin-top:10px}
+#modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,6,12,.75);padding:16px}
+#modal.show{display:grid}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:440px;width:100%;max-height:88vh;overflow:auto}
+.box h3{font-family:var(--disp);font-size:1.02rem;margin-bottom:13px}
+.f{margin-bottom:11px}
+.f label{display:block;font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:.09em;color:var(--mu);margin-bottom:5px}
+.f input,.f select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:var(--s2);color:var(--tx);font-size:.88rem}
+.f input[type=color]{height:42px;padding:3px}
+.f input[type=file]{font-size:.76rem;color:var(--mu)}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(80px);z-index:80;background:var(--s2);border:1px solid var(--blue);border-radius:11px;padding:12px 17px;font-size:.83rem;opacity:0;transition:.3s var(--ease);max-width:92vw}
+#toast.show{transform:translateX(-50%);opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E4A8A"/><stop offset="1" stop-color="#0A1F3D"/></linearGradient><radialGradient id="hg2" cx=".5" cy=".32" r=".75"><stop offset="0" stop-color="#6FD2F5"/><stop offset=".55" stop-color="#1E88C8"/><stop offset="1" stop-color="#0B5C9E"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#hg)"/><path d="M32 5C21.5 5 13.5 13 13.5 23.5 13.5 35 32 59 32 59s18.5-24 18.5-35.5C50.5 13 42.5 5 32 5Z" fill="#fff"/><circle cx="32" cy="23.5" r="13.5" fill="url(#hg2)"/><text x="26" y="30.5" font-family="Arial" font-weight="bold" font-size="19" fill="#fff" text-anchor="middle">P</text><g fill="#fff" transform="translate(33,24.5) scale(.85)"><path d="M3 0H9l2 3H1Z"/><rect y="3" width="12" height="4" rx="1"/><rect x="1" y="6.6" width="2.6" height="2.4" rx=".6"/><rect x="8.4" y="6.6" width="2.6" height="2.4" rx=".6"/></g></svg>
+  <div><h1>Galería de vehículos</h1><small>APARCA2 · ELIGE TU MODELO</small></div>
+  <a class="back" href="./">← Volver a la app</a>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Tu selección actual</h2>
+    <div class="current">
+      <div class="cur"><span class="slot" id="curCocheArt"></span><span class="txt"><b id="curCocheName">—</b><small>COCHE</small></span><button class="mini" id="clearCoche">Quitar</button></div>
+      <div class="cur"><span class="slot" id="curMotoArt"></span><span class="txt"><b id="curMotoName">—</b><small>MOTO</small></span><button class="mini" id="clearMoto">Quitar</button></div>
+    </div>
+    <p class="hint">Al elegir un modelo se guarda al instante en este dispositivo. Vuelve a la app y recárgala para verlo aplicado en selectores, tarjetas y mapa.</p>
+  </section>
+
+  <section class="card">
+    <h2>Modelos</h2>
+    <div class="seg" id="segType">
+      <button class="on" data-type="coche">🚗 Coches</button>
+      <button data-type="moto">🏍️ Motos</button>
+    </div>
+    <div class="seg sub" id="segSrc">
+      <button class="on" data-src="official">Oficiales</button>
+      <button data-src="personal">Mis modelos (<span id="pCount">0</span>)</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Buscar marca o modelo… (ej. Hyundai, i30, Zontes)">
+    <div class="grid" id="grid"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn amber" id="addBtn">➕ Añadir mi modelo</button>
+      <button class="btn" id="expBtn">⬇️ Exportar mis modelos</button>
+      <button class="btn" id="impBtn">⬆️ Importar mis modelos</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="hint">Los modelos oficiales son siluetas vectoriales ligeras (1–3 KB) que funcionan sin internet. Tus modelos personales se guardan en este dispositivo y se incluyen al exportarlos.</p>
+  </section>
+</main>
+
+<div id="modal"><div class="box" id="box"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const K=k=>'aparca2.'+k;
+const read=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(K(k)));return v==null?d:v}catch(e){return d}};
+const write=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v));return true}catch(e){toast('⚠️ Almacenamiento lleno o bloqueado en este entorno.');return false}};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3200);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+
+const CARS=[
+['Hyundai','i30','hatchback','#002C5F'],['Hyundai','i30 N','sport','#002C5F'],['Hyundai','Tucson','suv','#002C5F'],['Hyundai','Kona','suv','#002C5F'],['Hyundai','i10','hatchback','#002C5F'],['Hyundai','i20','hatchback','#002C5F'],
+['Volkswagen','T-Cross','suv','#001E50'],['Volkswagen','Golf','hatchback','#001E50'],['Volkswagen','Polo','hatchback','#001E50'],['Volkswagen','Tiguan','suv','#001E50'],['Volkswagen','Passat','sedan','#001E50'],['Volkswagen','T-Roc','suv','#001E50'],
+['SEAT','León','hatchback','#E4002B'],['SEAT','Ibiza','hatchback','#E4002B'],['SEAT','Arona','suv','#E4002B'],['SEAT','Ateca','suv','#E4002B'],['Cupra','Formentor','sport','#9A7B4F'],['Cupra','León','sport','#9A7B4F'],
+['Renault','Clio','hatchback','#FFCC00'],['Renault','Mégane','hatchback','#FFCC00'],['Renault','Captur','suv','#FFCC00'],['Renault','Austral','suv','#FFCC00'],['Renault','Zoe','hatchback','#FFCC00'],
+['Peugeot','208','hatchback','#8F9BA8'],['Peugeot','308','hatchback','#8F9BA8'],['Peugeot','2008','suv','#8F9BA8'],['Peugeot','3008','suv','#8F9BA8'],['Peugeot','508','sedan','#8F9BA8'],
+['Citroën','C3','hatchback','#C8102E'],['Citroën','C4','hatchback','#C8102E'],['Citroën','C5 Aircross','suv','#C8102E'],['Citroën','Berlingo','van','#C8102E'],
+['Opel','Corsa','hatchback','#F7D900'],['Opel','Astra','hatchback','#F7D900'],['Opel','Mokka','suv','#F7D900'],['Opel','Grandland','suv','#F7D900'],
+['Ford','Fiesta','hatchback','#0033A0'],['Ford','Focus','hatchback','#0033A0'],['Ford','Puma','suv','#0033A0'],['Ford','Kuga','suv','#0033A0'],
+['Toyota','Yaris','hatchback','#EB0A1E'],['Toyota','Corolla','sedan','#EB0A1E'],['Toyota','C-HR','suv','#EB0A1E'],['Toyota','RAV4','suv','#EB0A1E'],
+['Nissan','Micra','hatchback','#C3002F'],['Nissan','Qashqai','suv','#C3002F'],['Nissan','Juke','suv','#C3002F'],['Nissan','X-Trail','suv','#C3002F'],
+['Kia','Picanto','hatchback','#BB162B'],['Kia','Ceed','hatchback','#BB162B'],['Kia','Sportage','suv','#BB162B'],['Kia','Stonic','suv','#BB162B'],
+['Mazda','2','hatchback','#910A2D'],['Mazda','3','hatchback','#910A2D'],['Mazda','CX-30','suv','#910A2D'],['Mazda','CX-5','suv','#910A2D'],
+['BMW','Serie 1','hatchback','#0066B1'],['BMW','Serie 3','sedan','#0066B1'],['BMW','X1','suv','#0066B1'],['BMW','X3','suv','#0066B1'],
+['Audi','A1','hatchback','#BB0A30'],['Audi','A3','hatchback','#BB0A30'],['Audi','A4','sedan','#BB0A30'],['Audi','Q3','suv','#BB0A30'],
+['Mercedes','Clase A','hatchback','#9FA6AD'],['Mercedes','Clase C','sedan','#9FA6AD'],['Mercedes','GLA','suv','#9FA6AD'],['Mercedes','GLC','suv','#9FA6AD'],
+['Fiat','500','hatchback','#96172E'],['Fiat','Panda','hatchback','#96172E'],['Fiat','Tipo','sedan','#96172E'],['Fiat','600','suv','#96172E'],
+['Dacia','Sandero','hatchback','#0055A4'],['Dacia','Duster','suv','#0055A4'],['Dacia','Jogger','van','#0055A4'],['Dacia','Spring','hatchback','#0055A4'],
+['Volvo','XC40','suv','#003057'],['Volvo','XC60','suv','#003057'],['Skoda','Octavia','sedan','#0E3A2B'],['Skoda','Karoq','suv','#0E3A2B']
+];
+const BIKES=[
+['Zontes','125X','naked','#1B1B1B'],['Zontes','310R','naked','#1B1B1B'],['Zontes','310T','trail','#1B1B1B'],
+['Honda','CB500F','naked','#CC0000'],['Honda','CB650R','naked','#CC0000'],['Honda','PCX 125','scooter','#CC0000'],['Honda','Forza 350','scooter','#CC0000'],['Honda','Africa Twin','trail','#CC0000'],['Honda','CBR650R','sport','#CC0000'],
+['Yamaha','MT-07','naked','#0033A0'],['Yamaha','MT-09','naked','#0033A0'],['Yamaha','NMAX 125','scooter','#0033A0'],['Yamaha','TMAX','scooter','#0033A0'],['Yamaha','Ténéré 700','trail','#0033A0'],
+['Kawasaki','Z650','naked','#68BE30'],['Kawasaki','Z900','naked','#68BE30'],['Kawasaki','Ninja 400','sport','#68BE30'],['Kawasaki','Versys 650','trail','#68BE30'],
+['Suzuki','GSX-S750','naked','#0033A0'],['Suzuki','V-Strom 650','trail','#0033A0'],['Suzuki','Burgman 400','scooter','#0033A0'],
+['BMW','R1250GS','trail','#0066B1'],['BMW','F900R','naked','#0066B1'],['BMW','C400GT','scooter','#0066B1'],
+['KTM','390 Duke','naked','#FF6600'],['KTM','790 Adventure','trail','#FF6600'],
+['Triumph','Street Triple','naked','#2B2B2B'],['Triumph','Tiger 900','trail','#2B2B2B'],
+['Ducati','Monster','naked','#CC0000'],['Ducati','Multistrada','trail','#CC0000'],
+['Piaggio','Beverly 300','scooter','#0033A0'],['Vespa','GTS 300','scooter','#7BA05B'],['Harley-Davidson','Iron 883','custom','#F26522']
+];
+const TYPES={coche:[['hatchback','Compacto'],['sedan','Berlina'],['suv','SUV'],['sport','Deportivo'],['van','Furgoneta']],moto:[['naked','Naked'],['scooter','Scooter'],['trail','Trail'],['sport','Deportiva'],['custom','Custom']]};
+
+function svgFor(type,color,isMoto){
+  const c=color||'#4CC3FF', glass='#9CC6DE', tire='#181C22', rim='#C7D2DC';
+  const wheel=(x,y,r)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+tire+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.52).toFixed(1)+'" fill="'+rim+'"/><circle cx="'+x+'" cy="'+y+'" r="'+(r*0.16).toFixed(1)+'" fill="#39424B"/>';
+  if(isMoto){
+    const tall = type==='trail';
+    const ry = tall?12:10, wy=44;
+    let body;
+    if(type==='scooter'){
+      body='<path d="M26 44 L40 32 L74 32 L86 44" stroke="'+c+'" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M40 24 h28 a4 4 0 0 1 4 4 v6 h-36 v-6 a4 4 0 0 1 4-4z" fill="'+c+'"/><path d="M74 32 L80 20 L86 22" stroke="#2A3138" stroke-width="3" fill="none"/><rect x="34" y="26" width="26" height="7" rx="3" fill="#22282E"/>';
+    } else if(type==='sport'){
+      body='<path d="M22 44 L38 32 L76 27 L92 44" stroke="'+c+'" stroke-width="4" fill="none"/><path d="M36 32 L52 21 L72 23 L78 27 Z" fill="'+c+'"/><path d="M76 27 L88 16 L93 20" stroke="#2A3138" stroke-width="3" fill="none"/><rect x="42" y="27" width="24" height="6" rx="3" fill="#22282E"/>';
+    } else if(type==='custom'){
+      body='<path d="M22 44 L32 28 L82 28 L92 44" stroke="'+c+'" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="36" y="22" width="40" height="8" rx="4" fill="'+c+'"/><path d="M82 28 L88 16 L94 19" stroke="#2A3138" stroke-width="3" fill="none"/><path d="M30 30 h14" stroke="#22282E" stroke-width="5"/>';
+    } else {
+      body='<path d="M22 '+wy+' L40 27 L72 27 L92 '+wy+'" stroke="'+c+'" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M46 '+(tall?18:21)+' h22 a3 3 0 0 1 3 3 v6 h-28 v-6 a3 3 0 0 1 3-3z" fill="'+c+'"/><path d="M72 27 L82 '+(tall?12:16)+' L88 '+(tall?14:18)+'" stroke="#2A3138" stroke-width="3" fill="none"/><rect x="36" y="26" width="18" height="6" rx="3" fill="#22282E"/><rect x="52" y="31" width="16" height="9" rx="2" fill="#3A424A"/>';
+    }
+    return '<svg viewBox="0 0 112 60" xmlns="http://www.w3.org/2000/svg"><ellipse cx="57" cy="53" rx="42" ry="3.6" fill="#000" opacity=".3"/>'+wheel(22,wy,ry)+wheel(92,wy,ry)+body+'</svg>';
+  }
+  const roof = type==='suv'?13:(type==='sport'?20:(type==='van'?9:17));
+  const belt = type==='van'?26:25;
+  const body='<path d="M8 42 L8 34 Q8 30 14 28 L30 '+belt+' Q38 '+roof+' 50 '+(roof-1)+' L70 '+(roof-1)+' Q82 '+roof+' 88 '+belt+' L98 28 Q104 30 104 34 L104 42 Q104 44 101 44 L92 44 A11 11 0 0 0 70 44 L42 44 A11 11 0 0 0 20 44 L11 44 Q8 44 8 42 Z" fill="'+c+'" stroke="#0A2338" stroke-width="1"/>'
+    +'<path d="M33 '+belt+' Q40 '+(roof+1)+' 50 '+roof+' L70 '+roof+' Q80 '+(roof+1)+' 85 '+belt+' Z" fill="'+glass+'"/>'
+    +'<path d="M57 '+roof+' L57 '+belt+'" stroke="#0A2338" stroke-width="1.3"/>'
+    +'<path d="M14 31 Q56 27 100 31" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" fill="none"/>'
+    +'<path d="M99 29 L104 32 L104 35 L98 33 Z" fill="#FFE9A8"/><rect x="8.6" y="32" width="4" height="3.4" rx="1" fill="#D2263C"/>';
+  return '<svg viewBox="0 0 112 60" xmlns="http://www.w3.org/2000/svg"><ellipse cx="56" cy="53" rx="45" ry="3.6" fill="#000" opacity=".3"/>'+body+wheel(31,44,10)+wheel(81,44,10)+'</svg>';
+}
+const uriOf=svg=>'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+
+let type='coche', src='official', q='';
+let personal=read('personalGallery',{coche:[],moto:[]});
+if(!personal.coche)personal.coche=[]; if(!personal.moto)personal.moto=[];
+
+function settingsNow(){return read('settings',{})}
+function photosNow(){return read('vehPhotos',{})}
+function nameOf(m){const s=settingsNow();return (m==='coche'?s.name_coche:s.name_moto)|| (m==='coche'?'Hyundai i30':'Zontes 125X')}
+
+function renderCurrent(){
+  const ph=photosNow();
+  [['coche','#curCocheArt','#curCocheName'],['moto','#curMotoArt','#curMotoName']].forEach(([m,a,n])=>{
+    const art=ph[m]? '<img src="'+ph[m]+'" alt="">' : svgFor(m==='coche'?'hatchback':'naked', m==='coche'?'#35B0EE':'#FFB020', m==='moto');
+    $(a).innerHTML=art; $(n).textContent=nameOf(m);
+  });
+}
+function apply(m,name,uri){
+  const s=settingsNow();
+  if(m==='coche')s.name_coche=name; else s.name_moto=name;
+  if(!write('settings',s))return;
+  const p=photosNow(); p[m]=uri;
+  if(!write('vehPhotos',p))return;
+  renderCurrent(); render();
+  toast('✅ '+name+' aplicado a tu '+(m==='coche'?'coche':'moto')+'. Recarga la app para verlo.');
+}
+function clearVeh(m){
+  const p=photosNow(); delete p[m]; write('vehPhotos',p);
+  renderCurrent(); render(); toast('🗑️ Imagen quitada: la app usará la del repositorio o el dibujo.');
+}
+$('#clearCoche').onclick=()=>clearVeh('coche');
+$('#clearMoto').onclick=()=>clearVeh('moto');
+
+function listOf(){
+  if(src==='official'){
+    const raw = type==='coche'?CARS:BIKES;
+    return raw.map(r=>({m:r[0],n:r[1],t:r[2],c:r[3],uri:uriOf(svgFor(r[2],r[3],type==='moto'))}));
+  }
+  return personal[type].map((v,i)=>({m:v.m,n:v.n,t:v.t,c:v.c,uri:v.img||uriOf(svgFor(v.t,v.c,type==='moto')),idx:i,personal:true}));
+}
+function render(){
+  $('#pCount').textContent=personal[type].length;
+  const curName=nameOf(type), curUri=photosNow()[type];
+  const items=listOf().filter(v=>(v.m+' '+v.n).toLowerCase().includes(q));
+  let html=items.map(v=>{
+    const on = (v.m+' '+v.n)===curName && (!curUri || curUri===v.uri);
+    const art = v.uri.startsWith('data:image/svg')? '<img src="'+v.uri+'" alt="">' : '<img src="'+v.uri+'" alt="">';
+    return '<div class="item'+(on?' sel':'')+'" data-i="'+(v.idx!=null?v.idx:'')+'" data-off="'+(v.personal?'0':'1')+'" data-name="'+esc(v.m+' '+v.n)+'" data-uri="'+esc(v.uri)+'" role="button" tabindex="0">'
+      +(v.personal?'<button class="del" data-del="'+v.idx+'" aria-label="Eliminar modelo">✕</button>':'')
+      +'<div class="art">'+art+'</div><b>'+esc(v.m)+' '+esc(v.n)+'</b><small>'+esc((TYPES[type].find(t=>t[0]===v.t)||['','Otro'])[1])+(v.personal?' · MÍO':'')+'</small></div>';
+  }).join('');
+  if(src==='personal') html+='<div class="add" id="addTile" role="button" tabindex="0"><div><span>➕</span><small>Añadir mi modelo</small></div></div>';
+  $('#grid').innerHTML = html || '<div class="empty">🔍 Sin resultados para «'+esc(q)+'».<br>Prueba otra marca o añádelo a «Mis modelos».</div>';
+  $$('#grid .item').forEach(el=>{
+    const go=e=>{ if(e.target.closest('.del'))return; apply(type, el.dataset.name, el.dataset.uri); };
+    el.onclick=go;
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go(e);}};
+  });
+  $$('#grid .del').forEach(b=>b.onclick=e=>{e.stopPropagation();delPersonal(parseInt(b.dataset.del,10));});
+  const t=$('#addTile'); if(t){t.onclick=openAdd;t.onkeydown=e=>{if(e.key==='Enter')openAdd();};}
+}
+function delPersonal(i){
+  const v=personal[type][i]; if(!v)return;
+  openBox('<h3>Eliminar modelo</h3><p style="color:var(--mu);font-size:.86rem">Se quitará «'+esc(v.m+' '+v.n)+'» de tus modelos. La imagen ya aplicada a tu vehículo no se borra.</p><div class="acts"><button class="btn" id="no">Cancelar</button><button class="btn" id="yes" style="border-color:var(--red);color:var(--red)">Eliminar</button></div>');
+  $('#no').onclick=closeBox;
+  $('#yes').onclick=()=>{personal[type].splice(i,1);write('personalGallery',personal);closeBox();render();toast('🗑️ Modelo eliminado');};
+}
+function openBox(html){$('#box').innerHTML=html;$('#modal').classList.add('show');}
+function closeBox(){$('#modal').classList.remove('show');}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeBox();};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeBox();});
+
+function openAdd(){
+  openBox('<h3>➕ Añadir mi modelo ('+(type==='coche'?'coche':'moto')+')</h3>'
+    +'<div class="f"><label>Marca</label><input id="aM" maxlength="22" placeholder="Ej. Tesla, Lancia, Bultaco"></div>'
+    +'<div class="f"><label>Modelo</label><input id="aN" maxlength="22" placeholder="Ej. Model 3, Delta, Mercurio"></div>'
+    +'<div class="f"><label>Carrocería</label><select id="aT">'+TYPES[type].map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('')+'</select></div>'
+    +'<div class="f"><label>Color</label><input id="aC" type="color" value="#4CC3FF"></div>'
+    +'<div class="f"><label>Foto o SVG (opcional)</label><input id="aF" type="file" accept="image/*,.svg"></div>'
+    +'<p class="hint">Si no subes imagen, se genera una silueta vectorial con tu color (1–3 KB). Si subes foto, se comprime a 900 px automáticamente.</p>'
+    +'<div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aYes">Guardar modelo</button></div>');
+  $('#aNo').onclick=closeBox;
+  $('#aYes').onclick=savePersonal;
+}
+function savePersonal(){
+  const m=$('#aM').value.trim(), n=$('#aN').value.trim(), t=$('#aT').value, c=$('#aC').value, f=$('#aF').files[0];
+  if(!m||!n){toast('⚠️ Escribe marca y modelo.');return;}
+  const push=img=>{
+    personal[type].push({m,n,t,c,img:img||'',created:Date.now()});
+    if(write('personalGallery',personal)){closeBox();src='personal';syncSeg();render();toast('✅ '+m+' '+n+' añadido a tus modelos');}
+  };
+  if(!f){push('');return;}
+  if(/svg/i.test(f.type)||/\.svg$/i.test(f.name)){
+    const r=new FileReader(); r.onload=()=>push(uriOf(String(r.result).replace(/^<\?xml[^>]*\?>/,''))); r.readAsText(f); return;
+  }
+  const img=new Image(), r=new FileReader();
+  r.onload=()=>{img.onload=()=>{const cv=document.createElement('canvas'),k=Math.min(1,900/Math.max(img.width,img.height));cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);push(cv.toDataURL('image/jpeg',.85));};img.src=r.result;};
+  r.readAsDataURL(f);
+}
+$('#addBtn').onclick=openAdd;
+$('#expBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'Aparca2',tipo:'personalGallery',exported:new Date().toISOString(),personalGallery:personal},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aparca2-mis-modelos.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast('⬇️ Tus modelos exportados');
+};
+$('#impBtn').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result), g=d.personalGallery||d;
+    ['coche','moto'].forEach(k=>{ (g[k]||[]).forEach(v=>{ if(v&&v.m&&v.n&&!personal[k].some(x=>x.m===v.m&&x.n===v.n)) personal[k].push(v); }); });
+    write('personalGallery',personal); src='personal'; syncSeg(); render(); toast('⬆️ Modelos importados');
+  }catch(err){toast('⚠️ Archivo no válido');}};
+  r.readAsText(f); e.target.value='';
+};
+function syncSeg(){
+  $$('#segType button').forEach(b=>b.classList.toggle('on',b.dataset.type===type));
+  $$('#segSrc button').forEach(b=>b.classList.toggle('on',b.dataset.src===src));
+}
+$$('#segType button').forEach(b=>b.onclick=()=>{type=b.dataset.type;syncSeg();render();});
+$$('#segSrc button').forEach(b=>b.onclick=()=>{src=b.dataset.src;syncSeg();render();});
+$('#q').oninput=e=>{q=e.target.value.toLowerCase().trim();render();};
+
+renderCurrent(); render();
+</script>
+</body>
+</html>
