@@ -103,6 +103,25 @@ svg.veh-lg{width:96px;height:48px}svg.veh-md{width:40px;height:22px}svg.veh-sm{w
 #offlineBadge{display:none;position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:60;background:var(--surface);border:1px solid var(--amber);color:var(--amber);font-size:.68rem;font-family:var(--mono);padding:4px 13px;border-radius:99px}#offlineBadge.show{display:block}
 footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font-size:.62rem;color:var(--dim);background:rgba(7,11,18,.92);border-top:1px solid var(--border);z-index:40}body[data-theme="light"] footer{background:rgba(245,247,250,.95)}body[data-theme="blue"] footer{background:rgba(10,22,40,.95)}body[data-theme="red"] footer{background:rgba(26,10,14,.95)}
 #photoModal{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:rgba(0,0,0,.92);padding:18px}#photoModal.show{display:grid}#photoModal img{max-width:100%;max-height:90vh;border-radius:12px}#photoModal button{position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:1.2rem}
+
+/* Galería de modelos */
+.gallery-tabs{display:flex;gap:8px;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px}
+.gallery-tab{flex:1;padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-weight:700;font-size:.85rem;cursor:pointer;text-align:center}
+.gallery-tab.on{background:var(--accent);color:#071018;border-color:var(--accent)}
+.gallery-search{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:.9rem;margin-bottom:12px}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;max-height:60vh;overflow-y:auto;padding:4px}
+.gallery-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center;cursor:pointer;transition:.2s;position:relative}
+.gallery-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.gallery-item svg{width:80px;height:40px;margin-bottom:6px}
+.gallery-item b{display:block;font-size:.75rem;color:var(--text);margin-bottom:2px}
+.gallery-item small{font-size:.65rem;color:var(--muted)}
+.gallery-item .delete-btn{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;border:none;font-size:.7rem;cursor:pointer;display:none;align-items:center;justify-content:center}
+.gallery-item.custom .delete-btn{display:flex}
+.gallery-add{background:var(--surface2);border:2px dashed var(--border);border-radius:10px;padding:20px;text-align:center;cursor:pointer;transition:.2s;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100px}
+.gallery-add:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--surface2))}
+.gallery-add .plus{font-size:2rem;color:var(--accent);margin-bottom:8px}
+.gallery-add span{font-size:.75rem;color:var(--muted)}
+
 @media(prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -299,12 +318,11 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
     <p style="font-size:.68rem;color:var(--dim);margin-top:8px">Pro: destinos sin conexión, varias zonas, Libro del Vehículo y Ficha de componentes en PDF, vistas guardadas, calendario, temas extra y fotos ilimitadas. Tus datos y sus CSV siguen siendo gratis.</p>
   </div>
   <div class="set-section"><h3>📸 Tus vehículos</h3>
-    <div class="set-row"><span id="prevCoche" style="flex:0 0 auto"></span><span style="flex:1">Coche<small>Foto real recortada a tu gusto</small></span><input type="file" id="photoCoche" accept="image/*" hidden><button class="btn" id="pickCoche">Elegir</button><button class="btn" id="cropCoche" title="Reencuadrar">✂️</button><button class="btn btn-del" id="rmCoche" title="Quitar foto">✕</button></div>
+    <div class="set-row"><span id="prevCoche" style="flex:0 0 auto"></span><span style="flex:1">Coche<small>Foto real o galería de modelos</small></span><input type="file" id="photoCoche" accept="image/*" hidden><button class="btn" id="pickCoche">📷 Foto</button><button class="btn" id="galleryCoche">📚 Galería</button><button class="btn btn-del" id="rmCoche" title="Quitar foto">✕</button></div>
     <div class="field" style="margin-top:8px"><label>Nombre del coche</label><input id="nameCoche" maxlength="24" placeholder="Hyundai i30"></div>
-    <div class="set-row" style="margin-top:10px"><span id="prevMoto" style="flex:0 0 auto"></span><span style="flex:1">Moto<small>Foto real recortada a tu gusto</small></span><input type="file" id="photoMoto" accept="image/*" hidden><button class="btn" id="pickMoto">Elegir</button><button class="btn" id="cropMoto" title="Reencuadrar">✂️</button><button class="btn btn-del" id="rmMoto" title="Quitar foto">✕</button></div>
+    <div class="set-row" style="margin-top:10px"><span id="prevMoto" style="flex:0 0 auto"></span><span style="flex:1">Moto<small>Foto real o galería de modelos</small></span><input type="file" id="photoMoto" accept="image/*" hidden><button class="btn" id="pickMoto">📷 Foto</button><button class="btn" id="galleryMoto">📚 Galería</button><button class="btn btn-del" id="rmMoto" title="Quitar foto">✕</button></div>
     <div class="field" style="margin-top:8px"><label>Nombre de la moto</label><input id="nameMoto" maxlength="24" placeholder="Zontes 125X"></div>
-    <div class="m-actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="sameImg">Usar la última imagen para el otro vehículo</button></div>
-    <p class="sub-hint" style="text-align:left">Vale cualquier foto: cuadrada, panorámica o con los dos vehículos juntos. El recortador permite encajarla entera, recortarla, girarla y exportarla como PNG para el repositorio.</p>
+    <p class="sub-hint" style="text-align:left">Elige una foto de tu vehículo o selecciona un modelo de la galería. La galería incluye modelos oficiales y los tuyos personalizados. Funciona 100% sin internet.</p>
   </div>
   <div class="set-section"><h3>🎨 Tema</h3><div class="theme-options" id="themeOptions"><button class="theme-opt" data-theme="dark">🌙 Oscuro</button><button class="theme-opt" data-theme="light">☀️ Claro</button><button class="theme-opt" data-theme="blue" data-pro>💙 Azul</button><button class="theme-opt" data-theme="red" data-pro>❤️ Rojo</button><button class="theme-opt" data-theme="auto">🔄 Auto</button></div></div>
   <div class="set-section"><h3>Preferencias</h3><div class="set-row"><span>Sonido y vibración<small>Avisos al guardar</small></span><label class="toggle"><input type="checkbox" id="setSound" checked><i></i></label></div><div class="set-row"><span>Pantalla siempre activa<small>Mientras usas la brújula</small></span><label class="toggle"><input type="checkbox" id="setWake"><i></i></label></div></div>
@@ -326,7 +344,7 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
   </div>
   <div class="set-section"><h3>🗑️ Papelera y privacidad</h3><div class="set-btns"><button class="s-btn" id="trashBtn">🗑️ Ver papelera (<span id="trashCount">0</span>)</button><button class="s-btn danger" id="wipeHist">🧹 Borrar historial de aparcamientos</button><button class="s-btn danger" id="wipeAll">☢️ Borrar TODOS mis datos</button></div></div>
   <div class="set-section"><h3>📲 Instalar y compartir</h3><div class="set-btns"><button class="s-btn" id="installBtn">📲 Instalar Aparca2 en este móvil</button><button class="s-btn" id="shareAppBtn">📤 Compartir Aparca2 con un amigo</button></div><p style="font-size:.68rem;color:var(--dim);margin-top:8px">Cada persona guarda sus datos solo en su móvil. Nadie ve tus ubicaciones.</p></div>
-  <p class="about">Aparca2 v18.2 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
+  <p class="about">Aparca2 v19.1 🅿️<br>Datos 100 % locales · Sin cuentas · Sin servidores propios<br>Mapa © OpenStreetMap · Tiempo © Open-Meteo · Precios © MITECO · Espejo CC BY 4.0 (datos-abiertos-espana)</p>
 </aside>
 
 <aside id="mdrawer" aria-label="Detalle del trabajo"><h2 id="mdTitle">Detalle <button id="mdClose" aria-label="Cerrar">✕</button></h2><div id="mdBody"></div><div class="m-actions" style="margin-top:14px;justify-content:flex-start"><button class="btn" id="mdEdit">✏️ Editar</button><button class="btn btn-del" id="mdDel">🗑️ Eliminar</button></div></aside>
@@ -334,15 +352,12 @@ footer{position:fixed;bottom:0;left:0;right:0;padding:7px;text-align:center;font
 <div id="modal"><div class="m-box" id="modalBox"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="photoModal"><button onclick="$('#photoModal').classList.remove('show')" aria-label="Cerrar foto">✕</button><img id="photoModalImg" alt="Foto del sitio ampliada"></div>
-<footer>Aparca2 v18.2 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
+<footer>Aparca2 v19.1 · Tu coche y tu moto, siempre localizados · Datos solo en este dispositivo</footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 "use strict";
-const APP_VERSION = '18.2';
-/* 🔑 Código de propietario: cámbialo por uno tuyo antes de publicar el repo.
-   Es una comodidad para tus dispositivos; el control real de Pro en la tienda
-   lo hace la facturación de Google (compra / código promocional). */
+const APP_VERSION = '19.1';
 const OWNER_CODE = 'APARCA2-OWNER-2026';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -353,11 +368,270 @@ const store = {
 try{const vk='aparca2.appver';if(localStorage.getItem(vk)!==APP_VERSION){localStorage.setItem(vk,APP_VERSION);if('caches' in window) caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{});}}catch(e){}
 try{if(!localStorage.getItem('aparca2.vehicles')){for(const old of ['anchor','kokopark','parkspot']){const v=localStorage.getItem(old+'.vehicles');if(v){localStorage.setItem('aparca2.vehicles', v);const h=localStorage.getItem(old+'.history'); if(h) localStorage.setItem('aparca2.history', h);const t=localStorage.getItem(old+'.trash'); if(t) localStorage.setItem('aparca2.trash', t);const s=localStorage.getItem(old+'.settings'); if(s) localStorage.setItem('aparca2.settings', s);break;}}}}catch(e){}
 
+/* ===== GALERÍA DE MODELOS (50 coches + 25 motos + personalizados) ===== */
+const GALLERY = {
+  coche: [
+    {m:'Hyundai', n:'i30', t:'hatchback', c:'#002C5F'}, {m:'Hyundai', n:'i30 N', t:'sport', c:'#002C5F'}, {m:'Hyundai', n:'Tucson', t:'suv', c:'#002C5F'}, {m:'Hyundai', n:'Kona', t:'suv', c:'#002C5F'}, {m:'Hyundai', n:'i10', t:'hatchback', c:'#002C5F'}, {m:'Hyundai', n:'i20', t:'hatchback', c:'#002C5F'},
+    {m:'Volkswagen', n:'T-Cross', t:'suv', c:'#001E50'}, {m:'Volkswagen', n:'Golf', t:'hatchback', c:'#001E50'}, {m:'Volkswagen', n:'Polo', t:'hatchback', c:'#001E50'}, {m:'Volkswagen', n:'Tiguan', t:'suv', c:'#001E50'}, {m:'Volkswagen', n:'Passat', t:'sedan', c:'#001E50'}, {m:'Volkswagen', n:'T-Roc', t:'suv', c:'#001E50'},
+    {m:'SEAT', n:'León', t:'hatchback', c:'#333333'}, {m:'SEAT', n:'Ibiza', t:'hatchback', c:'#333333'}, {m:'SEAT', n:'Arona', t:'suv', c:'#333333'}, {m:'SEAT', n:'Ateca', t:'suv', c:'#333333'}, {m:'SEAT', n:'Formentor', t:'suv', c:'#333333'},
+    {m:'Renault', n:'Clio', t:'hatchback', c:'#FFCC00'}, {m:'Renault', n:'Megane', t:'hatchback', c:'#FFCC00'}, {m:'Renault', n:'Captur', t:'suv', c:'#FFCC00'}, {m:'Renault', n:'Austral', t:'suv', c:'#FFCC00'}, {m:'Renault', n:'Zoe', t:'hatchback', c:'#FFCC00'},
+    {m:'Peugeot', n:'208', t:'hatchback', c:'#000000'}, {m:'Peugeot', n:'308', t:'hatchback', c:'#000000'}, {m:'Peugeot', n:'2008', t:'suv', c:'#000000'}, {m:'Peugeot', n:'3008', t:'suv', c:'#000000'}, {m:'Peugeot', n:'508', t:'sedan', c:'#000000'},
+    {m:'Citroën', n:'C3', t:'hatchback', c:'#C8102E'}, {m:'Citroën', n:'C4', t:'hatchback', c:'#C8102E'}, {m:'Citroën', n:'C5 Aircross', t:'suv', c:'#C8102E'}, {m:'Citroën', n:'Berlingo', t:'van', c:'#C8102E'},
+    {m:'Opel', n:'Corsa', t:'hatchback', c:'#F7D900'}, {m:'Opel', n:'Astra', t:'hatchback', c:'#F7D900'}, {m:'Opel', n:'Mokka', t:'suv', c:'#F7D900'}, {m:'Opel', n:'Grandland', t:'suv', c:'#F7D900'},
+    {m:'Ford', n:'Fiesta', t:'hatchback', c:'#0033A0'}, {m:'Ford', n:'Focus', t:'hatchback', c:'#0033A0'}, {m:'Ford', n:'Puma', t:'suv', c:'#0033A0'}, {m:'Ford', n:'Kuga', t:'suv', c:'#0033A0'},
+    {m:'Toyota', n:'Yaris', t:'hatchback', c:'#EB0A1E'}, {m:'Toyota', n:'Corolla', t:'sedan', c:'#EB0A1E'}, {m:'Toyota', n:'C-HR', t:'suv', c:'#EB0A1E'}, {m:'Toyota', n:'RAV4', t:'suv', c:'#EB0A1E'},
+    {m:'Nissan', n:'Micra', t:'hatchback', c:'#C3002F'}, {m:'Nissan', n:'Qashqai', t:'suv', c:'#C3002F'}, {m:'Nissan', n:'Juke', t:'suv', c:'#C3002F'}, {m:'Nissan', n:'X-Trail', t:'suv', c:'#C3002F'},
+    {m:'Kia', n:'Picanto', t:'hatchback', c:'#05141F'}, {m:'Kia', n:'Ceed', t:'hatchback', c:'#05141F'}, {m:'Kia', n:'Sportage', t:'suv', c:'#05141F'}, {m:'Kia', n:'Stonic', t:'suv', c:'#05141F'},
+    {m:'Mazda', n:'2', t:'hatchback', c:'#101010'}, {m:'Mazda', n:'3', t:'hatchback', c:'#101010'}, {m:'Mazda', n:'CX-30', t:'suv', c:'#101010'}, {m:'Mazda', n:'CX-5', t:'suv', c:'#101010'},
+    {m:'BMW', n:'Serie 1', t:'hatchback', c:'#0066B1'}, {m:'BMW', n:'Serie 3', t:'sedan', c:'#0066B1'}, {m:'BMW', n:'X1', t:'suv', c:'#0066B1'}, {m:'BMW', n:'X3', t:'suv', c:'#0066B1'},
+    {m:'Audi', n:'A1', t:'hatchback', c:'#BB0A30'}, {m:'Audi', n:'A3', t:'hatchback', c:'#BB0A30'}, {m:'Audi', n:'A4', t:'sedan', c:'#BB0A30'}, {m:'Audi', n:'Q3', t:'suv', c:'#BB0A30'},
+    {m:'Mercedes', n:'Clase A', t:'hatchback', c:'#000000'}, {m:'Mercedes', n:'Clase C', t:'sedan', c:'#000000'}, {m:'Mercedes', n:'GLA', t:'suv', c:'#000000'}, {m:'Mercedes', n:'GLC', t:'suv', c:'#000000'},
+    {m:'Fiat', n:'500', t:'hatchback', c:'#96172E'}, {m:'Fiat', n:'Panda', t:'hatchback', c:'#96172E'}, {m:'Fiat', n:'Tipo', t:'sedan', c:'#96172E'}, {m:'Fiat', n:'600', t:'suv', c:'#96172E'},
+    {m:'Dacia', n:'Sandero', t:'hatchback', c:'#0055A4'}, {m:'Dacia', n:'Duster', t:'suv', c:'#0055A4'}, {m:'Dacia', n:'Jogger', t:'suv', c:'#0055A4'}, {m:'Dacia', n:'Spring', t:'suv', c:'#0055A4'},
+    {m:'Volvo', n:'XC40', t:'suv', c:'#003057'}, {m:'Volvo', n:'XC60', t:'suv', c:'#003057'}, {m:'Cupra', n:'Formentor', t:'sport', c:'#000000'}, {m:'Cupra', n:'Leon', t:'sport', c:'#000000'}
+  ],
+  moto: [
+    {m:'Honda', n:'CB500F', t:'naked', c:'#CC0000'}, {m:'Honda', n:'CB650R', t:'naked', c:'#CC0000'}, {m:'Honda', n:'PCX 125', t:'scooter', c:'#CC0000'}, {m:'Honda', n:'Forza 350', t:'scooter', c:'#CC0000'}, {m:'Honda', n:'Africa Twin', t:'trail', c:'#CC0000'}, {m:'Honda', n:'CBR650R', t:'sport', c:'#CC0000'},
+    {m:'Yamaha', n:'MT-07', t:'naked', c:'#0033A0'}, {m:'Yamaha', n:'MT-09', t:'naked', c:'#0033A0'}, {m:'Yamaha', n:'XSR700', t:'naked', c:'#0033A0'}, {m:'Yamaha', n:'TMAX', t:'scooter', c:'#0033A0'}, {m:'Yamaha', n:'Tenere 700', t:'trail', c:'#0033A0'}, {m:'Yamaha', n:'NMAX 125', t:'scooter', c:'#0033A0'},
+    {m:'Kawasaki', n:'Z650', t:'naked', c:'#68BE30'}, {m:'Kawasaki', n:'Z900', t:'naked', c:'#68BE30'}, {m:'Kawasaki', n:'Ninja 400', t:'sport', c:'#68BE30'}, {m:'Kawasaki', n:'Versys 650', t:'trail', c:'#68BE30'}, {m:'Kawasaki', n:'Z400', t:'naked', c:'#68BE30'},
+    {m:'Suzuki', n:'GSX-S750', t:'naked', c:'#0033A0'}, {m:'Suzuki', n:'V-Strom 650', t:'trail', c:'#0033A0'}, {m:'Suzuki', n:'Burgman 400', t:'scooter', c:'#0033A0'}, {m:'Suzuki', n:'GSX-R750', t:'sport', c:'#0033A0'},
+    {m:'BMW', n:'R1250GS', t:'trail', c:'#0066B1'}, {m:'BMW', n:'F900R', t:'naked', c:'#0066B1'}, {m:'BMW', n:'C400GT', t:'scooter', c:'#0066B1'}, {m:'BMW', n:'S1000RR', t:'sport', c:'#0066B1'},
+    {m:'KTM', n:'390 Duke', t:'naked', c:'#FF6600'}, {m:'KTM', n:'790 Adventure', t:'trail', c:'#FF6600'}, {m:'KTM', n:'1290 Super Duke', t:'naked', c:'#FF6600'},
+    {m:'Triumph', n:'Street Triple', t:'naked', c:'#000000'}, {m:'Triumph', n:'Tiger 900', t:'trail', c:'#000000'}, {m:'Triumph', n:'Bonneville', t:'naked', c:'#000000'},
+    {m:'Ducati', n:'Monster', t:'naked', c:'#CC0000'}, {m:'Ducati', n:'Multistrada', t:'trail', c:'#CC0000'}, {m:'Ducati', n:'Panigale', t:'sport', c:'#CC0000'},
+    {m:'Piaggio', n:'Beverly 300', t:'scooter', c:'#0033A0'}, {m:'Vespa', n:'GTS 300', t:'scooter', c:'#0066B1'}, {m:'Harley-Davidson', n:'Iron 883', t:'custom', c:'#FF6600'}, {m:'Zontes', n:'125X', t:'naked', c:'#000000'}
+  ]
+};
+
+// Galería personal (guardada en localStorage)
+let personalGallery = store.get('personalGallery', {coche: [], moto: []});
+
+function getVehicleSVG(type, color, isMoto){
+  const c = color || '#4CC3FF';
+  if(isMoto){
+    const paths = {
+      naked: '<circle cx="20" cy="40" r="10" fill="#222"/><circle cx="90" cy="40" r="10" fill="#222"/><path d="M20 40 L40 25 L70 25 L90 40" stroke="'+c+'" stroke-width="4" fill="none"/><rect x="45" y="20" width="20" height="10" rx="3" fill="'+c+'"/><path d="M70 25 L80 15 L85 20" stroke="#333" stroke-width="3" fill="none"/>',
+      scooter: '<circle cx="25" cy="42" r="9" fill="#222"/><circle cx="85" cy="42" r="9" fill="#222"/><path d="M25 42 L40 30 L75 30 L85 42" stroke="'+c+'" stroke-width="5" fill="none"/><rect x="40" y="22" width="30" height="12" rx="4" fill="'+c+'"/><path d="M75 30 L80 20 L85 22" stroke="#333" stroke-width="3" fill="none"/>',
+      trail: '<circle cx="20" cy="40" r="11" fill="#222"/><circle cx="90" cy="40" r="11" fill="#222"/><path d="M20 40 L35 20 L65 20 L90 40" stroke="'+c+'" stroke-width="4" fill="none"/><rect x="40" y="15" width="25" height="10" rx="2" fill="'+c+'"/><path d="M65 20 L75 10 L80 12" stroke="#333" stroke-width="3" fill="none"/>',
+      sport: '<circle cx="20" cy="42" r="9" fill="#222"/><circle cx="90" cy="42" r="9" fill="#222"/><path d="M20 42 L35 30 L75 25 L90 42" stroke="'+c+'" stroke-width="4" fill="none"/><path d="M35 30 L50 20 L70 22 L75 25" fill="'+c+'"/><path d="M75 25 L85 15 L90 18" stroke="#333" stroke-width="3" fill="none"/>',
+      custom: '<circle cx="20" cy="40" r="10" fill="#222"/><circle cx="90" cy="40" r="10" fill="#222"/><path d="M20 40 L30 25 L80 25 L90 40" stroke="'+c+'" stroke-width="5" fill="none"/><rect x="35" y="20" width="40" height="8" rx="2" fill="'+c+'"/><path d="M80 25 L85 15 L90 18" stroke="#333" stroke-width="3" fill="none"/>'
+    };
+    return '<svg viewBox="0 0 110 60" xmlns="http://www.w3.org/2000/svg">'+(paths[type]||paths.naked)+'</svg>';
+  } else {
+    const paths = {
+      hatchback: '<path d="M10 40 L10 32 Q10 28 15 27 L30 25 Q35 18 45 17 L65 17 Q75 18 80 25 L95 27 Q100 28 100 32 L100 40 Q100 42 98 42 L90 42 A10 10 0 0 0 70 42 L40 42 A10 10 0 0 0 20 42 L12 42 Q10 42 10 40 Z" fill="'+c+'"/><circle cx="30" cy="42" r="8" fill="#222"/><circle cx="80" cy="42" r="8" fill="#222"/><path d="M32 25 Q38 19 45 18 L65 18 Q72 19 78 25 Z" fill="#8FC4DE"/>',
+      suv: '<path d="M8 42 L8 30 Q8 26 14 25 L32 23 Q38 15 50 14 L70 14 Q82 15 88 23 L98 25 Q104 26 104 30 L104 42 Q104 44 102 44 L92 44 A11 11 0 0 0 70 44 L42 44 A11 11 0 0 0 20 44 L10 44 Q8 44 8 42 Z" fill="'+c+'"/><circle cx="31" cy="44" r="9" fill="#222"/><circle cx="81" cy="44" r="9" fill="#222"/><path d="M34 23 Q40 16 50 15 L70 15 Q80 16 86 23 Z" fill="#8FC4DE"/>',
+      sedan: '<path d="M5 40 L5 32 Q5 28 10 27 L25 25 Q35 18 50 17 L70 17 Q85 18 95 25 L105 27 Q110 28 110 32 L110 40 Q110 42 108 42 L95 42 A10 10 0 0 0 75 42 L35 42 A10 10 0 0 0 15 42 L7 42 Q5 42 5 40 Z" fill="'+c+'"/><circle cx="25" cy="42" r="8" fill="#222"/><circle cx="85" cy="42" r="8" fill="#222"/><path d="M28 25 Q38 19 50 18 L70 18 Q82 19 92 25 Z" fill="#8FC4DE"/>',
+      sport: '<path d="M8 40 L8 34 Q8 30 12 29 L28 27 Q38 20 50 19 L75 19 Q88 20 95 27 L102 29 Q106 30 106 34 L106 40 Q106 42 104 42 L92 42 A10 10 0 0 0 72 42 L38 42 A10 10 0 0 0 18 42 L10 42 Q8 42 8 40 Z" fill="'+c+'"/><circle cx="28" cy="42" r="8" fill="#222"/><<circle cx="82" cy="42" r="8" fill="#222"/><path d="M30 27 Q40 21 50 20 L75 20 Q85 21 93 27 Z" fill="#8FC4DE"/>',
+      van: '<path d="M5 42 L5 25 Q5 20 10 19 L30 18 L30 15 Q30 10 35 10 L75 10 Q80 10 80 15 L80 18 L95 19 Q100 20 100 25 L100 42 Q100 44 98 44 L88 44 A10 10 0 0 0 68 44 L32 44 A10 10 0 0 0 12 44 L7 44 Q5 44 5 42 Z" fill="'+c+'"/><circle cx="22" cy="44" r="8" fill="#222"/><circle cx="78" cy="44" r="8" fill="#222"/><path d="M32 18 L78 18 L78 28 L32 28 Z" fill="#8FC4DE"/>'
+    };
+    return '<svg viewBox="0 0 110 60" xmlns="http://www.w3.org/2000/svg">'+(paths[type]||paths.hatchback)+'</svg>';
+  }
+}
+
+let galleryMode = 'coche';
+let gallerySearch = '';
+let galleryTab = 'official'; // 'official' o 'personal'
+
+function openGallery(mode){
+  galleryMode = mode;
+  gallerySearch = '';
+  galleryTab = 'official';
+  modal('<h3>📚 Galería de modelos</h3>'
+    +'<div class="gallery-tabs"><button class="gallery-tab on" data-gt="official">Oficiales</button><button class="gallery-tab" data-gt="personal">Mis modelos ('+personalGallery[mode].length+')</button></div>'
+    +'<input type="search" class="gallery-search" id="gallerySearch" placeholder="Buscar marca o modelo...">'
+    +'<div class="gallery-grid" id="galleryGrid"></div>'
+    +'<div class="m-actions" style="margin-top:14px"><button class="btn" id="galleryCancel">Cancelar</button></div>');
+  renderGallery();
+  $('#galleryCancel').onclick = closeModal;
+  $('#gallerySearch').oninput = e => { gallerySearch = e.target.value.toLowerCase(); renderGallery(); };
+  $$('.gallery-tab').forEach(b => b.onclick = () => {
+    $$('.gallery-tab').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    galleryTab = b.dataset.gt;
+    renderGallery();
+  });
+}
+
+function renderGallery(){
+  const grid = $('#galleryGrid');
+  let html = '';
+  
+  if(galleryTab === 'official'){
+    const items = GALLERY[galleryMode].filter(v => 
+      v.m.toLowerCase().includes(gallerySearch) || v.n.toLowerCase().includes(gallerySearch)
+    );
+    html = items.map(v => 
+      '<div class="gallery-item" data-brand="'+v.m+'" data-model="'+v.n+'" data-type="'+v.t+'" data-color="'+v.c+'">'
+      + getVehicleSVG(v.t, v.c, galleryMode==='moto')
+      + '<b>'+v.m+' '+v.n+'</b><small>'+v.t.charAt(0).toUpperCase()+v.t.slice(1)+'</small>'
+      + '</div>'
+    ).join('');
+  } else {
+    // Galería personal
+    const items = personalGallery[galleryMode].filter(v => 
+      v.m.toLowerCase().includes(gallerySearch) || v.n.toLowerCase().includes(gallerySearch)
+    );
+    html = items.map((v, idx) => 
+      '<div class="gallery-item custom" data-idx="'+idx+'" data-brand="'+v.m+'" data-model="'+v.n+'" data-svg="'+encodeURIComponent(v.svg)+'">'
+      + v.svg
+      + '<b>'+v.m+' '+v.n+'</b><small>Personal</small>'
+      + '<button class="delete-btn" data-idx="'+idx+'" title="Eliminar">✕</button>'
+      + '</div>'
+    ).join('');
+    
+    // Botón añadir
+    html += '<div class="gallery-add" id="addPersonal">'
+      + '<div class="plus">➕</div>'
+      + '<span>Añadir modelo</span>'
+      + '</div>';
+  }
+  
+  grid.innerHTML = html || '<div class="empty"><span>🔍</span>Sin resultados</div>';
+  
+  // Eventos
+  $$('.gallery-item:not(.custom)').forEach(el => el.onclick = () => selectGalleryModel(el.dataset.brand, el.dataset.model, el.dataset.type, el.dataset.color));
+  $$('.gallery-item.custom').forEach(el => {
+    el.onclick = (e) => {
+      if(e.target.classList.contains('delete-btn')){
+        e.stopPropagation();
+        deletePersonalModel(parseInt(el.dataset.idx));
+      } else {
+        selectPersonalModel(el.dataset.brand, el.dataset.model, decodeURIComponent(el.dataset.svg));
+      }
+    };
+  });
+  
+  const addBtn = $('#addPersonal');
+  if(addBtn) addBtn.onclick = openAddPersonal;
+}
+
+function selectGalleryModel(brand, model, type, color){
+  const fullName = brand + ' ' + model;
+  const svgData = 'data:image/svg+xml;utf8,' + encodeURIComponent(getVehicleSVG(type, color, galleryMode==='moto'));
+  
+  if(galleryMode === 'coche'){
+    settings.name_coche = fullName;
+    vehPhotos.coche = svgData;
+    $('#nameCoche').value = fullName;
+  } else {
+    settings.name_moto = fullName;
+    vehPhotos.moto = svgData;
+    $('#nameMoto').value = fullName;
+  }
+  store.set('settings', settings);
+  store.set('vehPhotos', vehPhotos);
+  applyNames();
+  refreshVehUI();
+  closeModal();
+  toast('✅ ' + fullName + ' seleccionado de la galería');
+}
+
+function selectPersonalModel(brand, model, svg){
+  const fullName = brand + ' ' + model;
+  const svgData = 'data:image/svg+xml;utf8,' + svg;
+  
+  if(galleryMode === 'coche'){
+    settings.name_coche = fullName;
+    vehPhotos.coche = svgData;
+    $('#nameCoche').value = fullName;
+  } else {
+    settings.name_moto = fullName;
+    vehPhotos.moto = svgData;
+    $('#nameMoto').value = fullName;
+  }
+  store.set('settings', settings);
+  store.set('vehPhotos', vehPhotos);
+  applyNames();
+  refreshVehUI();
+  closeModal();
+  toast('✅ ' + fullName + ' seleccionado de tus modelos');
+}
+
+function deletePersonalModel(idx){
+  askConfirm({
+    title: 'Eliminar modelo',
+    text: '¿Seguro que quieres eliminar este modelo de tu galería personal?',
+    ok: 'Eliminar',
+    danger: true
+  }).then(ok => {
+    if(ok){
+      personalGallery[galleryMode].splice(idx, 1);
+      store.set('personalGallery', personalGallery);
+      renderGallery();
+      // Actualizar contador en la pestaña
+      $$('.gallery-tab')[1].textContent = 'Mis modelos ('+personalGallery[galleryMode].length+')';
+      toast('🗑️ Modelo eliminado');
+    }
+  });
+}
+
+function openAddPersonal(){
+  modal('<h3>➕ Añadir modelo personalizado</h3>'
+    +'<div class="field" style="margin-bottom:10px"><label>Marca</label><input id="addBrand" maxlength="20" placeholder="Ej. Tesla"></div>'
+    +'<div class="field" style="margin-bottom:10px"><label>Modelo</label><input id="addModel" maxlength="20" placeholder="Ej. Model 3"></div>'
+    +'<div class="field" style="margin-bottom:10px"><label>Tipo de vehículo</label><select id="addType">'
+    +(galleryMode==='coche'
+      ? '<option value="hatchback">Hatchback</option><option value="suv">SUV</option><option value="sedan">Sedán</option><option value="sport">Deportivo</option><option value="van">Furgoneta</option>'
+      : '<option value="naked">Naked</option><option value="scooter">Scooter</option><option value="trail">Trail</option><option value="sport">Deportiva</option><option value="custom">Custom</option>')
+    +'</select></div>'
+    +'<div class="field" style="margin-bottom:10px"><label>Color (hex)</label><input id="addColor" type="color" value="#4CC3FF"></div>'
+    +'<div class="field" style="margin-bottom:10px"><label>O subir imagen (JPG/PNG/SVG)</label><input type="file" id="addImage" accept="image/*,.svg"></div>'
+    +'<div class="m-actions"><button class="btn" id="addCancel">Cancelar</button><button class="btn btn-pri" id="addSave">Guardar</button></div>');
+  
+  $('#addCancel').onclick = closeModal;
+  $('#addSave').onclick = savePersonalModel;
+}
+
+function savePersonalModel(){
+  const brand = $('#addBrand').value.trim();
+  const model = $('#addModel').value.trim();
+  const type = $('#addType').value;
+  const color = $('#addColor').value;
+  const fileInput = $('#addImage');
+  
+  if(!brand || !model){
+    toast('⚠️ Marca y modelo son obligatorios');
+    return;
+  }
+  
+  const fullName = brand + ' ' + model;
+  
+  if(fileInput.files.length > 0){
+    // Subir imagen personalizada
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const svg = e.target.result;
+      personalGallery[galleryMode].push({m: brand, n: model, t: type, c: color, svg: svg, custom: true});
+      store.set('personalGallery', personalGallery);
+      closeModal();
+      renderGallery();
+      $$('.gallery-tab')[1].textContent = 'Mis modelos ('+personalGallery[galleryMode].length+')';
+      toast('✅ ' + fullName + ' añadido a tu galería');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // Usar SVG generado
+    const svg = getVehicleSVG(type, color, galleryMode==='moto');
+    personalGallery[galleryMode].push({m: brand, n: model, t: type, c: color, svg: svg, custom: true});
+    store.set('personalGallery', personalGallery);
+    closeModal();
+    renderGallery();
+    $$('.gallery-tab')[1].textContent = 'Mis modelos ('+personalGallery[galleryMode].length+')';
+    toast('✅ ' + fullName + ' añadido a tu galería');
+  }
+}
+
+// Botones de galería en Ajustes
+$('#galleryCoche').onclick = () => openGallery('coche');
+$('#galleryMoto').onclick = () => openGallery('moto');
+
 /* ===== PRO ===== */
 const PRO_PRODUCT='pro_unlock';
 const PRO_PRICE='3,99 €';
 let pro = store.get('pro', {unlocked:false, owner:false, trialUntil:0, trialUsed:false});
-function isPro(){ return !!pro.unlocked || (pro.trialUntil||0) > Date.now(); }
+function isPro(){ return !!pro.unlocked || !!pro.owner || (pro.trialUntil||0) > Date.now(); }
 function proDaysLeft(){ return Math.max(0, Math.ceil(((pro.trialUntil||0)-Date.now())/86400000)); }
 function proUI(){
   const on=isPro();
@@ -366,26 +640,17 @@ function proUI(){
   chip.hidden=!on;
   chip.textContent = pro.owner? 'PRO · DUEÑO' : (pro.unlocked? 'PRO' : ('PRO · '+proDaysLeft()+' d'));
   const st=$('#proState');
-  if(pro.owner) st.textContent='🔑 Modo propietario activo en este dispositivo: todo desbloqueado para siempre, sin pago.';
-  else if(pro.unlocked) st.textContent='✅ Pro desbloqueado para siempre en este dispositivo. Gracias por apoyar el proyecto.';
-  else if(on) st.textContent='🎁 Prueba Pro activa: quedan '+proDaysLeft()+' día(s). Al terminar, tus datos guardados siguen visibles y exportables.';
-  else st.textContent='Versión gratuita. Pro es un pago único de '+PRO_PRICE+' (sin suscripciones).';
+  if(pro.owner) st.textContent='🔑 Modo propietario activo: todo desbloqueado para siempre.';
+  else if(pro.unlocked) st.textContent='✅ Pro desbloqueado para siempre. Gracias.';
+  else if(on) st.textContent='🎁 Prueba Pro activa: quedan '+proDaysLeft()+' día(s).';
+  else st.textContent='Versión gratuita. Pro es un pago único de '+PRO_PRICE+'.';
   $('#proTrial').hidden = pro.trialUsed || on;
   $('#proBuy').hidden = pro.unlocked || pro.owner;
   const pl=$('#photoLimit'); if(pl) pl.textContent = on? '(ilimitadas)' : '(gratis: 3)';
 }
 function needPro(feature){ if(isPro()) return true; openPro(feature); return false; }
 function openPro(feature){
-  const feats={
-    destinos:'Guardar precios de tus poblaciones de destino y varias zonas, y actualizarlas todas a la vez.',
-    refresh:'Actualizar todas tus zonas guardadas de una sola vez.',
-    pdf:'Libro del Vehículo en PDF con todo el historial, listo para vender el vehículo.',
-    ficha:'Ficha de componentes en PDF: lo montado ahora y cada compra con todas sus características.',
-    views:'Guardar vistas con tus filtros y volver a ellas con un toque.',
-    ics:'Exportar revisión e ITV al calendario con alarmas 30 y 7 días antes.',
-    themes:'Temas azul y rojo, además de oscuro, claro y auto.',
-    photos:'Fotos ilimitadas por aparcamiento (gratis: 3).'
-  };
+  const feats={destinos:'Destinos sin conexión',refresh:'Actualizar todas las zonas',pdf:'Libro del Vehículo PDF',ficha:'Ficha de componentes PDF',views:'Vistas guardadas',ics:'Calendario .ics',themes:'Temas azul y rojo',photos:'Fotos ilimitadas'};
   modal('<h3>🔓 Aparca2 Pro</h3>'
     +'<p>'+esc(feats[feature]||'Desbloquea todas las funciones Pro.')+'</p>'
     +'<ul><li>Precios oficiales sin conexión en tus destinos</li><li>Libro del Vehículo y Ficha de componentes en PDF</li><li>Vistas guardadas y alarmas de calendario</li><li>Temas extra y fotos ilimitadas</li></ul>'
@@ -765,644 +1030,4 @@ function syncBuyUI(p){const kind=$(p+'BuyKind').value;$(p+'BuyWrap').hidden = !k
 $('#mBuyKind').onchange=()=>syncBuyUI('#m');
 function readBuy(p){const kind=$(p+'BuyKind').value;let name=$(p+'BuyName').value.trim();const addr=$(p+'BuyAddr').value.trim();let url='';if(kind==='web'){url=normUrl($(p+'BuyUrl').value);if(url===null || !url) return {error:'⚠️ Añade un enlace válido de la web (ej. https://www.oscaro.es)'};if(!name) name=hostOf(url);}if(kind==='local' && !name) name='Local físico';return {kind,name,addr,url};}
 function resetBuy(p){$(p+'BuyKind').value=''; $(p+'BuyName').value=''; $(p+'BuyAddr').value=''; $(p+'BuyUrl').value='';syncBuyUI(p);}
-function buyFieldsHTML(p, e){const k=e.buyKind||'';return '<div class="field" style="margin-bottom:10px"><label>🛒 Dónde se compró</label>'+'<select id="'+p.slice(1)+'BuyKind">'+'<option value=""'+(k===''?' selected':'')+'>Sin apuntar</option>'+'<option value="local"'+(k==='local'?' selected':'')+'>🏬 Local físico</option>'+'<option value="web"'+(k==='web'?' selected':'')+'>🌐 Web / internet</option>'+'</select></div>'+'<div class="field" style="margin-bottom:10px" id="'+p.slice(1)+'BuyWrap"'+(k?'':' hidden')+'>'+'<label>Nombre del local o de la web</label><input id="'+p.slice(1)+'BuyName" maxlength="40" value="'+esc(e.buyName||'')+'">'+'<div id="'+p.slice(1)+'BuyAddrWrap" style="margin-top:8px"'+(k==='local'?'':' hidden')+'><label>Dirección / ciudad (opcional)</label><input id="'+p.slice(1)+'BuyAddr" maxlength="60" value="'+esc(e.buyAddr||'')+'"></div>'+'<div id="'+p.slice(1)+'BuyUrlWrap" style="margin-top:8px"'+(k==='web'?'':' hidden')+'><label>Enlace de la web</label><input id="'+p.slice(1)+'BuyUrl" type="url" inputmode="url" value="'+esc(e.buyUrl||'')+'"></div>'+'</div>';}
-
-function setDue(key, val){maint[mVehicle][key]=val; store.set('maint',maint); renderMaint(); updateDueUI();toast('📅 '+ (key==='revision'?'Revisión':'ITV') +' guardada: '+fmtDate(val));}
-$('#dueRevision').onchange=e=>setDue('revision', e.target.value);$('#dueItv').onchange=e=>setDue('itv', e.target.value);
-$('#mOdo').onchange=e=>{maint[mVehicle].km = e.target.value? Number(e.target.value):0;store.set('maint',maint); renderMaint(); renderParts(); toast('🛣️ Km actuales guardados');};
-function plusYear(key){const cur = maint[mVehicle][key];const base = cur? new Date(cur+'T00:00:00') : new Date();base.setFullYear(base.getFullYear()+1);const val = base.toISOString().slice(0,10);maint[mVehicle][key]=val; store.set('maint',maint); renderMaint(); updateDueUI();toast('📅 +1 año → '+fmtDate(val));}
-$('#revYear').onclick=()=>plusYear('revision');$('#itvYear').onclick=()=>plusYear('itv');
-
-function doIcs(){const ev=[];const plan=[['coche','revision','Revisión'],['coche','itv','ITV'],['moto','revision','Revisión'],['moto','itv','ITV']];plan.forEach(([v,k,label])=>{const ds=maint[v]&&maint[v][k]; if(!ds) return;const d=ds.replace(/-/g,'');ev.push('BEGIN:VEVENT\r\nUID:'+v+'-'+k+'-'+d+'@aparca2\r\nDTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'+'\r\nDTSTART;VALUE=DATE:'+d+'\r\nDTEND;VALUE=DATE:'+d+'\r\nSUMMARY:'+label+' '+MODES[v].label+' (Aparca2)'+'\r\nDESCRIPTION:Recordatorio generado por Aparca2'+'\r\nBEGIN:VALARM\r\nTRIGGER:-P30D\r\nACTION:DISPLAY\r\nDESCRIPTION:'+label+' en 30 días\r\nEND:VALARM'+'\r\nBEGIN:VALARM\r\nTRIGGER:-P7D\r\nACTION:DISPLAY\r\nDESCRIPTION:'+label+' en 7 días\r\nEND:VALARM'+'\r\nEND:VEVENT');});if(!ev.length){ toast('Apunta primero alguna fecha de revisión o ITV'); return; }download('aparca2-recordatorios.ics','BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Aparca2//ES\r\nCALSCALE:GREGORIAN\r\n'+ev.join('\r\n')+'\r\nEND:VCALENDAR','text/calendar');toast('📅 Abre el archivo y añádelo a tu calendario');}
-$('#icsBtn').onclick=()=>{ if(needPro('ics')) doIcs(); };
-
-function collectDue(maxDays){const out=[];[['coche','revision'],['coche','itv'],['moto','revision'],['moto','itv']].forEach(([v,k])=>{const ds=maint[v]&&maint[v][k]; const d=daysUntil(ds);if(d!==null && d<=maxDays) out.push({v,k,d,ds});});return out;}
-function notifyDue(){try{if(!('Notification' in window) || Notification.permission!=='granted') return;const items=collectDue(7); if(!items.length) return;const day=todayStr(); if(settings.lastNotifDay===day) return;settings.lastNotifDay=day; store.set('settings',settings);const body=items.map(i=>(i.k==='revision'?'Revisión ':'ITV ')+MODES[i.v].label+(i.d<0?' vencida hace '+(-i.d)+' d':' en '+i.d+' d')).join(' · ');new Notification('Aparca2 · Mantenimiento',{body});}catch(e){}}
-function applyNotifUI(){const on = settings.notif && ('Notification' in window) && Notification.permission==='granted';$('#notifBtn').textContent = on? '🔔 Avisos activos':'🔔 Activar avisos';}
-$('#notifBtn').onclick=async ()=>{if(!('Notification' in window)){ toast('Este navegador no soporta avisos'); return; }if(Notification.permission==='granted'){ settings.notif=!settings.notif; store.set('settings',settings); applyNotifUI(); if(settings.notif) notifyDue(); toast(settings.notif?'🔔 Avisos activados':'🔕 Avisos desactivados'); return; }const r=await Notification.requestPermission();if(r==='granted'){ settings.notif=true; store.set('settings',settings); applyNotifUI(); notifyDue(); toast('🔔 Avisos activados'); }else toast('Permiso de avisos denegado');};
-
-$('#mAdd').onclick=()=>{const type=$('#mType').value;const date=$('#mDate').value || todayStr();const buy=readBuy('#m');if(buy.error){ toast(buy.error); return; }const e={ id:Date.now(), vehicle:mVehicle, type,custom: type==='otro'? ($('#mCustom').value.trim()||'Otro trabajo') : '',date, km: $('#mKm').value? Number($('#mKm').value):null,cost: $('#mCost').value? Number($('#mCost').value):null,notes: $('#mNotes').value.trim(),specs: readSpecs('#m',type),buyKind:buy.kind, buyName:buy.name, buyAddr:buy.addr, buyUrl:buy.url,created:Date.now() };mlog.unshift(e); store.set('mlog',mlog);if(e.km && e.km>(maint[mVehicle].km||0)){ maint[mVehicle].km=e.km; store.set('maint',maint); }$('#mKm').value=''; $('#mCost').value=''; $('#mNotes').value=''; $('#mCustom').value=''; $('#mDate').value=todayStr();resetBuy('#m'); renderSpecs('#m',type,{},false);renderMaint(); renderParts(); beep([660,880]); buzz(60);toast('🔧 '+mLabel(e)+' apuntado en '+MODES[mVehicle].label+(buy.kind==='web'?' · 🌐 '+buy.name:buy.kind==='local'?' · 🏬 '+buy.name:''));};
-
-function mFiltered(){let arr=mlog.slice();if(mVeh!=='all') arr=arr.filter(e=>e.vehicle===mVeh);if(mType!=='all') arr=arr.filter(e=>e.type===mType);if(mQ){ const q=mQ.toLowerCase(); arr=arr.filter(e=> (mLabel(e)+' '+(e.notes||'')+' '+(e.custom||'')+' '+(e.buyName||'')+' '+(e.buyUrl||'')+' '+(e.buyAddr||'')+' '+Object.values(e.specs||{}).join(' ')).toLowerCase().includes(q)); }const cmp={dateDesc:(a,b)=> (b.date||'').localeCompare(a.date||'') || b.id-a.id,dateAsc:(a,b)=> (a.date||'').localeCompare(b.date||'') || a.id-b.id,kmDesc:(a,b)=> (b.km||0)-(a.km||0),costDesc:(a,b)=> (b.cost||0)-(a.cost||0)}[mSort];return arr.sort(cmp);}
-
-function renderMaint(){$$('#mVehSel .m-btn').forEach(b=>{ const on=b.dataset.mv===mVehicle; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });const dr=$('#dueRevision'), di=$('#dueItv'), od=$('#mOdo');if(dr.value!==(maint[mVehicle].revision||'')) dr.value=maint[mVehicle].revision||'';if(di.value!==(maint[mVehicle].itv||'')) di.value=maint[mVehicle].itv||'';if(od.value!==String(maint[mVehicle].km||'')) od.value=maint[mVehicle].km||'';const pr=dueInfo(maint[mVehicle].revision), pi=dueInfo(maint[mVehicle].itv);$('#pillRevision').className='pill '+pr.cls; $('#pillRevision').textContent=pr.txt;$('#pillItv').className='pill '+pi.cls; $('#pillItv').textContent=pi.txt;applyNotifUI();const ms=$('#mSearch'); if(ms.value!==mQ) ms.value=mQ;$('#mFilterVeh').value=mVeh; $('#mFilterType').value=mType; $('#mSort').value=mSort;$('#mViews').innerHTML = mviews.map(v=>'<span class="view-chip" onclick="mViewApply('+v.id+')">'+esc(v.name)+' <b onclick="event.stopPropagation();mViewDel('+v.id+')" role="button" aria-label="Borrar vista">✕</b></span>').join('') + '<span class="view-chip add" data-pro onclick="saveViewModal()">＋ Guardar vista</span>';const arr=mFiltered();$('#mCount').textContent=arr.length+' de '+mlog.length;const list=$('#mList');if(!arr.length){list.innerHTML='<div class="empty"><span>🔧</span>No hay trabajos con estos filtros.<br>Apunta el primero en el formulario de la izquierda.</div>';} else {list.innerHTML=arr.map(e=>{const sel=mSel.has(e.id);const buy=buyText(e);const spec=specSummary(e);let buyHtml = buy? '<span class="buy">'+esc(buy)+'</span>' : '';if(e.buyKind==='web' && e.buyUrl){buyHtml = '<a class="buy-link" href="'+esc(e.buyUrl)+'" target="_blank" rel="noopener noreferrer" title="Abrir '+esc(e.buyName||'')+'">'+esc(buy)+'</a>';}const meta=[fmtDate(e.date), e.km? e.km.toLocaleString('es-ES')+' km':'', e.cost!=null? '<span class="cost">'+fmtMoney(e.cost)+'</span>':'', spec? '<span class="spec">'+esc(spec)+'</span>':'', buyHtml, vehArt(e.vehicle,'veh-sm')+' '+MODES[e.vehicle].label].filter(Boolean).join(' · ');return '<article class="m-row'+(sel?' sel':'')+'" data-id="'+e.id+'">'+'<input type="checkbox" class="m-check" '+(sel?'checked':'')+' onchange="mToggle('+e.id+',this.checked)" aria-label="Seleccionar">'+'<div class="m-icon">'+mIcon(e)+'</div>'+'<div class="m-main"><h3>'+esc(mLabel(e))+'</h3><div class="m-meta">'+meta+'</div>'+(e.notes?'<div class="m-notes">📝 '+esc(e.notes)+'</div>':'')+'</div>'+'<div class="m-actions">'+(e.buyKind==='web'&&e.buyUrl?'<a class="btn" href="'+esc(e.buyUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Abrir enlace de compra">🔗</a>':'')+'<button class="btn" onclick="mView('+e.id+')" aria-label="Ver detalle">👁</button>'+'<button class="btn" onclick="mEdit('+e.id+')" aria-label="Editar">✏️</button>'+'<button class="btn btn-del" onclick="mDel('+e.id+')" aria-label="Eliminar">🗑️</button></div>'+'</article>';}).join('');}const visibleIds=arr.map(e=>e.id);$('#mSelAll').checked = visibleIds.length>0 && visibleIds.every(id=>mSel.has(id));$('#mBulk').classList.toggle('show', mSel.size>0);$('#mBulkTxt').textContent=mSel.size+' trabajo(s) seleccionado(s)';const year=new Date().getFullYear();const totalCost=mlog.reduce((s,e)=>s+(e.cost||0),0);const yearCost=mlog.filter(e=>(e.date||'').startsWith(String(year))).reduce((s,e)=>s+(e.cost||0),0);$('#mStats').innerHTML='<div class="stat-box"><b>'+mlog.length+'</b><small>Trabajos</small></div>'+'<div class="stat-box"><b>'+fmtMoney(totalCost)+'</b><small>Gasto total</small></div>'+'<div class="stat-box"><b>'+fmtMoney(yearCost)+'</b><small>Gasto '+year+'</small></div>';updateDueUI();}
-
-$('#mSearch').addEventListener('input', e=>{ mQ=e.target.value; renderMaint(); });$('#mFilterVeh').onchange=e=>{ mVeh=e.target.value; renderMaint(); };$('#mFilterType').onchange=e=>{ mType=e.target.value; renderMaint(); };$('#mSort').onchange=e=>{ mSort=e.target.value; renderMaint(); };
-$('#mSelAll').onchange=e=>{const ids=mFiltered().map(x=>x.id);ids.forEach(id=> e.target.checked? mSel.add(id): mSel.delete(id));renderMaint();};
-$('#mBulkClear').onclick=()=>{ mSel.clear(); renderMaint(); };$('#mBulkDel').onclick=()=>mDelete([...mSel]);
-function doMCsv(){const rows=[['vehiculo','trabajo','componente','fecha','km','coste_eur','notas','canal_compra','tienda','direccion','enlace']];mFiltered().forEach(e=>rows.push([MODES[e.vehicle].label, mLabel(e), specCSV(e), e.date||'', e.km||'', e.cost!=null?e.cost:'', e.notes||'',e.buyKind==='local'?'Local físico':e.buyKind==='web'?'Web':'', e.buyName||'', e.buyAddr||'', e.buyUrl||'']));download('aparca2-mantenimiento.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');toast('📊 CSV de mantenimiento listo');}
-$('#mCsv').onclick=doMCsv;
-
-window.mToggle=(id,on)=>{ on? mSel.add(id): mSel.delete(id); renderMaint(); };
-window.mDel=id=>mDelete([id]);
-function mDelete(ids){if(!ids.length) return;const prev=mlog.slice();mlog=mlog.filter(e=>!ids.includes(e.id));ids.forEach(i=>mSel.delete(i));store.set('mlog',mlog); closeMDrawer(); renderMaint(); renderParts(); toast('🗑️ '+ids.length+' trabajo(s) eliminados','Deshacer',()=>{ mlog=prev; store.set('mlog',mlog); renderMaint(); renderParts(); });}
-window.mView=id=>openMDrawer(id);
-function openMDrawer(id){const e=mlog.find(x=>x.id===id); if(!e) return;mdCurrent=id;$('#mdTitle').innerHTML=mIcon(e)+' '+esc(mLabel(e))+' <button id="mdClose" aria-label="Cerrar">✕</button>';$('#mdClose').onclick=closeMDrawer;let buyRows='';if(e.buyKind==='local'){buyRows='<div class="dl-row"><span>Compra en</span><b>🏬 '+esc(e.buyName||'Local físico')+'</b></div>'+(e.buyAddr?'<div class="dl-row"><span>Dirección</span><b>'+esc(e.buyAddr)+'</b></div>':'');} else if(e.buyKind==='web'){buyRows='<div class="dl-row"><span>Compra en</span><b>🌐 '+esc(e.buyName||hostOf(e.buyUrl||''))+'</b></div>'+(e.buyUrl?'<div class="dl-row"><span>Enlace</span><b><a href="'+esc(e.buyUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(e.buyUrl)+'</a></b></div>':'');}$('#mdBody').innerHTML='<div class="dl-row"><span>Vehículo</span><b>'+vehArt(e.vehicle,'veh-sm')+' '+MODES[e.vehicle].label+'</b></div>'+'<div class="dl-row"><span>Fecha del trabajo</span><b>'+fmtDate(e.date)+'</b></div>'+'<div class="dl-row"><span>Kilómetros</span><b>'+(e.km? e.km.toLocaleString('es-ES')+' km':'—')+'</b></div>'+'<div class="dl-row"><span>Coste</span><b>'+fmtMoney(e.cost)+'</b></div>'+specRows(e)+'<div class="dl-row"><span>Taller / notas</span><b>'+esc(e.notes||'—')+'</b></div>'+buyRows+'<div class="dl-row"><span>Apuntado el</span><b>'+new Date(e.created||e.id).toLocaleString('es-ES')+'</b></div>';$('#mdrawer').classList.add('show'); $('#overlay').classList.add('show');}
-function closeMDrawer(){ $('#mdrawer').classList.remove('show'); if(!$('#drawer').classList.contains('show')) $('#overlay').classList.remove('show'); mdCurrent=null; }
-$('#mdEdit').onclick=()=>{ if(mdCurrent!=null) mEditModal(mdCurrent); };$('#mdDel').onclick=()=>{ if(mdCurrent!=null) mDelete([mdCurrent]); };
-window.mEdit=id=>mEditModal(id);
-function mEditModal(id){const e=mlog.find(x=>x.id===id); if(!e) return;modal('<h3>✏️ Editar trabajo</h3>'+'<div class="field" style="margin-bottom:10px"><label>Tipo</label><select id="eMType">'+mOptions(e.type)+'</select></div>'+'<div class="field" style="margin-bottom:10px" id="eMCustomWrap"'+(e.type==='otro'?'':' hidden')+'><label>Describe el trabajo</label><input id="eMCustom" value="'+esc(e.custom||'')+'" maxlength="40"></div>'+'<div class="field" style="margin-bottom:10px" id="eSpecWrap" hidden></div>'+'<div class="field" style="margin-bottom:10px"><label>Fecha</label><input type="date" id="eMDate" value="'+(e.date||'')+'"></div>'+'<div class="field" style="margin-bottom:10px"><label>Km</label><input type="number" id="eMKm" min="0" value="'+(e.km!=null?e.km:'')+'"></div>'+'<div class="field" style="margin-bottom:10px"><label>Coste €</label><input type="number" id="eMCost" min="0" step="0.01" value="'+(e.cost!=null?e.cost:'')+'"></div>'+'<div class="field" style="margin-bottom:10px"><label>Taller / notas</label><input id="eMNotes" value="'+esc(e.notes||'')+'" maxlength="80"></div>'+buyFieldsHTML('#e', e)+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-pri" id="eMSave">Guardar</button></div>');renderSpecs('#e', e.type, e.specs||{}, true);$('#eMType').onchange=ev=>{const t=ev.target.value;$('#eMCustomWrap').hidden = t!=='otro';renderSpecs('#e', t, t===e.type?(e.specs||{}):{}, true);};$('#eBuyKind').onchange=()=>syncBuyUI('#e');$('#eMSave').onclick=()=>{const buy=readBuy('#e');if(buy.error){ toast(buy.error); return; }e.type=$('#eMType').value;e.custom= e.type==='otro'? ($('#eMCustom').value.trim()||'Otro trabajo'):'';e.specs=readSpecs('#e', e.type);e.date=$('#eMDate').value||e.date;e.km=$('#eMKm').value? Number($('#eMKm').value):null;e.cost=$('#eMCost').value? Number($('#eMCost').value):null;e.notes=$('#eMNotes').value.trim();e.buyKind=buy.kind; e.buyName=buy.name; e.buyAddr=buy.addr; e.buyUrl=buy.url;if(e.km && e.km>(maint[e.vehicle].km||0)){ maint[e.vehicle].km=e.km; store.set('maint',maint); }store.set('mlog',mlog); closeModal(); renderMaint(); renderParts(); if(mdCurrent===id) openMDrawer(id);toast('✏️ Trabajo actualizado');};}
-window.mViewApply=id=>{const v=mviews.find(x=>x.id===id); if(!v) return;mVeh=v.veh; mType=v.type; mQ=v.q; mSort=v.sort; renderMaint();toast('👁 Vista "'+v.name+'" aplicada');};
-window.mViewDel=id=>{const prev=mviews.slice();mviews=mviews.filter(v=>v.id!==id); store.set('mviews',mviews); renderMaint();toast('🗑️ Vista borrada','Deshacer',()=>{ mviews=prev; store.set('mviews',mviews); renderMaint(); });};
-window.saveViewModal=()=>{ if(!needPro('views')) return; modal('<h3>💾 Guardar vista actual</h3><p>Guarda los filtros y el orden actuales para volver a ellos con un toque.</p>'+'<div class="field" style="margin-bottom:14px"><label>Nombre de la vista</label><input id="vName" maxlength="24" placeholder="Frenos del coche"></div>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-pri" id="vSave">Guardar</button></div>');$('#vSave').onclick=()=>{const name=$('#vName').value.trim()||'Mi vista';mviews.push({id:Date.now(), name, veh:mVeh, type:mType, q:mQ, sort:mSort});store.set('mviews',mviews); closeModal(); renderMaint(); toast('💾 Vista "'+name+'" guardada');};};
-
-let dueSig='';
-function updateDueUI(){const entries=[];const pushDate=(v,k,ds)=>{const d=daysUntil(ds); if(d===null) return;const info=dueInfo(ds);entries.push({v,label:(k==='revision'?'Revisión ':'ITV ')+fmtDate(ds),cls:info.cls,txt:info.txt,rank:d<0?0:(d<=30?1:2),val:d});};pushDate('coche','revision',maint.coche.revision);pushDate('coche','itv',maint.coche.itv);pushDate('moto','revision',maint.moto.revision);pushDate('moto','itv',maint.moto.itv);const sig=JSON.stringify([maint.coche.revision,maint.coche.itv,maint.moto.revision,maint.moto.itv,new Date().toDateString()]);if(sig===dueSig) return;dueSig=sig;const badge=$('#maintBadge');const n=entries.filter(e=>e.rank<=1).length;badge.hidden = n===0; badge.textContent=n;const sum=$('#maintSummary');sum.innerHTML=['coche','moto'].map(v=>{const mine=entries.filter(e=>e.v===v);if(!mine.length) return '<div class="hist-row">'+vehArt(v,'veh-sm')+'<span>'+MODES[v].label+'</span><span class="pill">Sin fechas</span></div>';mine.sort((a,b)=> a.rank-b.rank || a.val-b.val);const e=mine[0];return '<div class="hist-row">'+vehArt(v,'veh-sm')+'<span>'+MODES[v].label+' · '+e.label+'</span><span class="pill '+e.cls+'">'+e.txt+'</span></div>';}).join('');}
-
-/* ===== 🧩 PIEZAS ===== */
-const PART_EXCLUDE=['revisionGeneral','itv','alineacion'];
-let pVeh='all', pType='all', pQ='', pSort='dateDesc';
-function isPart(e){
-  if(PART_EXCLUDE.includes(e.type)) return false;
-  if(e.type==='otro') return !!(e.buyKind || Object.keys(e.specs||{}).length);
-  return true;
-}
-function partsAll(){ return mlog.filter(isPart); }
-function newer(a,b){ return ((a.date||'').localeCompare(b.date||'')) || ((a.km||0)-(b.km||0)) || (a.id-b.id); }
-function installedParts(){
-  const map={};
-  partsAll().forEach(e=>{ const k=e.vehicle+'|'+e.type; if(!map[k] || newer(e,map[k])>0) map[k]=e; });
-  return Object.values(map).sort((a,b)=> a.vehicle.localeCompare(b.vehicle) || newer(b,a));
-}
-function monthsSince(ds){ if(!ds) return null; const t=new Date(ds+'T00:00:00'); if(isNaN(t)) return null; return Math.max(0, Math.round((Date.now()-t.getTime())/2629800000)); }
-function kmSince(e){ const cur=maint[e.vehicle]&&maint[e.vehicle].km||0; return (e.km!=null && cur>e.km)? cur-e.km : null; }
-function specChips(e){
-  const vals=e.specs||{};
-  return specSchema(e.type).filter(f=>vals[f.k]!=null&&vals[f.k]!=='').map(f=>'<span class="spec-chip">'+esc(f.l)+': <b>'+esc(vals[f.k])+'</b></span>').join('');
-}
-function partsFiltered(){
-  let arr=partsAll();
-  if(pVeh!=='all') arr=arr.filter(e=>e.vehicle===pVeh);
-  if(pType!=='all') arr=arr.filter(e=>e.type===pType);
-  if(pQ){ const q=pQ.toLowerCase(); arr=arr.filter(e=>(mLabel(e)+' '+(e.notes||'')+' '+(e.custom||'')+' '+(e.buyName||'')+' '+(e.buyUrl||'')+' '+(e.buyAddr||'')+' '+Object.values(e.specs||{}).join(' ')).toLowerCase().includes(q)); }
-  const cmp={dateDesc:(a,b)=>newer(b,a),dateAsc:(a,b)=>newer(a,b),costDesc:(a,b)=>(b.cost||0)-(a.cost||0),kmDesc:(a,b)=>(b.km||0)-(a.km||0)}[pSort];
-  return arr.sort(cmp);
-}
-function partRow(e, installedIds){
-  const buy=buyText(e);
-  let buyHtml = buy? '<span class="buy">'+esc(buy)+'</span>' : '';
-  if(e.buyKind==='web' && e.buyUrl) buyHtml='<a class="buy-link" href="'+esc(e.buyUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(buy)+'</a>';
-  const wear=kmSince(e), mo=monthsSince(e.date);
-  const meta=[fmtDate(e.date), e.km!=null? e.km.toLocaleString('es-ES')+' km':'', e.cost!=null? '<span class="cost">'+fmtMoney(e.cost)+'</span>':'', buyHtml, vehArt(e.vehicle,'veh-sm')+' '+MODES[e.vehicle].label, installedIds.has(e.id)? '<span class="pill ok">Montada</span>':'<span class="pill">Sustituida</span>', wear!=null? '<span class="dist">'+wear.toLocaleString('es-ES')+' km de uso</span>':'', mo!=null? mo+' meses':''].filter(Boolean).join(' · ');
-  return '<article class="m-row"><div class="m-icon">'+mIcon(e)+'</div><div class="m-main"><h3>'+esc(mLabel(e))+'</h3><div class="m-meta">'+meta+'</div>'+(specChips(e)?'<div class="spec-chips" style="margin-top:6px">'+specChips(e)+'</div>':'')+(e.notes?'<div class="m-notes">📝 '+esc(e.notes)+'</div>':'')+'</div><div class="m-actions">'+(e.buyKind==='web'&&e.buyUrl?'<a class="btn" href="'+esc(e.buyUrl)+'" target="_blank" rel="noopener noreferrer">🔗</a>':'')+'<button class="btn" onclick="mView('+e.id+')">👁</button><button class="btn" onclick="mEdit('+e.id+')">✏️</button><button class="btn btn-del" onclick="mDel('+e.id+')">🗑️</button></div></article>';
-}
-function renderParts(){
-  const ps=$('#pSearch'); if(ps.value!==pQ) ps.value=pQ;
-  $('#pFilterVeh').value=pVeh; $('#pSort').value=pSort;
-  const ft=$('#pFilterType');
-  if(!ft.options.length){ ft.innerHTML='<option value="all">Todos los componentes</option>'+MTYPES.filter(t=>!PART_EXCLUDE.includes(t.id)).map(t=>'<option value="'+t.id+'">'+t.icon+' '+t.label+'</option>').join(''); }
-  ft.value=pType;
-  const inst=installedParts().filter(e=> pVeh==='all'||e.vehicle===pVeh);
-  const installedIds=new Set(installedParts().map(e=>e.id));
-  $('#pInstCount').textContent=inst.length;
-  $('#pInstalled').innerHTML = inst.length? inst.map(e=>{
-    const wear=kmSince(e), mo=monthsSince(e.date);
-    const buy=buyText(e);
-    return '<article class="part-card" style="--pc:'+MODES[e.vehicle].color+'">'
-      +'<div class="ph"><span class="pi">'+mIcon(e)+'</span><span style="flex:1;min-width:0"><b>'+esc(mLabel(e))+'</b><small>'+MODES[e.vehicle].icon+' '+esc(MODES[e.vehicle].label)+' · '+fmtDate(e.date)+'</small></span></div>'
-      +(specChips(e)?'<div class="spec-chips">'+specChips(e)+'</div>':'<div class="spec-chips"><span class="spec-chip">Sin características anotadas</span></div>')
-      +'<div class="part-meta">'+(e.cost!=null?'<span class="cost">'+fmtMoney(e.cost)+'</span>':'')+(e.km!=null?'<span>'+e.km.toLocaleString('es-ES')+' km</span>':'')+(wear!=null?'<span class="wear">'+wear.toLocaleString('es-ES')+' km de uso</span>':'')+(mo!=null?'<span>'+mo+' meses</span>':'')+'</div>'
-      +(buy?'<div class="part-meta">'+(e.buyKind==='web'&&e.buyUrl?'<a class="buy-link" href="'+esc(e.buyUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(buy)+'</a>':'<span class="buy">'+esc(buy)+'</span>')+(e.buyAddr?'<span>'+esc(e.buyAddr)+'</span>':'')+'</div>':'')
-      +'<div class="v-actions"><button class="btn" onclick="mView('+e.id+')">👁 Detalle</button><button class="btn" onclick="mEdit('+e.id+')">✏️ Editar</button></div>'
-      +'</article>';
-  }).join('') : '<div class="empty"><span>🧩</span>Aún no hay componentes registrados.<br>Apúntalos en 🔧 Taller con sus características.</div>';
-  const arr=partsFiltered();
-  $('#pCount').textContent=arr.length+' de '+partsAll().length;
-  $('#pList').innerHTML = arr.length? arr.map(e=>partRow(e,installedIds)).join('') : '<div class="empty"><span>🔍</span>Sin compras con estos filtros.</div>';
-  const all=partsAll();
-  const totalCost=all.reduce((s,e)=>s+(e.cost||0),0);
-  const last=all.slice().sort(newer).reverse()[0];
-  $('#pStats').innerHTML='<div class="stat-box"><b>'+all.length+'</b><small>Compras</small></div><div class="stat-box"><b>'+fmtMoney(totalCost)+'</b><small>Invertido</small></div><div class="stat-box"><b style="font-size:.8rem">'+(last?fmtDate(last.date):'—')+'</b><small>Última compra</small></div>';
-}
-$('#pSearch').addEventListener('input', e=>{ pQ=e.target.value; renderParts(); });
-$('#pFilterVeh').onchange=e=>{ pVeh=e.target.value; renderParts(); };
-$('#pFilterType').onchange=e=>{ pType=e.target.value; renderParts(); };
-$('#pSort').onchange=e=>{ pSort=e.target.value; renderParts(); };
-
-const SPEC_LABELS=(()=>{ const seen=[]; MTYPES.forEach(t=>specSchema(t.id).forEach(f=>{ if(!seen.includes(f.l)) seen.push(f.l); })); return seen; })();
-function partsCsvRows(){
-  const installedIds=new Set(installedParts().map(e=>e.id));
-  const rows=[['vehiculo','modelo_vehiculo','componente','estado','fecha_compra','km_instalacion','km_actuales','km_recorridos','meses_uso','coste_eur','canal_compra','tienda','direccion','enlace','taller_notas'].concat(SPEC_LABELS)];
-  partsAll().slice().sort(newer).reverse().forEach(e=>{
-    const vals=e.specs||{}; const byLabel={};
-    specSchema(e.type).forEach(f=>{ if(vals[f.k]!=null&&vals[f.k]!=='') byLabel[f.l]=vals[f.k]; });
-    const wear=kmSince(e), mo=monthsSince(e.date);
-    rows.push([
-      MODES[e.vehicle].label, MODES[e.vehicle].label, mLabel(e), installedIds.has(e.id)?'Montada ahora':'Sustituida',
-      e.date||'', e.km!=null?e.km:'', (maint[e.vehicle]&&maint[e.vehicle].km)||'', wear!=null?wear:'', mo!=null?mo:'',
-      e.cost!=null?e.cost:'', e.buyKind==='local'?'Local físico':e.buyKind==='web'?'Web':'', e.buyName||'', e.buyAddr||'', e.buyUrl||'', e.notes||''
-    ].concat(SPEC_LABELS.map(l=>byLabel[l]||'')));
-  });
-  return rows;
-}
-function doPartsCsv(){
-  const rows=partsCsvRows();
-  if(rows.length<2){ toast('Aún no hay componentes que exportar.'); return; }
-  download('aparca2-componentes.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
-  toast('🧩 CSV de componentes listo: '+(rows.length-1)+' compras con todas sus características.');
-}
-$('#pCsv').onclick=doPartsCsv;
-$('#expPartsCsv').onclick=doPartsCsv;
-function doPartsPdf(){
-  const w=window.open('','_blank');
-  if(!w){ toast('⚠️ Permite las ventanas emergentes para imprimir'); return; }
-  const inst=installedParts();
-  const instRows=inst.map(e=>'<tr><td>'+MODES[e.vehicle].icon+' '+esc(MODES[e.vehicle].label)+'</td><td>'+mIcon(e)+' '+esc(mLabel(e))+'</td><td>'+esc(specCSV(e)||'—')+'</td><td>'+esc(buyText(e)||'—')+(e.buyAddr?' · '+esc(e.buyAddr):'')+'</td><td>'+fmtDate(e.date)+'</td><td>'+(e.km!=null?e.km.toLocaleString('es-ES'):'—')+'</td><td>'+fmtMoney(e.cost)+'</td></tr>').join('');
-  const histRows=partsAll().slice().sort(newer).reverse().map(e=>'<tr><td>'+fmtDate(e.date)+'</td><td>'+MODES[e.vehicle].icon+' '+esc(mLabel(e))+'</td><td>'+esc(specCSV(e)||'—')+'</td><td>'+esc(buyText(e)||'—')+'</td><td>'+(e.km!=null?e.km.toLocaleString('es-ES'):'—')+'</td><td>'+fmtMoney(e.cost)+'</td><td>'+esc(e.notes||'—')+'</td></tr>').join('');
-  w.document.write('<!DOCTYPE html><html><head><title>Ficha de componentes · Aparca2</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#222}h1{color:#070B12;border-bottom:2px solid #4CC3FF;padding-bottom:10px}h2{margin-top:28px;color:#0A1628}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #ddd;padding:7px;text-align:left;font-size:12px;vertical-align:top}th{background:#f5f7fa}@media print{body{padding:0}}</style></head><body>');
-  w.document.write('<h1>🧩 Ficha de componentes · Aparca2</h1><p>Generado el '+new Date().toLocaleString('es-ES')+' · '+esc(MODES.coche.label)+' y '+esc(MODES.moto.label)+'</p>');
-  w.document.write('<h2>Montado ahora ('+inst.length+')</h2><table><tr><th>Vehículo</th><th>Componente</th><th>Características</th><th>Compra</th><th>Fecha</th><th>Km</th><th>Coste</th></tr>'+instRows+'</table>');
-  w.document.write('<h2>Historial de compras ('+partsAll().length+')</h2><table><tr><th>Fecha</th><th>Componente</th><th>Características</th><th>Tienda</th><th>Km</th><th>Coste</th><th>Notas</th></tr>'+histRows+'</table>');
-  w.document.write('<script>setTimeout(()=>window.print(),500)<\/script></body></html>');
-  w.document.close();
-  toast('📄 Ficha generada. Usa «Guardar como PDF».');
-}
-$('#pPdf').onclick=()=>{ if(needPro('ficha')) doPartsPdf(); };
-$('#expPartsPdf').onclick=()=>{ if(needPro('ficha')) doPartsPdf(); };
-
-$$('#fVehSel .m-btn').forEach(b=>b.onclick=()=>{fVehicle=b.dataset.fv; store.set('fvehicle',fVehicle); renderFuel(); buzz(25);});
-$('#fDate').value=todayStr();
-$('#fLiters').addEventListener('input', calcTotal);
-$('#fPrice').addEventListener('input', calcTotal);
-function calcTotal(){const l=parseFloat($('#fLiters').value);const p=parseFloat($('#fPrice').value);if(l>0 && p>0){$('#fTotal').value=(l*p).toFixed(2);}}
-$('#fAdd').onclick=()=>{const date=$('#fDate').value || todayStr();const km=parseFloat($('#fKm').value);const liters=parseFloat($('#fLiters').value);const price=parseFloat($('#fPrice').value);let total=parseFloat($('#fTotal').value);const station=$('#fStation').value.trim();if(!km || !liters || !price){toast('⚠️ Introduce al menos km, litros y precio/litro');return;}if(isNaN(total) || total<=0) total = liters * price;const e={id:Date.now(), vehicle:fVehicle, date, km, liters, price, total, station, created:Date.now()};fuelLog.unshift(e); store.set('fuelLog',fuelLog);if(km>(maint[fVehicle].km||0)){ maint[fVehicle].km=km; store.set('maint',maint); renderParts(); }$('#fKm').value=''; $('#fLiters').value=''; $('#fPrice').value=''; $('#fTotal').value=''; $('#fStation').value='';renderFuel(); beep([660,880]); buzz(60);toast('⛽ Repostaje guardado');};
-
-function fFiltered(){let arr=fuelLog.slice();if(fVeh!=='all') arr=arr.filter(e=>e.vehicle===fVeh);const cmp={dateDesc:(a,b)=> (b.date||'').localeCompare(a.date||'') || b.id-a.id,dateAsc:(a,b)=> (a.date||'').localeCompare(b.date||'') || a.id-b.id,kmDesc:(a,b)=> (b.km||0)-(a.km||0)}[fSort];return arr.sort(cmp);}
-
-function renderFuel(){$$('#fVehSel .m-btn').forEach(b=>{ const on=b.dataset.fv===fVehicle; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });$('#fFilterVeh').value=fVeh; $('#fSort').value=fSort;const arr=fFiltered();$('#fCount').textContent=arr.length+' repostajes';const list=$('#fList');if(!arr.length){list.innerHTML='<div class="empty"><span>⛽</span>Aún no has apuntado ningún repostaje.</div>';} else {list.innerHTML=arr.map(e=>'<article class="m-row">'+'<div class="m-icon">⛽</div>'+'<div class="m-main"><h3>'+fmtMoney(e.total)+'</h3><div class="m-meta">'+fmtDate(e.date)+' · '+e.liters+'L · '+fmtMoney(e.price)+'/L'+(e.station?' · '+esc(e.station):'')+' · '+vehArt(e.vehicle,'veh-sm')+' '+e.km.toLocaleString('es-ES')+'km</div></div>'+'<div class="m-actions"><button class="btn btn-del" onclick="fDel('+e.id+')" aria-label="Eliminar">🗑️</button></div>'+'</article>').join('');}const totalLiters=arr.reduce((s,e)=>s+(e.liters||0),0);const totalCost=arr.reduce((s,e)=>s+(e.total||0),0);const avgPrice=totalLiters>0?totalCost/totalLiters:0;$('#fStats').innerHTML='<div class="stat-box"><b>'+arr.length+'</b><small>Repostajes</small></div>'+'<div class="stat-box"><b>'+fmtMoney(totalCost)+'</b><small>Gasto total</small></div>'+'<div class="stat-box"><b>'+fmtMoney(avgPrice)+'</b><small>Precio medio/L</small></div>';const sortedByKm=[...arr].sort((a,b)=>a.km-b.km);let consumHtml='';if(sortedByKm.length>=2){let totalCons=0, count=0;for(let i=1;i<sortedByKm.length;i++){const prev=sortedByKm[i-1];const curr=sortedByKm[i];if(curr.vehicle===prev.vehicle && curr.km>prev.km){const distKm=curr.km-prev.km;const cons=(curr.liters/distKm)*100;totalCons+=cons; count++;}}if(count>0){const avgCons=totalCons/count;consumHtml='<div class="stat-box" style="margin-top:10px"><b>'+avgCons.toFixed(1)+' L/100km</b><small>Consumo medio real</small></div>';}}$('#fConsumption').innerHTML=consumHtml;}
-
-$('#fFilterVeh').onchange=e=>{ fVeh=e.target.value; renderFuel(); };$('#fSort').onchange=e=>{ fSort=e.target.value; renderFuel(); };
-window.fDel=id=>{const prev=fuelLog.slice();fuelLog=fuelLog.filter(e=>e.id!==id);store.set('fuelLog',fuelLog); renderFuel(); toast('🗑️ Repostaje eliminado','Deshacer',()=>{fuelLog=prev;store.set('fuelLog',fuelLog);renderFuel();});};
-function doFCsv(){const rows=[['vehiculo','fecha','km','litros','precio_l','total','gasolinera']];fFiltered().forEach(e=>rows.push([MODES[e.vehicle].label, e.date||'', e.km||'', e.liters||'', e.price||'', e.total||'', e.station||'']));download('aparca2-combustible.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');toast('📊 CSV de combustible listo');}
-$('#fCsv').onclick=doFCsv;
-
-/* ===== PRECIOS GUARDADOS ===== */
-function gasFetchText(url, ms){
-  return new Promise((ok,no)=>{
-    const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(), ms);
-    fetch(url,{signal:ctl.signal}).then(r=>{ clearTimeout(t); if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); }).then(ok).catch(e=>{ clearTimeout(t); no(e); });
-  });
-}
-async function gasCollect(){
-  const order = gasSourcePref==='miteco' ? ['miteco'] : gasSourcePref==='mirror' ? ['mirror'] : ['miteco','mirror'];
-  const direct = u=>u;
-  const proxies = [
-    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
-    u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
-    u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u)
-  ];
-  const attempts=[];
-  order.forEach(id=>attempts.push({id, wrap:direct, ms: id==='miteco'?7000:15000}));
-  order.forEach(id=>proxies.forEach(w=>attempts.push({id, wrap:w, ms:15000})));
-  let lastErr=null;
-  for(const a of attempts){
-    try{
-      const txt=await gasFetchText(a.wrap(GAS_SOURCES[a.id].url), a.ms);
-      const parsed=GAS_SOURCES[a.id].parse(txt);
-      if(parsed && parsed.list && parsed.list.length) return {source:a.id, list:parsed.list, date:parsed.date||''};
-      throw new Error('vacío');
-    }catch(e){ lastErr=e; }
-  }
-  throw lastErr||new Error('red');
-}
-function fillTownDatalist(){
-  if(!gasNational) return;
-  const names=[...new Set(gasNational.map(s=>s.loc).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
-  $('#townList').innerHTML=names.slice(0,2000).map(n=>'<option value="'+esc(n)+'"></option>').join('');
-}
-async function gasEnsureNational(force){
-  if(gasNational && !force) return {source:gasNationalSource, list:gasNational, date:gasNationalDate};
-  const got=await gasCollect();
-  gasNational=got.list; gasNationalSource=got.source; gasNationalDate=got.date;
-  fillTownDatalist();
-  return got;
-}
-function gasParams(){ return { radius:Number($('#gasRadius').value)||25, limit:Number($('#gasLimit').value)||100 }; }
-function gasSaveAll(){ store.set('gasStations',gasStations); store.set('gasZones',gasZones); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); }
-function gasMergeZone(zone, stations){
-  gasStations = gasStations.filter(s=>s.zone!==zone.id).concat(stations);
-  const i=gasZones.findIndex(z=>z.id===zone.id);
-  zone.count=stations.length; zone.date=Date.now();
-  if(i>=0) gasZones[i]=zone; else gasZones.push(zone);
-  while(gasStations.length>900 && gasZones.length>1){
-    const oldest=gasZones.slice().sort((a,b)=>a.date-b.date)[0];
-    gasStations=gasStations.filter(s=>s.zone!==oldest.id);
-    gasZones=gasZones.filter(z=>z.id!==oldest.id);
-  }
-  gasLastUpdate=Date.now();
-  gasSaveAll();
-}
-function gasZoneLabel(id){ const z=gasZones.find(x=>x.id===id); return z?z.label:id; }
-function renderGasZones(){
-  const box=$('#gasZonesList');
-  if(!gasZones.length){ box.innerHTML='<div class="empty" style="padding:14px"><span>🗺️</span>Aún no has guardado ninguna zona.<br>Descarga tu zona (GPS) o una población de destino.</div>'; return; }
-  box.innerHTML=gasZones.slice().sort((a,b)=>(a.kind==='gps'?-1:1)-(b.kind==='gps'?-1:1) || a.label.localeCompare(b.label,'es')).map(z=>{
-    const when=z.date? new Date(z.date).toLocaleDateString('es-ES',{day:'2-digit',month:'short'}) : '—';
-    const lock = (z.kind==='town' && !isPro())? ' <span class="pill warn">PRO</span>':'';
-    return '<div class="zone-row'+(gasZoneView===z.id?' on':'')+'">'
-      +'<span class="zi">'+(z.kind==='gps'?'📍':'🎯')+'</span>'
-      +'<span class="zl"><b>'+esc(z.label)+lock+'</b><small>'+z.count+' gasolineras · guardada '+when+'</small></span>'
-      +'<button class="btn" data-gas="zone-view" data-zone="'+esc(z.id)+'" title="Ver esta zona">👁</button>'
-      +'<button class="btn" data-gas="zone-refresh" data-zone="'+esc(z.id)+'" title="Actualizar esta zona">🔄</button>'
-      +'<button class="btn btn-del" data-gas="zone-delete" data-zone="'+esc(z.id)+'" title="Borrar esta zona">🗑️</button>'
-      +'</div>';
-  }).join('');
-}
-function renderGas(){
-  const {radius,limit}=gasParams();
-  $('#gasCount').textContent=gasStations.length;
-  const zsel=$('#gasZone');
-  zsel.innerHTML='<option value="all">Todas las zonas ('+gasZones.length+')</option>'+gasZones.map(z=>'<option value="'+esc(z.id)+'">'+esc(z.label)+' ('+z.count+')</option>').join('');
-  if(gasZoneView!=='all' && !gasZones.some(z=>z.id===gasZoneView)) gasZoneView='all';
-  zsel.value=gasZoneView;
-  $('#gasZoneClear').hidden = gasZoneView==='all';
-  renderGasZones();
-  const net = navigator.onLine? '' : ' · 📴 sin conexión (mostrando datos guardados)';
-  const src = gasSourceUsed? (GAS_SOURCES[gasSourceUsed]? GAS_SOURCES[gasSourceUsed].label : gasSourceUsed) : '';
-  const prod = gasSourceUsed==='mirror'? ' · productos: '+GAS_SOURCES.mirror.note : '';
-  $('#gasLastUpdate').textContent = gasStations.length
-    ? '📅 Guardado: '+new Date(gasLastUpdate).toLocaleString('es-ES')+(gasDataDate?' · datos de: '+gasDataDate:'')+' · '+gasZones.length+' zona(s) · '+gasStations.length+' estaciones · fuente: '+src+prod+net
-    : '⚠️ Sin datos guardados. Descarga con internet tu zona y/o tu destino antes de salir.'+net;
-  const list=$('#gasList');
-  if(!gasStations.length){ list.innerHTML='<div class="empty"><span>📥</span>Sin gasolineras guardadas.<br>Descarga con internet y consúltalas luego sin conexión.</div>'; return; }
-  let arr=gasStations.filter(s=> gasZoneView==='all' ? true : s.zone===gasZoneView);
-  arr=arr.filter(s=> s.zoneKind==='town' ? true : s.dist<=radius);
-  if(gasQ){ const q=gasQ.toLowerCase(); arr=arr.filter(s=>(s.rotulo+' '+s.dir+' '+s.loc+' '+s.prov+' '+(s.zoneLabel||'')).toLowerCase().includes(q)); }
-  arr.sort(gasSortBy==='price'
-    ? (a,b)=>{const pa=a.p[gasFuelKey],pb=b.p[gasFuelKey];if(pa==null&&pb==null)return a.dist-b.dist;if(pa==null)return 1;if(pb==null)return -1;return pa-pb||a.dist-b.dist;}
-    : (a,b)=>a.dist-b.dist);
-  arr=arr.slice(0,limit);
-  if(!arr.length){ list.innerHTML='<div class="empty"><span>🔍</span>Sin resultados con estos filtros.<br>Amplía el radio (zona GPS), cambia de zona o descarga de nuevo.</div>'; return; }
-  const prices=arr.map(s=>s.p[gasFuelKey]).filter(v=>v!=null);
-  const minP=prices.length?Math.min(...prices):null;
-  list.innerHTML=arr.map(s=>{
-    const p=s.p[gasFuelKey];
-    const cheap=(p!=null&&minP!=null&&p===minP&&arr.length>1);
-    const maps='https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lng+'&travelmode=driving';
-    return '<article class="m-row">'
-      +'<div class="m-icon">⛽</div>'
-      +'<div class="m-main"><h3>'+esc(s.rotulo)+(cheap?' <span class="pill ok">Más barata</span>':'')+'</h3>'
-      +'<div class="m-meta">'+esc(s.dir)+' · '+esc(s.loc)+' ('+esc(s.prov)+')</div>'
-      +'<div class="m-meta"><span class="dist">a '+s.dist.toLocaleString('es-ES',{maximumFractionDigits:1})+' km</span><span class="gas-price">'+GAS_LABEL[gasFuelKey]+': '+fmtGasPrice(p)+'</span>'+(gasZoneView==='all'?'<span class="pill">'+esc(s.zoneLabel||gasZoneLabel(s.zone))+'</span>':'')+'</div>'
-      +(s.hor?'<div class="m-notes">🕒 '+esc(s.hor)+'</div>':'')
-      +'</div>'
-      +'<div class="m-actions"><button class="btn" data-gas="use" data-id="'+esc(s.id)+'" data-zone="'+esc(s.zone)+'" title="Copiar al formulario de repostaje">⛽</button><a class="btn" href="'+maps+'" target="_blank" rel="noopener noreferrer" title="Cómo llegar">🧭</a></div>'
-      +'</article>';
-  }).join('');
-}
-function gasUseStation(id,zone){
-  const s=gasStations.find(x=>String(x.id)===String(id)&&x.zone===zone); if(!s) return;
-  $('#fStation').value=s.rotulo;
-  $('#fuelFormCard').scrollIntoView({behavior:'smooth',block:'center'});
-  toast('⛽ '+s.rotulo+' copiada al formulario de repostaje');
-}
-async function gasZoneDelete(id){
-  const z=gasZones.find(x=>x.id===id); if(!z) return;
-  const ok=await askConfirm({title:'Borrar zona', text:'Se eliminarán "'+z.label+'" y sus '+z.count+' gasolineras guardadas. Justo después podrás deshacer.', ok:'Borrar zona', danger:true});
-  if(!ok) return;
-  const prevS=gasStations.slice(), prevZ=gasZones.slice(), prevV=gasZoneView;
-  gasStations=gasStations.filter(s=>s.zone!==id);
-  gasZones=gasZones.filter(x=>x.id!==id);
-  if(gasZoneView===id) gasZoneView='all';
-  gasSaveAll(); renderGas();
-  toast('🗑️ Zona "'+z.label+'" borrada','Deshacer',()=>{gasStations=prevS;gasZones=prevZ;gasZoneView=prevV;gasSaveAll();renderGas();});
-}
-function gasBusy(btn,on,label){ if(!btn) return; if(on){ btn.dataset.old=btn.textContent; btn.textContent=label||'⏳'; btn.classList.add('busy'); } else { btn.textContent=btn.dataset.old||btn.textContent; btn.classList.remove('busy'); } }
-async function gasRefreshZones(ids, btn){
-  if(!ids.length){ toast('No hay zonas guardadas que actualizar'); return; }
-  if(!navigator.onLine){ toast('⚠️ Necesitas internet para actualizar. Los guardados siguen disponibles.'); return; }
-  gasBusy(btn,true,'⏳ Actualizando…');
-  try{
-    const got=await gasEnsureNational(true);
-    const {radius,limit}=gasParams();
-    const keep=gasStations.filter(s=>!ids.includes(s.zone));
-    let rebuilt=[]; const zones=gasZones.slice();
-    for(const id of ids){
-      const z=zones.find(x=>x.id===id); if(!z) continue;
-      let rows=[];
-      if(z.kind==='gps'){
-        let lat=z.lat, lng=z.lng;
-        if(lat==null||lng==null){
-          try{ const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:8000,maximumAge:60000})); lat=pos.coords.latitude; lng=pos.coords.longitude; }catch(e){ lat=null; }
-        }
-        if(lat==null){ rows=gasStations.filter(s=>s.zone===z.id); }
-        else{
-          z.lat=lat; z.lng=lng;
-          rows=got.list.filter(s=>haversineKm(lat,lng,s.lat,s.lng)<=radius).map(s=>Object.assign({},s,{dist:Math.round(haversineKm(lat,lng,s.lat,s.lng)*10)/10}));
-          rows.sort((a,b)=>a.dist-b.dist); rows=rows.slice(0,limit);
-        }
-      } else {
-        const key=normTown(z.name||z.label.replace(/^🎯\s*/,''));
-        let match=got.list.filter(s=>normTown(s.loc)===key);
-        if(!match.length) match=got.list.filter(s=>normTown(s.loc).includes(key));
-        if(match.length){
-          const lat=match.reduce((a,s)=>a+s.lat,0)/match.length, lng=match.reduce((a,s)=>a+s.lng,0)/match.length;
-          z.lat=lat; z.lng=lng;
-          rows=match.map(s=>Object.assign({},s,{dist:Math.round(haversineKm(lat,lng,s.lat,s.lng)*10)/10}));
-          rows.sort((a,b)=>a.dist-b.dist); rows=rows.slice(0,limit);
-        } else { rows=gasStations.filter(s=>s.zone===z.id); }
-      }
-      rows.forEach(s=>{ s.zone=z.id; s.zoneKind=z.kind; s.zoneLabel=z.label; });
-      z.count=rows.length; z.date=Date.now();
-      rebuilt=rebuilt.concat(rows);
-    }
-    gasStations=keep.concat(rebuilt);
-    gasZones=zones;
-    gasSourceUsed=got.source; gasDataDate=got.date||''; gasLastUpdate=Date.now();
-    gasSaveAll(); renderGas(); beep([660,880]); buzz(60);
-    toast('🔄 '+ids.length+' zona(s) actualizadas · fuente: '+GAS_SOURCES[got.source].label);
-  }catch(e){
-    toast('⚠️ No se pudo actualizar (conexión o servicio). Se mantienen los datos guardados.');
-  }finally{ gasBusy(btn,false); }
-}
-async function gasDownloadGPS(){
-  if(!navigator.onLine){ toast('⚠️ Necesitas internet para descargar precios. Los guardados siguen disponibles.'); return; }
-  if(!navigator.geolocation){ toast('⚠️ Este dispositivo no ofrece GPS'); return; }
-  const btn=$('#gasDownload'); gasBusy(btn,true,'⏳ Descargando…');
-  try{
-    const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:10000,maximumAge:60000}));
-    const lat=pos.coords.latitude, lng=pos.coords.longitude;
-    const got=await gasEnsureNational(false);
-    const {radius,limit}=gasParams();
-    const near=[];
-    got.list.forEach(s=>{
-      const d=haversineKm(lat,lng,s.lat,s.lng);
-      if(d>radius) return;
-      near.push(Object.assign({},s,{dist:Math.round(d*10)/10, zone:'gps', zoneKind:'gps', zoneLabel:'Mi zona (GPS)'}));
-    });
-    near.sort((a,b)=>a.dist-b.dist);
-    const zone={id:'gps', label:'Mi zona (GPS)', kind:'gps', lat, lng, name:''};
-    gasSourceUsed=got.source; gasDataDate=got.date||'';
-    gasMergeZone(zone, near.slice(0,limit));
-    gasZoneView='gps';
-    renderGas(); beep([660,880]); buzz(60);
-    toast('✅ '+Math.min(near.length,limit)+' gasolineras de tu zona guardadas (radio '+radius+' km) · fuente: '+GAS_SOURCES[got.source].label);
-  }catch(e){
-    toast('⚠️ No se pudieron descargar los precios de tu zona. Se mantienen los guardados; revisa la conexión o prueba más tarde.');
-  }finally{ gasBusy(btn,false); }
-}
-async function gasDownloadTown(){
-  const name=$('#gasTown').value.trim();
-  if(!name){ toast('✍️ Escribe la población de destino (ej. Benidorm)'); $('#gasTown').focus(); return; }
-  if(!navigator.onLine && !gasNational){ toast('⚠️ Sin internet y sin datos de esta sesión: no puedo buscar esa población. Conéctate un momento y reintenta.'); return; }
-  const btn=$('#gasTownDownload'); gasBusy(btn,true,'⏳ Buscando…');
-  try{
-    const got=await gasEnsureNational(false);
-    const key=normTown(name);
-    let match=got.list.filter(s=>normTown(s.loc)===key);
-    if(!match.length) match=got.list.filter(s=>normTown(s.loc).includes(key));
-    if(!match.length){ toast('⚠️ No encuentro "'+name+'" en los datos. Prueba el nombre oficial del municipio o revisa la ortografía.'); return; }
-    const lat=match.reduce((a,s)=>a+s.lat,0)/match.length;
-    const lng=match.reduce((a,s)=>a+s.lng,0)/match.length;
-    const {limit}=gasParams();
-    const rows=match.map(s=>Object.assign({},s,{dist:Math.round(haversineKm(lat,lng,s.lat,s.lng)*10)/10}));
-    rows.sort((a,b)=>a.dist-b.dist);
-    const label=match[0].loc||name;
-    const zone={id:'town:'+key, label:'🎯 '+label, kind:'town', lat, lng, name:label};
-    rows.forEach(s=>{ s.zone=zone.id; s.zoneKind='town'; s.zoneLabel=zone.label; });
-    gasSourceUsed=got.source; gasDataDate=got.date||'';
-    gasMergeZone(zone, rows.slice(0,limit));
-    gasZoneView=zone.id;
-    renderGas(); beep([660,880]); buzz(60);
-    toast('✅ '+Math.min(rows.length,limit)+' gasolineras de '+label+' guardadas para consultar sin internet');
-  }catch(e){
-    toast('⚠️ No se pudo descargar el destino (conexión o servicio). Se mantienen los guardados.');
-  }finally{ gasBusy(btn,false); }
-}
-document.addEventListener('click', e=>{
-  const b=e.target.closest('button[data-gas]'); if(!b) return;
-  const act=b.dataset.gas, z=b.dataset.zone||'', id=b.dataset.id||'';
-  if(act==='zone-view'){ gasZoneView=z; renderGas(); toast('👁 Mostrando: '+gasZoneLabel(z)); }
-  else if(act==='zone-refresh'){ const zz=gasZones.find(x=>x.id===z); if(zz&&zz.kind==='town'&&!isPro()){ openPro('refresh'); return; } gasRefreshZones([z], b); }
-  else if(act==='zone-delete'){ gasZoneDelete(z); }
-  else if(act==='use'){ gasUseStation(id,z); }
-});
-$('#gasDownload').onclick=gasDownloadGPS;
-$('#gasTownDownload').onclick=()=>{ if(needPro('destinos')) gasDownloadTown(); };
-$('#gasTown').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); if(needPro('destinos')) gasDownloadTown(); } });
-$('#gasRefresh').onclick=function(){ const btn=this; if(needPro('refresh')) gasRefreshZones(gasZones.map(z=>z.id), btn); };
-$('#gasZoneClear').onclick=()=>{ if(gasZoneView!=='all') gasZoneDelete(gasZoneView); };
-$('#gasClear').onclick=async ()=>{
-  if(!gasStations.length){ toast('No hay precios guardados que borrar'); return; }
-  const ok=await askConfirm({title:'Borrar todos los precios', text:'Se eliminarán todas las zonas ('+gasZones.length+') y las '+gasStations.length+' gasolineras guardadas. Podrás deshacer justo después.', ok:'Borrar todo', danger:true});
-  if(!ok) return;
-  const prevS=gasStations.slice(), prevZ=gasZones.slice(), prevT=gasLastUpdate, prevSrc=gasSourceUsed, prevD=gasDataDate;
-  gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all';
-  gasSaveAll(); renderGas();
-  toast('🗑️ Precios borrados','Deshacer',()=>{gasStations=prevS;gasZones=prevZ;gasLastUpdate=prevT;gasSourceUsed=prevSrc;gasDataDate=prevD;gasSaveAll();renderGas();});
-};
-$('#gasZone').onchange=e=>{ gasZoneView=e.target.value; renderGas(); };
-$('#gasSearch').addEventListener('input', e=>{ gasQ=e.target.value; renderGas(); });
-$('#gasFuel').onchange=e=>{ gasFuelKey=e.target.value; renderGas(); };
-$('#gasSort').onchange=e=>{ gasSortBy=e.target.value; renderGas(); };
-$('#gasRadius').onchange=renderGas;
-$('#gasLimit').onchange=renderGas;
-$('#gasSource').value=gasSourcePref;
-$('#gasSource').onchange=e=>{ gasSourcePref=e.target.value; store.set('gasSourcePref',gasSourcePref); gasNational=null; toast('Fuente para la próxima descarga: '+(gasSourcePref==='auto'?'automática (oficial → espejo)':GAS_SOURCES[gasSourcePref].label)); };
-
-/* ===== FOTOS DE TUS VEHÍCULOS + RECORTADOR ===== */
-const CROP_W=480, CROP_H=267, CROP_A=CROP_W/CROP_H;
-const CROP_PRESETS={
-  completa:{z:1,x:.5,y:.5,fit:'contain'},
-  centro:{z:1,x:.5,y:.5,fit:'cover'},
-  izquierda:{z:.5,x:.25,y:.5,fit:'cover'},
-  derecha:{z:.5,x:.75,y:.5,fit:'cover'},
-  coche:{z:.68,x:.33,y:.5,fit:'cover'},
-  moto:{z:.40,x:.82,y:.5,fit:'cover'}
-};
-let cropState={mode:'moto', z:1, x:.5, y:.5, rot:0, fit:'contain', bg:'#0A0D12'};
-let cropImg=null;
-function compressTo(file, max, q, cb){
-  const img=new Image(), rd=new FileReader();
-  rd.onload=()=>{ img.onload=()=>{ const c=document.createElement('canvas'), r=Math.min(1,max/Math.max(img.width,img.height)); c.width=Math.round(img.width*r); c.height=Math.round(img.height*r); c.getContext('2d').drawImage(img,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',q)); }; img.src=rd.result; };
-  rd.readAsDataURL(file);
-}
-function cropDefaults(){
-  const wide = cropImg && cropImg.naturalWidth/cropImg.naturalHeight > 2.2;
-  const p = wide ? (CROP_PRESETS[cropState.mode]||CROP_PRESETS.centro) : CROP_PRESETS.completa;
-  cropState.z=p.z; cropState.x=p.x; cropState.y=p.y; cropState.rot=0; cropState.fit=p.fit;
-}
-function drawCrop(){
-  const c=$('#cropCanvas'); if(!c||!cropImg||!cropImg.complete||!cropImg.naturalWidth) return;
-  const ctx=c.getContext('2d');
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle=cropState.bg; ctx.fillRect(0,0,CROP_W,CROP_H);
-  ctx.save();
-  ctx.translate(CROP_W/2, CROP_H/2);
-  ctx.rotate(cropState.rot*Math.PI/180);
-  if(cropState.fit==='cover'){
-    let w=cropState.z*cropImg.naturalWidth, h=w/CROP_A;
-    if(h>cropImg.naturalHeight){ h=cropImg.naturalHeight; w=h*CROP_A; }
-    let sx=cropState.x*cropImg.naturalWidth - w/2;
-    let sy=cropState.y*cropImg.naturalHeight - h/2;
-    sx=Math.max(0,Math.min(cropImg.naturalWidth-w,sx));
-    sy=Math.max(0,Math.min(cropImg.naturalHeight-h,sy));
-    ctx.drawImage(cropImg,sx,sy,w,h,-CROP_W/2,-CROP_H/2,CROP_W,CROP_H);
-  } else {
-    const base=Math.min(CROP_W/cropImg.naturalWidth, CROP_H/cropImg.naturalHeight);
-    const s=base*cropState.z;
-    const dw=cropImg.naturalWidth*s, dh=cropImg.naturalHeight*s;
-    const ox=(cropState.x-.5)*CROP_W*.6, oy=(cropState.y-.5)*CROP_H*.6;
-    ctx.drawImage(cropImg,0,0,cropImg.naturalWidth,cropImg.naturalHeight, -dw/2+ox, -dh/2+oy, dw, dh);
-  }
-  ctx.restore();
-}
-function syncCropUI(){
-  $('#cropZoom').value=cropState.z; $('#cropZoomVal').textContent=Math.round(cropState.z*100)+'%';
-  $('#cropX').value=cropState.x; $('#cropY').value=cropState.y;
-  $('#cropRot').value=cropState.rot; $('#cropRotVal').textContent=cropState.rot+'°';
-  $('#cropBg').value=cropState.bg;
-  $$('#cropFit .btn').forEach(b=>b.classList.toggle('on', b.dataset.fit===cropState.fit));
-  const wide = cropImg && cropImg.naturalWidth/cropImg.naturalHeight > 2.2;
-  $('#preCoche').hidden=!wide; $('#preMoto').hidden=!wide;
-  drawCrop();
-}
-function openCrop(mode, src){
-  cropState.mode=mode;
-  cropImg=new Image();
-  cropImg.onload=()=>{ cropDefaults(); syncCropUI(); };
-  cropImg.src=src;
-  modal('<h3>✂️ Encuadre de '+esc(MODES[mode].label)+'</h3>'
-    +'<canvas id="cropCanvas" class="crop-canvas" width="'+CROP_W+'" height="'+CROP_H+'"></canvas>'
-    +'<div class="crop-presets">'
-    +'<button class="btn" data-crop="completa">Encajar entera</button>'
-    +'<button class="btn" data-crop="centro">Recortar centro</button>'
-    +'<button class="btn" data-crop="izquierda">Mitad izquierda</button>'
-    +'<button class="btn" data-crop="derecha">Mitad derecha</button>'
-    +'<button class="btn" id="preCoche" data-crop="coche" hidden>Coche (imagen doble)</button>'
-    +'<button class="btn" id="preMoto" data-crop="moto" hidden>Moto (imagen doble)</button>'
-    +'</div>'
-    +'<div class="crop-tools">'
-    +'<div class="crop-row"><b>Zoom</b><input type="range" id="cropZoom" min="0.3" max="2.5" step="0.01" value="1"><span id="cropZoomVal">100%</span></div>'
-    +'<div class="crop-row"><b>Giro</b><input type="range" id="cropRot" min="-20" max="20" step="1" value="0"><span id="cropRotVal">0°</span></div>'
-    +'<div class="crop-row"><b>Horizontal</b><input type="range" id="cropX" min="0" max="1" step="0.01" value="0.5"><span></span></div>'
-    +'<div class="crop-row"><b>Vertical</b><input type="range" id="cropY" min="0" max="1" step="0.01" value="0.5"><span></span></div>'
-    +'<div class="crop-row"><b>Ajuste</b><span class="crop-fit" id="cropFit" style="flex:1"><button class="btn" data-fit="contain">Encajar</button><button class="btn" data-fit="cover">Recortar</button></span></div>'
-    +'<div class="crop-row"><b>Fondo</b><input type="color" id="cropBg" value="#0A0D12"><button class="btn" id="cropReset">Restablecer</button></div>'
-    +'</div>'
-    +'<div class="m-actions" style="margin-top:14px"><button class="btn" id="cropCancel">Cancelar</button><button class="btn" id="cropPng">⬇️ PNG</button><button class="btn btn-pri" id="cropSave">Guardar recorte</button></div>');
-  $('#cropZoom').oninput=e=>{ cropState.z=+e.target.value; $('#cropZoomVal').textContent=Math.round(cropState.z*100)+'%'; drawCrop(); };
-  $('#cropRot').oninput=e=>{ cropState.rot=+e.target.value; $('#cropRotVal').textContent=cropState.rot+'°'; drawCrop(); };
-  $('#cropX').oninput=e=>{ cropState.x=+e.target.value; drawCrop(); };
-  $('#cropY').oninput=e=>{ cropState.y=+e.target.value; drawCrop(); };
-  $('#cropBg').oninput=e=>{ cropState.bg=e.target.value; drawCrop(); };
-  $('#cropReset').onclick=()=>{ cropDefaults(); syncCropUI(); };
-  $('#cropCancel').onclick=closeModal;
-  $('#cropPng').onclick=()=>{ drawCrop(); const a=document.createElement('a'); a.href=$('#cropCanvas').toDataURL('image/png'); a.download='veh-'+mode+'.png'; a.click(); toast('⬇️ veh-'+mode+'.png descargado: súbelo a la raíz del repo si quieres usarlo sin foto propia'); };
-  $('#cropSave').onclick=()=>{
-    drawCrop();
-    vehPhotos[mode]=$('#cropCanvas').toDataURL('image/jpeg',.85);
-    store.set('vehPhotos',vehPhotos);
-    closeModal(); refreshVehUI(); beep([660,880]);
-    toast('📸 Encuadre de '+MODES[mode].label+' guardado');
-  };
-  syncCropUI();
-}
-document.addEventListener('click', e=>{
-  const f=e.target.closest('#cropFit .btn'); if(f){ cropState.fit=f.dataset.fit; syncCropUI(); return; }
-  const b=e.target.closest('button[data-crop]'); if(!b) return;
-  const p=CROP_PRESETS[b.dataset.crop]; if(!p) return;
-  cropState.z=p.z; cropState.x=p.x; cropState.y=p.y; cropState.rot=0; cropState.fit=p.fit;
-  syncCropUI();
-});
-function refreshVehUI(){
-  fillVehArt();
-  $('#prevCoche').innerHTML = vehArt('coche','veh-md');
-  $('#prevMoto').innerHTML = vehArt('moto','veh-md');
-  render(); renderMaint(); renderParts(); renderFuel();
-}
-$('#pickCoche').onclick=()=>$('#photoCoche').click();
-$('#pickMoto').onclick=()=>$('#photoMoto').click();
-$('#photoCoche').onchange=e=>{ const f=e.target.files[0]; if(!f) return; compressTo(f,1400,.85,d=>{ vehOrig.coche=d; vehSource=d; store.set('vehOrig',vehOrig); openCrop('coche',d); }); e.target.value=''; };
-$('#photoMoto').onchange=e=>{ const f=e.target.files[0]; if(!f) return; compressTo(f,1400,.85,d=>{ vehOrig.moto=d; vehSource=d; store.set('vehOrig',vehOrig); openCrop('moto',d); }); e.target.value=''; };
-$('#cropCoche').onclick=()=>{ const src=vehOrig.coche||vehSource; if(!src){ toast('Primero elige una foto del coche'); return; } openCrop('coche',src); };
-$('#cropMoto').onclick=()=>{ const src=vehOrig.moto||vehSource; if(!src){ toast('Primero elige una foto de la moto'); return; } openCrop('moto',src); };
-$('#sameImg').onclick=()=>{
-  const src=vehSource||vehOrig.coche||vehOrig.moto;
-  if(!src){ toast('Primero elige una imagen con "Elegir"'); return; }
-  openCrop(mode==='coche'?'moto':'coche', src);
-};
-$('#rmCoche').onclick=()=>{ delete vehPhotos.coche; delete vehOrig.coche; store.set('vehPhotos',vehPhotos); store.set('vehOrig',vehOrig); refreshVehUI(); toast('🗑️ Foto del coche quitada'); };
-$('#rmMoto').onclick=()=>{ delete vehPhotos.moto; delete vehOrig.moto; store.set('vehPhotos',vehPhotos); store.set('vehOrig',vehOrig); refreshVehUI(); toast('🗑️ Foto de la moto quitada'); };
-$('#nameCoche').onchange=e=>{ settings.name_coche=e.target.value.trim()||'Hyundai i30'; store.set('settings',settings); applyNames(); refreshVehUI(); };
-$('#nameMoto').onchange=e=>{ settings.name_moto=e.target.value.trim()||'Zontes 125X'; store.set('settings',settings); applyNames(); refreshVehUI(); };
-
-function doPrintBook(){
-  const w=window.open('','_blank');
-  if(!w){toast('⚠️ Permite las ventanas emergentes para imprimir');return;}
-  const maintRows=mlog.map(e=>'<tr><td>'+fmtDate(e.date)+'</td><td>'+mIcon(e)+' '+esc(mLabel(e))+'</td><td>'+(e.km?e.km.toLocaleString('es-ES')+' km':'—')+'</td><td>'+fmtMoney(e.cost)+'</td><td>'+esc(e.notes||'—')+'</td></tr>').join('');
-  const fuelRows=fuelLog.map(e=>'<tr><td>'+fmtDate(e.date)+'</td><td>⛽ Repostaje</td><td>'+e.km.toLocaleString('es-ES')+' km</td><td>'+e.liters+' L</td><td>'+fmtMoney(e.total)+'</td><td>'+esc(e.station||'—')+'</td></tr>').join('');
-  const allRows=[...mlog.map(e=>({date:e.date, type:'🔧 '+mLabel(e), km:e.km, cost:e.cost, detail:e.notes})),...fuelLog.map(e=>({date:e.date, type:'⛽ Gasolina', km:e.km, cost:e.total, detail:e.liters+'L a '+fmtMoney(e.price)+'/L'}))].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-  const histRows=allRows.map(r=>'<tr><td>'+fmtDate(r.date)+'</td><td>'+esc(r.type)+'</td><td>'+(r.km?r.km.toLocaleString('es-ES')+' km':'—')+'</td><td>'+fmtMoney(r.cost)+'</td><td>'+esc(r.detail||'—')+'</td></tr>').join('');
-  w.document.write('<!DOCTYPE html><html><head><title>Libro del Vehículo · Aparca2</title><style>body{font-family:system-ui,sans-serif;padding:20px;color:#222}h1{color:#070B12;border-bottom:2px solid #4CC3FF;padding-bottom:10px}h2{color:#0A1628;margin-top:30px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #ddd;padding:8px;text-align:left;font-size:13px}th{background:#f5f7fa}tr:nth-child(even){background:#fafafa}@media print{body{padding:0}}</style></head><body>');
-  w.document.write('<h1>🅿️ Libro del Vehículo · Aparca2</h1><p>Generado el '+new Date().toLocaleString('es-ES')+' · '+esc(MODES.coche.label)+' y '+esc(MODES.moto.label)+'</p>');
-  w.document.write('<h2>🔧 Historial de Taller ('+mlog.length+' trabajos)</h2><table><tr><th>Fecha</th><th>Trabajo</th><th>Km</th><th>Coste</th><th>Notas</th></tr>'+maintRows+'</table>');
-  w.document.write('<h2>⛽ Historial de Combustible ('+fuelLog.length+' repostajes)</h2><table><tr><th>Fecha</th><th>Tipo</th><th>Km</th><th>Litros</th><th>Total</th><th>Gasolinera</th></tr>'+fuelRows+'</table>');
-  w.document.write('<h2>📋 Historial Completo Ordenado</h2><table><tr><th>Fecha</th><th>Concepto</th><th>Km</th><th>Coste</th><th>Detalle</th></tr>'+histRows+'</table>');
-  w.document.write('<script>setTimeout(()=>window.print(), 500)<\/script></body></html>');
-  w.document.close();
-  toast('📄 Libro generado. Usa "Guardar como PDF" en el diálogo de impresión.');
-}
-$('#printBook').onclick=()=>{ if(needPro('pdf')) doPrintBook(); };
-
-const openDrawer=()=>{ $('#drawer').classList.add('show'); $('#overlay').classList.add('show'); };
-const closeDrawer=()=>{ $('#drawer').classList.remove('show'); if(!$('#mdrawer').classList.contains('show')) $('#overlay').classList.remove('show'); };
-$('#settingsBtn').onclick=openDrawer; $('#drawerClose').onclick=closeDrawer;$('#overlay').onclick=()=>{ closeDrawer(); closeMDrawer(); };
-$('#setSound').onchange=e=>{ settings.sound=e.target.checked; store.set('settings',settings); applySoundUI(); if(settings.sound) beep([660]); };$('#setWake').checked=settings.wake;$('#setWake').onchange=e=>{ settings.wake=e.target.checked; store.set('settings',settings); };
-$('#forceUpdate').onclick=async ()=>{toast('🔄 Limpiando caché y recargando…');try{if('caches' in window){ const ks=await caches.keys(); await Promise.all(ks.map(k=>caches.delete(k))); }if('serviceWorker' in navigator){ const rs=await navigator.serviceWorker.getRegistrations(); await Promise.all(rs.map(r=>r.unregister())); }}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()), 400);};
-
-function doParkCsv(){
-  const rows=[['tipo','nombre','matricula','planta','plaza','notas','temp','inicio','fin','minutos']];
-  history.forEach(h=>rows.push([h.type,h.name,h.plate||'',h.floor||'',h.spot||'',h.notes||'',h.weather?h.weather.temp+'°C':'',new Date(h.time).toLocaleString('es-ES'),new Date(h.end).toLocaleString('es-ES'),Math.round((h.end-h.time)/60000)]));
-  if(rows.length<2){ toast('Aún no hay aparcamientos en el historial.'); return; }
-  download('aparca2-historial.csv','\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv');
-  toast('📊 Historial de aparcamientos exportado: '+(rows.length-1)+' registros.');
-}
-$('#expCsv').onclick=doParkCsv;
-$('#histCsv').onclick=doParkCsv;
-
-$('#expJson').onclick=()=>{settings.lastExport=Date.now(); store.set('settings',settings);download('aparca2-respaldo-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'Aparca2',version:18,exported:new Date().toISOString(),vehicles,history,trash,settings,drafts,maint,mlog,mviews,fuelLog,gasStations,gasZones,gasLastUpdate,gasSourceUsed,gasDataDate,gasSourcePref,vehPhotos,vehOrig,pro},null,1),'application/json');updateStorage(); toast('💾 Respaldo descargado. Guárdalo en tu nube.');};
-$('#impJson').onclick=()=>$('#impFile').click();
-$('#impFile').onchange=e=>{const f=e.target.files[0]; if(!f) return;const rd=new FileReader();rd.onload=()=>{ try{const d=JSON.parse(rd.result);if(!Array.isArray(d.vehicles)) throw 0;modal('<h3>⬆️ Importar respaldo</h3><p>El archivo contiene <b>'+d.vehicles.length+'</b> aparcados, <b>'+((d.history&&d.history.length)||0)+'</b> registros, <b>'+((d.mlog&&d.mlog.length)||0)+'</b> trabajos, <b>'+((d.fuelLog&&d.fuelLog.length)||0)+'</b> repostajes y <b>'+((d.gasStations&&d.gasStations.length)||0)+'</b> gasolineras guardadas.<br>¿Reemplazar tus datos actuales o combinarlos?</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button>'+'<button class="btn" id="impMerge">Combinar</button><button class="btn btn-pri" id="impReplace">Reemplazar</button></div>');$('#impReplace').onclick=()=>{ vehicles=d.vehicles; history=d.history||[]; trash=d.trash||[];if(d.drafts) drafts=d.drafts; if(d.settings) settings=Object.assign(settings,d.settings);if(d.maint){ maint=d.maint; if(!maint.coche) maint.coche={revision:'',itv:'',km:0}; if(!maint.moto) maint.moto={revision:'',itv:'',km:0}; delete maint.moto.revKm; }if(Array.isArray(d.mlog)) mlog=d.mlog; if(Array.isArray(d.mviews)) mviews=d.mviews;if(Array.isArray(d.fuelLog)) fuelLog=d.fuelLog;if(Array.isArray(d.gasStations)) gasStations=d.gasStations;if(Array.isArray(d.gasZones)) gasZones=d.gasZones;gasLastUpdate=d.gasLastUpdate||0;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';if(d.gasSourcePref) gasSourcePref=d.gasSourcePref;if(d.vehPhotos) vehPhotos=d.vehPhotos;if(d.vehOrig) vehOrig=d.vehOrig;if(d.pro) pro=Object.assign(pro,d.pro);gasZoneView='all';persistAll(); applyTheme(); applySoundUI(); applyNames(); applyMode(); closeModal(); refreshVehUI(); proUI(); toast('✅ Respaldo restaurado'); };$('#impMerge').onclick=()=>{const ids=new Set(vehicles.map(v=>v.id));d.vehicles.forEach(v=>{ if(!ids.has(v.id)) vehicles.push(v); });const hids=new Set(history.map(h=>h.id));(d.history||[]).forEach(h=>{ if(!hids.has(h.id)) history.push(h); });history.sort((a,b)=>b.end-a.end); history=history.slice(0,100);const mids=new Set(mlog.map(m=>m.id));(d.mlog||[]).forEach(m=>{ if(!mids.has(m.id)) mlog.push(m); });const vids=new Set(mviews.map(v=>v.id));(d.mviews||[]).forEach(v=>{ if(!vids.has(v.id)) mviews.push(v); });const fids=new Set(fuelLog.map(f=>f.id));(d.fuelLog||[]).forEach(f=>{ if(!fids.has(f.id)) fuelLog.push(f); });if(Array.isArray(d.gasZones)&&Array.isArray(d.gasStations)){d.gasZones.forEach(z=>{const i=gasZones.findIndex(x=>x.id===z.id);if(i<0|| (z.date||0)>(gasZones[i].date||0)){gasStations=gasStations.filter(s=>s.zone!==z.id).concat(d.gasStations.filter(s=>s.zone===z.id));if(i<0)gasZones.push(z);else gasZones[i]=z;}});if((d.gasLastUpdate||0)>gasLastUpdate){gasLastUpdate=d.gasLastUpdate;gasSourceUsed=d.gasSourceUsed||'';gasDataDate=d.gasDataDate||'';}}if(d.maint) ['coche','moto'].forEach(v=>{ if(d.maint[v]) maint[v]=Object.assign(maint[v]||{}, d.maint[v]); });delete maint.moto.revKm;if(d.drafts) Object.assign(drafts, d.drafts);if(d.vehPhotos) vehPhotos=Object.assign(vehPhotos,d.vehPhotos);if(d.vehOrig) vehOrig=Object.assign(vehOrig,d.vehOrig);if(d.pro&&(d.pro.unlocked||d.pro.owner)){pro.unlocked=true; if(d.pro.owner) pro.owner=true;}persistAll(); closeModal(); applyNames(); refreshVehUI(); proUI(); toast('✅ Datos combinados'); };}catch(err){ toast('⚠️ Archivo no válido'); } };rd.readAsText(f); e.target.value='';};
-function persistAll(){ store.set('vehicles',vehicles); store.set('history',history); store.set('trash',trash); store.set('drafts',drafts); store.set('settings',settings); store.set('maint',maint); store.set('mlog',mlog); store.set('mviews',mviews); store.set('fuelLog',fuelLog); store.set('gasStations',gasStations); store.set('gasZones',gasZones); store.set('gasLastUpdate',gasLastUpdate); store.set('gasSourceUsed',gasSourceUsed); store.set('gasDataDate',gasDataDate); store.set('gasSourcePref',gasSourcePref); store.set('vehPhotos',vehPhotos); store.set('vehOrig',vehOrig); store.set('pro',pro); }
-function updateStorage(){let bytes=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('aparca2.')) bytes+=(localStorage.getItem(k)||'').length*2; } }catch(e){}const pct=Math.min(100,bytes/(5*1024*1024)*100);$('#storageFill').style.width=pct+'%';$('#storageTxt').textContent='Memoria usada: '+(bytes/1024).toFixed(0)+' KB de ~5 MB ('+pct.toFixed(1)+' %)';const n=$('#backupNudge');const hasData=(vehicles.length+history.length+mlog.length+fuelLog.length)>0;if(!settings.lastExport){ n.textContent = hasData? '⚠️ Aún no has exportado ninguna copia. Hazlo ahora y guárdala en tu nube.' : ''; }else{const days=Math.floor((Date.now()-settings.lastExport)/86400000);n.textContent = days>=30? '⚠️ Hace '+days+' días que no exportas una copia. Conviene renovar el respaldo.' : '✅ Última copia hace '+days+' día(s).';n.style.color = days>=30? 'var(--amber)':'var(--green)';}}
-
-function openTrash(){
-  const rows = trash.length? trash.map(t=>{const label = t.item.type==='🚗'?'Coche':t.item.type==='🏍️'?'Moto':t.item.type;return '<div class="hist-row"><span>'+label+'</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(t.item.name)+'</span><button class="btn" onclick="_restore('+t.item.id+')" title="Devolver">♻️</button><button class="btn btn-del" onclick="_trashDel('+t.item.id+')" title="Eliminar">🗑️</button></div>';}).join(''): '<p style="text-align:center;color:var(--dim);padding:16px">🗑️ La papelera está vacía.</p>';
-  const wipe = trash.length? '<button class="btn btn-del" onclick="_trashWipe()" style="margin-right:auto">🧹 Vaciar papelera</button>' : '';
-  modal('<h3>🗑️ Papelera</h3><p style="font-size:.72rem;color:var(--dim);margin-bottom:12px">Los elementos se borran automáticamente tras 30 días.</p><div style="display:flex;flex-direction:column;gap:6px">'+rows+'</div><div class="m-actions" style="margin-top:14px">'+wipe+'<button class="btn" onclick="closeModal()">Cerrar</button></div>');
-}
-$('#trashBtn').onclick=openTrash;
-window._restore=id=>{const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;const it=trash.splice(i,1)[0].item;if(it.end) history.unshift(it); else vehicles.unshift(it);persistAll(); closeModal(); render(); toast('♻️ Restaurado');};
-window._trashDel=async id=>{
-  const i=trash.findIndex(t=>t.item.id===id); if(i<0) return;
-  const it=trash[i].item;
-  const ok=await askConfirm({title:'Eliminar definitivamente', text:'"'+it.name+'" se eliminará para siempre. Esta acción no se puede deshacer.', ok:'Eliminar', danger:true});
-  if(!ok){ openTrash(); return; }
-  trash.splice(i,1); persistAll(); render(); openTrash(); toast('🗑️ Eliminado definitivamente');
-};
-window._trashWipe=async ()=>{
-  if(!trash.length) return;
-  const ok=await askConfirm({title:'Vaciar papelera', text:'Se eliminarán '+trash.length+' elemento(s) de forma definitiva.', ok:'Vaciar', danger:true});
-  if(!ok){ openTrash(); return; }
-  trash=[]; persistAll(); closeModal(); render(); toast('🧹 Papelera vaciada');
-};
-$('#wipeHist').onclick=()=>{modal('<h3>🧹 Borrar historial</h3><p>Se moverán '+history.length+' registros a la papelera (recuperables 30 días). Los vehículos aparcados ahora NO se tocan.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeH">Borrar</button></div>');$('#okWipeH').onclick=()=>{ const now=Date.now(); history.forEach(h=>trash.push({item:h,deleted:now}));history=[]; store.set('history',history); store.set('trash',trash); closeModal(); render(); toast('🧹 Historial en la papelera'); };};
-$('#wipeAll').onclick=()=>{modal('<h3>☢️ Borrar TODO</h3><p>Esto elimina <b>aparcados, historial, papelera, fotos, fechas, km, componentes, compras, repostajes, zonas y gasolineras guardadas y trabajos de taller</b> de este móvil. Tu compra Pro y tu modo propietario se conservan.</p>'+'<div class="m-actions"><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn btn-del" id="okWipeA">Continuar</button></div>');$('#okWipeA').onclick=async ()=>{const ok=await askConfirm({title:'Última confirmación', text:'¿Borrar todos los datos de Aparca2 en este dispositivo? No se puede deshacer.', ok:'Sí, borrar todo', danger:true}); if(!ok) return;vehicles=[]; history=[]; trash=[]; drafts={coche:{},moto:{}};maint={coche:{revision:'',itv:'',km:0},moto:{revision:'',itv:'',km:0}}; mlog=[]; mviews=[]; mSel.clear(); fuelLog=[]; gasStations=[]; gasZones=[]; gasLastUpdate=0; gasSourceUsed=''; gasDataDate=''; gasZoneView='all'; vehPhotos={}; vehOrig={}; persistAll(); closeModal(); applyNames(); refreshVehUI(); renderGas(); proUI(); toast('☢️ Datos borrados');};};
-trash=trash.filter(t=>Date.now()-t.deleted<30*86400000); store.set('trash',trash);
-
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredInstall=e; });
-$('#installBtn').onclick=async ()=>{if(deferredInstall){ deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall=null; return; }modal('<h3>📲 Instalar Aparca2</h3><p><b>Android (Chrome):</b> menú ⋮ → «Añadir a pantalla de inicio» o «Instalar app».<br><br><b>iPhone (Safari):</b> botón Compartir → «Añadir a pantalla de inicio».</p>'+'<div class="m-actions"><button class="btn btn-pri" onclick="closeModal()">Entendido</button></div>');};
-$('#shareAppBtn').onclick=async ()=>{const url=location.href.split('#')[0];const txt='🅿️ Aparca2: la app para no perder tu coche o moto, con mantenimiento, ITV, gasolina y precios offline por zonas. Gratis y privada: '+url;try{ if(navigator.share) await navigator.share({title:'Aparca2',text:txt,url});else{ await navigator.clipboard.writeText(txt); toast('📋 Enlace copiado. Pásalo por WhatsApp.'); } }catch(e){}};
-
-function netBadge(){ $('#offlineBadge').classList.toggle('show',!navigator.onLine); renderGas(); }
-addEventListener('online',netBadge); addEventListener('offline',netBadge); netBadge();
-
-if ('serviceWorker' in navigator && location.protocol === 'https:') {let refreshing = false;navigator.serviceWorker.addEventListener('controllerchange', () => {if (refreshing) return;refreshing = true;location.reload();});navigator.serviceWorker.register('/aparca2/sw.js', { scope: '/aparca2/', updateViaCache: 'none' }).then(reg => { reg.update().catch(()=>{}); }).catch(() => {});}
-
-$('#verChip').textContent = 'v' + APP_VERSION;$('#verTxt').textContent = 'Aparca2 v' + APP_VERSION + ' · '+MODES.coche.label+' · '+MODES.moto.label;
-applyNames();
-applyTheme();applySoundUI();applyMode();refreshVehUI();renderGas();proUI();setView(store.get('view','park'));applyNotifUI();if(settings.notif) notifyDue();document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ tick(); if(settings.notif) notifyDue(); } });
-</script>
-</body>
-</html>
+function buyFieldsHTML(p, e){const k=e.buyKind||'';return '<div class="field" style="margin-bottom:10px"><label>🛒 Dónde se compró</label>'+'<select id="'+p.slice(1)+'BuyKind">'+'<option value=""'+(k===''?' selected':'')+'>Sin apuntar</option>'+'<option value="local"'+(k==='local'?' selected':'')+'>🏬 Local físico</option>'+'<option value="web"'+(k==='web'?' selected':'')+'>🌐 Web / internet</option>'+'</select></div>'+'<div class="field" style="margin-bottom:10px" id="'+p.slice(1)+'BuyWrap"'+(k?'':' hidden')+'>'+'<label>Nombre del local o de la web</label><input id="'+p.slice(1)+'BuyName'
