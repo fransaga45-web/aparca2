@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reparar Aparca2 · diagnóstico y recuperación</title>
+<meta name="theme-color" content="#070B12">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070B12;--s1:#0D1420;--s2:#131C2C;--line:rgba(130,165,220,.16);--tx:#EAF1FB;--mu:#8CA0BE;--dim:#54657F;--blue:#4CC3FF;--green:#3DDC84;--amber:#FFB020;--orange:#FF7A3D;--red:#FF4D6D;--violet:#9D7CFF;--disp:"Space Grotesk",system-ui,sans-serif;--font:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);line-height:1.55;min-height:100vh;padding-bottom:70px;
+background-image:radial-gradient(60% 40% at 85% -5%,rgba(76,195,255,.10),transparent 70%),radial-gradient(45% 35% at 0% 100%,rgba(255,176,32,.07),transparent 70%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:0;
+background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E")}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:13px clamp(14px,4vw,28px);background:rgba(7,11,18,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header svg.mark{width:38px;height:38px;flex-shrink:0}
+header h1{font-family:var(--disp);font-size:1.06rem;letter-spacing:-.3px}
+header small{display:block;font-family:var(--mono);font-size:.55rem;color:var(--mu);letter-spacing:1.6px}
+header a{margin-left:auto;padding:9px 15px;border-radius:10px;background:linear-gradient(120deg,var(--blue),var(--green));color:#071018;font-weight:700;font-size:.82rem;text-decoration:none}
+main{position:relative;z-index:1;max-width:940px;margin:0 auto;padding:20px clamp(14px,4vw,28px)}
+.hero{border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px;background:linear-gradient(140deg,rgba(76,195,255,.09),rgba(157,124,255,.06)),var(--s1)}
+.hero h2{font-family:var(--disp);font-size:clamp(1.3rem,3.6vw,1.8rem);letter-spacing:-.5px;margin-bottom:8px}
+.hero p{color:var(--mu);font-size:.9rem;max-width:62ch}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:17px;padding:18px}
+.card h3{font-family:var(--mono);font-size:.64rem;text-transform:uppercase;letter-spacing:.13em;color:var(--mu);margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.card h3::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:.84rem}
+.row:last-child{border:none}
+.row .lb{flex:1;min-width:0;color:var(--mu)}
+.row .lb b{display:block;color:var(--tx);font-weight:600;font-size:.86rem}
+.row .lb span{font-size:.74rem;color:var(--dim);word-break:break-word}
+.pill{font-family:var(--mono);font-size:.62rem;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mu);white-space:nowrap;flex-shrink:0}
+.pill.ok{color:var(--green);border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.1)}
+.pill.warn{color:var(--amber);border-color:rgba(255,176,32,.45);background:rgba(255,176,32,.1)}
+.pill.bad{color:var(--red);border-color:rgba(255,77,109,.45);background:rgba(255,77,109,.1)}
+.acts{display:flex;flex-direction:column;gap:9px}
+.btn{width:100%;text-align:left;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--tx);font-family:inherit;font-size:.86rem;font-weight:600;cursor:pointer;transition:.18s var(--ease);display:flex;align-items:center;gap:9px;text-decoration:none}
+.btn:hover{border-color:var(--blue);transform:translateY(-1px)}
+.btn small{display:block;font-weight:400;font-size:.7rem;color:var(--dim)}
+.btn .tx{flex:1}
+.btn.main{background:linear-gradient(120deg,var(--blue),var(--green));color:#071018;border:none}
+.btn.main small{color:rgba(7,16,24,.7)}
+.btn.warn{background:linear-gradient(120deg,var(--amber),var(--orange));color:#12060A;border:none}
+.btn.warn small{color:rgba(18,6,10,.7)}
+.log{margin-top:14px;background:#0A1018;border:1px solid var(--line);border-radius:12px;padding:12px;max-height:210px;overflow:auto;font-family:var(--mono);font-size:.7rem;color:var(--mu);line-height:1.7}
+.log::-webkit-scrollbar{width:9px}
+.log::-webkit-scrollbar-track{background:#131C2C;border-radius:5px}
+.log::-webkit-scrollbar-thumb{background:#2A3B57;border-radius:5px}
+.log::-webkit-scrollbar-thumb:hover{background:var(--blue)}
+.log b{color:var(--green)}
+.log i{color:var(--amber);font-style:normal}
+.log u{color:var(--red);text-decoration:none}
+.note{font-size:.74rem;color:var(--dim);margin-top:12px;line-height:1.6}
+.bar{height:6px;border-radius:4px;background:var(--s2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .4s var(--ease)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);z-index:60;background:var(--s2);border:1px solid var(--blue);border-radius:12px;padding:12px 18px;font-size:.84rem;opacity:0;transition:.3s var(--ease);max-width:92vw;text-align:center}
+#toast.on{transform:translateX(-50%);opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E4A8A"/><stop offset="1" stop-color="#0A1F3D"/></linearGradient><radialGradient id="b" cx=".5" cy=".32" r=".75"><stop offset="0" stop-color="#6FD2F5"/><stop offset=".55" stop-color="#1E88C8"/><stop offset="1" stop-color="#0B5C9E"/></radialGradient></defs><rect width="64" height="64" rx="14" fill="url(#a)"/><path d="M32 5C21.5 5 13.5 13 13.5 23.5 13.5 35 32 59 32 59s18.5-24 18.5-35.5C50.5 13 42.5 5 32 5Z" fill="#fff"/><circle cx="32" cy="23.5" r="13.5" fill="url(#b)"/><text x="26" y="30.5" font-family="Arial" font-weight="bold" font-size="19" fill="#fff" text-anchor="middle">P</text><g fill="#fff" transform="translate(33,24.5) scale(.85)"><path d="M3 0H9l2 3H1Z"/><rect y="3" width="12" height="4" rx="1"/><rect x="1" y="6.6" width="2.6" height="2.4" rx=".6"/><rect x="8.4" y="6.6" width="2.6" height="2.4" rx=".6"/></g></svg>
+  <div><h1>Reparar Aparca2</h1><small>DIAGNÓSTICO · CACHÉ · DATOS</small></div>
+  <a href="./">← Abrir la app</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Si la app abre pero no cambia de pestaña, no hay mapa ni imágenes</h2>
+    <p>Eso ocurre cuando el navegador sigue sirviendo una copia antigua o dañada de la página desde la caché. Aquí puedes comprobar el estado real del archivo publicado, guardar una copia de tus datos y forzar una instalación limpia. <b>Tus datos no se tocan</b> en ningún paso de esta página.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h3>Diagnóstico del archivo publicado</h3>
+      <div id="checks"><div class="row"><span class="lb"><b>Comprobando…</b><span>Leyendo index.html directamente del servidor</span></span><span class="pill">⏳</span></div></div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="log" id="log"></div>
+      <p class="note">El diagnóstico lee el archivo real de GitHub Pages, no la copia guardada en tu móvil. Si sale «código cortado», el archivo del repositorio está incompleto y hay que volver a pegarlo entero.</p>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <section class="card">
+        <h3>Reparación</h3>
+        <div class="acts">
+          <button class="btn main" id="fix"><span>🩹</span><span class="tx">Reparar y abrir la app<small>Borra cachés, libera el worker antiguo y recarga limpio</small></span></button>
+          <button class="btn" id="reload"><span>🔄</span><span class="tx">Solo recargar limpio<small>Salta la caché sin desregistrar nada</small></span></button>
+          <button class="btn" id="clear"><span>🧹</span><span class="tx">Borrar solo las cachés<small>Útil si algo se quedó a medias</small></span></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Tus datos, a salvo</h3>
+        <div class="acts">
+          <button class="btn warn" id="exp"><span>⬇️</span><span class="tx">Descargar copia ahora<small>Todo lo guardado en este dispositivo, en un .json</small></span></button>
+          <a class="btn" href="copia.html"><span>🛟</span><span class="tx">Página de rescate<small>Importar o exportar aunque la app no abra</small></span></a>
+        </div>
+        <div id="store" style="margin-top:12px"></div>
+        <p class="note">Nada de esta página borra tus aparcamientos, taller, piezas, gasolina ni modelos. La reparación solo afecta a la caché del navegador.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var $=s=>document.querySelector(s);
+var tT;
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on');},3000);}
+function log(m,cls){var l=$('#log');var d=document.createElement('div');d.innerHTML=cls?'<'+cls+'>'+m+'</'+cls+'>':m;l.appendChild(d);l.scrollTop=l.scrollHeight;}
+function row(label,detail,state){
+  var cls=state==='ok'?'ok':state==='warn'?'warn':state==='bad'?'bad':'';
+  var txt=state==='ok'?'BIEN':state==='warn'?'AVISO':state==='bad'?'FALLO':'—';
+  return '<div class="row"><span class="lb"><b>'+label+'</b><span>'+detail+'</span></span><span class="pill '+cls+'">'+txt+'</span></div>';
+}
+function bytes(n){return n>1048576?(n/1048576).toFixed(2)+' MB':(n/1024).toFixed(0)+' KB';}
+
+function storageInfo(){
+  var keys=[],total=0;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k.indexOf('aparca2.')===0){var v=localStorage.getItem(k)||'';total+=v.length*2;keys.push(k.replace('aparca2.',''));}
+    }
+  }catch(e){}
+  $('#store').innerHTML = keys.length
+    ? row('Datos guardados', keys.length+' bloques · '+bytes(total)+' · '+keys.slice(0,6).join(', ')+(keys.length>6?'…':''),'ok')
+    : row('Sin datos en este navegador','Si usas iPhone, la app instalada y Safari guardan por separado','warn');
+  return {keys:keys,total:total};
+}
+
+function exportData(){
+  var out={app:'Aparca2',origen:'reparar.html',exported:new Date().toISOString(),datos:{}};
+  var n=0;
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k.indexOf('aparca2.')===0){
+        var raw=localStorage.getItem(k);
+        try{out.datos[k]=JSON.parse(raw);}catch(e){out.datos[k]=raw;}
+        n++;
+      }
+    }
+  }catch(e){}
+  if(!n){toast('⚠️ No hay datos de Aparca2 en este navegador.');return;}
+  var blob=new Blob([JSON.stringify(out,null,1)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='aparca2-copia-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  log('⬇️ Copia descargada con '+n+' bloques de datos','b');
+  toast('⬇️ Copia descargada. Guárdala en tu correo o nube.');
+}
+
+async function diagnose(){
+  var html='', rows='', done=0;
+  var step=function(){done++;$('#prog').style.width=Math.min(100,done*20)+'%';};
+  try{
+    var res=await fetch('index.html?diag='+Date.now(),{cache:'no-store'});
+    html=await res.text();
+    log('Archivo leído del servidor: '+bytes(html.length),'b');
+  }catch(e){
+    $('#checks').innerHTML=row('No se pudo leer index.html','Sin conexión o el archivo no existe en el repositorio','bad');
+    log('✖ No se pudo descargar index.html','u');
+    return;
+  }
+  step();
+
+  var ver=(html.match(/APP_VERSION\s*=\s*'([^']+)'/)||[])[1];
+  rows+=row('Versión publicada', ver?('Aparca2 v'+ver):'No se encontró la constante APP_VERSION', ver?'ok':'bad');
+  step();
+
+  var openTag=new RegExp('<script\\b','gi'), closeTag=new RegExp('<\\/script>','gi');
+  var opens=(html.match(openTag)||[]).length, closes=(html.match(closeTag)||[]).length;
+  var balanced=opens===closes;
+  rows+=row('Etiquetas de script', opens+' abiertas · '+closes+' cerradas', balanced?'ok':'bad');
+  if(!balanced) log('✖ Falta cerrar un script: el archivo está cortado','u');
+  step();
+
+  var tail=html.trim().slice(-400);
+  var endsWell=/<\/html>\s*$/i.test(html.trim())||/<\/script>\s*$/i.test(html.trim());
+  rows+=row('Final del archivo', endsWell?('Termina correctamente · …'+tail.slice(-46).replace(/</g,'&lt;')):'El archivo no termina bien: posible corte al pegar', endsWell?'ok':'bad');
+  step();
+
+  var hasCore=html.indexOf('function setView')>-1 && html.indexOf('function renderMap')>-1 && html.indexOf('function render')>-1;
+  rows+=row('Funciones principales', hasCore?'Pestañas, mapa y tarjetas están en el código':'Faltan setView / renderMap / render: código incompleto', hasCore?'ok':'bad');
+
+  var injections=(html.match(/salir\.js/gi)||[]).length;
+  var lastBody=html.lastIndexOf('</body>');
+  var badInjection=injections>0 && html.indexOf('salir.js')<lastBody;
+  rows+=row('Controles flotantes', injections===0?'Se añaden automáticamente al servir la página':(badInjection?'Hay una etiqueta insertada dentro del código: causaba el fallo':'Etiqueta presente al final del documento'), badInjection?'bad':'ok');
+  if(badInjection) log('⚠️ Detectada inyección antigua dentro del script. La reparación la corrige.','i');
+  step();
+
+  $('#checks').innerHTML=rows;
+  log('Diagnóstico completado','b');
+}
+
+async function clearCaches(){
+  var n=0;
+  try{
+    if('caches' in window){
+      var ks=await caches.keys();
+      for(var i=0;i<ks.length;i++){await caches.delete(ks[i]);n++;}
+    }
+  }catch(e){}
+  log('🧹 Cachés borradas: '+n,'b');
+  return n;
+}
+async function unregister(){
+  var n=0;
+  try{
+    if('serviceWorker' in navigator){
+      var rs=await navigator.serviceWorker.getRegistrations();
+      for(var i=0;i<rs.length;i++){await rs[i].unregister();n++;}
+    }
+  }catch(e){}
+  log('🔌 Workers liberados: '+n,'b');
+  return n;
+}
+
+$('#fix').onclick=async function(){
+  this.disabled=true;
+  toast('🩹 Reparando… no cierres esta pestaña');
+  log('— Iniciando reparación —','i');
+  await clearCaches();
+  await unregister();
+  log('Recargando la app limpia…','b');
+  setTimeout(function(){location.replace('./?reparado='+Date.now());},900);
+};
+$('#reload').onclick=function(){
+  log('Recarga limpia solicitada','b');
+  location.replace('./?v='+Date.now());
+};
+$('#clear').onclick=async function(){
+  var n=await clearCaches();
+  toast('🧹 '+n+' cachés borradas. Pulsa «Reparar y abrir» para terminar.');
+};
+$('#exp').onclick=exportData;
+
+storageInfo();
+log('Listo. Leyendo el archivo publicado…');
+diagnose();
+</script>
+</body>
+</html>
