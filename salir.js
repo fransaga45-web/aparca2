@@ -1,23 +1,24 @@
-/* Aparca2 · Controles flotantes v19.4 · Salir + Actualizar · autónomo */
+/* Aparca2 · Controles flotantes v19.5 · Salir · Actualizar · Reparar */
 (function () {
-  if (window.__aparcaSalir) return;
-  window.__aparcaSalir = true;
+  if (window.__aparcaControls195) return;
+  window.__aparcaControls195 = true;
 
   var CSS = ''
-    + '#axFab,#axRefresh{position:fixed;right:12px;z-index:80;display:inline-flex;align-items:center;gap:7px;'
-    + 'padding:11px 15px;border-radius:99px;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;'
-    + 'font-size:.82rem;letter-spacing:-.1px;cursor:pointer;border:1px solid transparent;'
-    + 'box-shadow:0 10px 26px rgba(0,0,0,.5);transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s}'
-    + '#axFab{bottom:46px;background:linear-gradient(120deg,#FF4D6D,#FF7A3D);color:#12060A;border-color:rgba(255,77,109,.5)}'
-    + '#axRefresh{bottom:96px;background:linear-gradient(120deg,#4CC3FF,#3DDC84);color:#071018;border-color:rgba(76,195,255,.5)}'
-    + '#axFab:hover,#axRefresh:hover{transform:translateY(-2px);filter:brightness(1.07)}'
-    + '#axFab:active,#axRefresh:active{transform:scale(.96)}'
-    + '#axFab svg,#axRefresh svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}'
+    + '.axf{position:fixed;right:12px;z-index:80;display:inline-flex;align-items:center;gap:7px;padding:10px 14px;'
+    + 'border-radius:99px;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:.8rem;'
+    + 'letter-spacing:-.1px;cursor:pointer;border:1px solid transparent;box-shadow:0 10px 26px rgba(0,0,0,.5);'
+    + 'transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .18s;text-decoration:none}'
+    + '.axf:hover{transform:translateY(-2px);filter:brightness(1.07)}'
+    + '.axf:active{transform:scale(.96)}'
+    + '.axf svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}'
+    + '#axFab{bottom:44px;background:linear-gradient(120deg,#FF4D6D,#FF7A3D);color:#12060A;border-color:rgba(255,77,109,.5)}'
+    + '#axRefresh{bottom:92px;background:linear-gradient(120deg,#4CC3FF,#3DDC84);color:#071018;border-color:rgba(76,195,255,.5)}'
+    + '#axFix{bottom:140px;background:linear-gradient(120deg,#FFB020,#9D7CFF);color:#12060A;border-color:rgba(255,176,32,.5)}'
     + '#axFab.ax-hello{animation:axHello 1.1s ease-out 3}'
     + '@keyframes axHello{0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.5)}50%{box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 12px rgba(255,77,109,.16)}}'
     + '.ax-power{color:#FF6B85!important}'
     + '.ax-power svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}'
-    + '#axLayer{position:fixed;inset:0;z-index:400;display:none;place-items:center;padding:16px;background:rgba(3,6,12,.8);backdrop-filter:blur(7px)}'
+    + '#axLayer{position:fixed;inset:0;z-index:400;display:none;place-items:center;padding:16px;background:rgba(3,6,12,.82);backdrop-filter:blur(7px)}'
     + '#axLayer.ax-on{display:grid}'
     + '.ax-box{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:#0D1420;border:1px solid rgba(130,165,220,.22);'
     + 'border-radius:19px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.65);animation:axPop .26s cubic-bezier(.2,.8,.2,1)}'
@@ -60,11 +61,11 @@
     + '.ax-steps li b{color:#EAF1FB;font-weight:600}'
     + '.ax-note{font-size:.7rem;color:#54657F;margin-top:13px;line-height:1.55}'
     + '.ax-tag{font-family:"JetBrains Mono",monospace;font-size:.55rem;color:#3DDC84;letter-spacing:.1em;margin-top:12px;text-align:center;opacity:.85}'
-    + '#axToast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%) translateY(20px);z-index:500;background:#131C2C;'
-    + 'border:1px solid #4CC3FF;color:#EAF1FB;border-radius:11px;padding:11px 16px;font-size:.82rem;opacity:0;transition:.3s;pointer-events:none;max-width:90vw}'
+    + '#axToast{position:fixed;left:50%;bottom:196px;transform:translateX(-50%) translateY(20px);z-index:500;background:#131C2C;'
+    + 'border:1px solid #4CC3FF;color:#EAF1FB;border-radius:11px;padding:11px 16px;font-size:.82rem;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}'
     + '#axToast.ax-on{opacity:1;transform:translateX(-50%)}'
-    + '@media(max-width:620px){#axFab{bottom:44px;right:10px;padding:10px 13px;font-size:.78rem}#axRefresh{bottom:90px;right:10px;padding:10px 13px;font-size:.78rem}.ax-box{padding:19px}}'
-    + '@media(prefers-reduced-motion:reduce){#axFab,.ax-phone .ax-app,.ax-finger,.ax-box{animation:none!important;transition:none!important}}';
+    + '@media(max-width:620px){.axf{right:10px;padding:9px 12px;font-size:.76rem}#axFab{bottom:42px}#axRefresh{bottom:86px}#axFix{bottom:130px}.ax-box{padding:19px}#axToast{bottom:180px}}'
+    + '@media(prefers-reduced-motion:reduce){.axf,.ax-phone .ax-app,.ax-finger,.ax-box{animation:none!important;transition:none!important}}';
 
   var st = document.createElement('style');
   st.textContent = CSS;
@@ -72,6 +73,7 @@
 
   var POWER = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>';
   var REFRESH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>';
+  var FIX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-2.6z"/></svg>';
 
   function el(h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; }
 
@@ -83,7 +85,7 @@
     installed = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches
       || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true
       || document.referrer.indexOf('android-app://') === 0;
-  } catch (e) { }
+  } catch (e) {}
 
   var toastT;
   function show(m) {
@@ -101,14 +103,14 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && layer.classList.contains('ax-on')) close(); });
 
   function tidy() {
-    try { if (typeof saveDraft === 'function') saveDraft(); } catch (e) { }
-    try { if (typeof persistAll === 'function') persistAll(); } catch (e) { }
-    try { if (typeof stopCompass === 'function') stopCompass(); } catch (e) { }
-    try { if (typeof meWatch !== 'undefined' && meWatch != null && navigator.geolocation) navigator.geolocation.clearWatch(meWatch); } catch (e) { }
-    try { if (typeof wakeLock !== 'undefined' && wakeLock && wakeLock.release) wakeLock.release(); } catch (e) { }
+    try { if (typeof saveDraft === 'function') saveDraft(); } catch (e) {}
+    try { if (typeof persistAll === 'function') persistAll(); } catch (e) {}
+    try { if (typeof stopCompass === 'function') stopCompass(); } catch (e) {}
+    try { if (typeof meWatch !== 'undefined' && meWatch != null && navigator.geolocation) navigator.geolocation.clearWatch(meWatch); } catch (e) {}
+    try { if (typeof wakeLock !== 'undefined' && wakeLock && wakeLock.release) wakeLock.release(); } catch (e) {}
   }
-  function chime() { try { if (typeof settings !== 'undefined' && settings.sound && typeof beep === 'function') beep([520, 392]); } catch (e) { } }
-  function ver() { var v = document.getElementById('verChip'); return v ? v.textContent : 'app no detectada'; }
+  function chime() { try { if (typeof settings !== 'undefined' && settings.sound && typeof beep === 'function') beep([520, 392]); } catch (e) {} }
+  function ver() { var v = document.getElementById('verChip'); return v ? v.textContent : 'versión no detectada'; }
 
   function ask() {
     attachLayer();
@@ -120,21 +122,21 @@
       + '<div class="ax-acts"><button class="ax-btn" id="axNo" type="button">Cancelar</button>'
       + '<button class="ax-btn ax-safe" id="axCopy" type="button">⬇️ Copia y salir</button>'
       + '<button class="ax-btn ax-danger" id="axYes" type="button">Salir</button></div>'
-      + '<p class="ax-tag">✓ SALIR v19.4 ACTIVO · ' + ver() + '</p>';
+      + '<p class="ax-tag">✓ CONTROLES v19.5 · ' + ver() + '</p>';
     layer.classList.add('ax-on');
     box.querySelector('#axNo').onclick = close;
     box.querySelector('#axYes').onclick = function () { tidy(); chime(); attempt(); };
     box.querySelector('#axCopy').onclick = function () {
-      var b = document.getElementById('expJson'); if (b) { try { b.click(); } catch (e) { } }
+      var b = document.getElementById('expJson'); if (b) { try { b.click(); } catch (e) {} }
       tidy(); chime(); setTimeout(attempt, 700);
     };
     setTimeout(function () { var y = box.querySelector('#axYes'); if (y) y.focus(); }, 60);
   }
 
   function attempt() {
-    try { window.close(); } catch (e) { }
+    try { window.close(); } catch (e) {}
     setTimeout(function () {
-      var gone = false; try { gone = document.hidden || window.closed; } catch (e) { }
+      var gone = false; try { gone = document.hidden || window.closed; } catch (e) {}
       if (!gone) guide();
     }, 450);
   }
@@ -174,56 +176,63 @@
       + '<p class="ax-note">Los móviles no permiten que una web se cierre sola por seguridad; por eso te mostramos el gesto exacto de tu dispositivo. Todo lo que apuntaste queda guardado.</p>'
       + '<div class="ax-acts"><button class="ax-btn" id="axBack" type="button">← Volver a Aparcar</button>'
       + '<button class="ax-btn ax-safe" id="axOk" type="button">Entendido</button></div>'
-      + '<p class="ax-tag">✓ SALIR v19.4 ACTIVO · ' + ver() + '</p>';
+      + '<p class="ax-tag">✓ CONTROLES v19.5 · ' + ver() + '</p>';
     layer.classList.add('ax-on');
     box.querySelector('#axOk').onclick = close;
     box.querySelector('#axBack').onclick = function () {
       close();
-      try { if (typeof setView === 'function') setView('park'); } catch (e) { }
+      try { if (typeof setView === 'function') setView('park'); } catch (e) {}
       try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
     };
   }
 
   function refresh() {
     show('🔄 Limpiando caché y recargando…');
-    var done = function () { setTimeout(function () { location.replace(location.pathname + '?v=' + Date.now()); }, 350); };
-    var p1 = Promise.resolve(), p2 = Promise.resolve();
-    try { if ('caches' in window) p1 = caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }); } catch (e) { }
-    try { if ('serviceWorker' in navigator) p2 = navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }); } catch (e) { }
-    Promise.all([p1, p2]).then(done, done);
+    var go = function () { setTimeout(function () { location.replace(location.pathname + '?v=' + Date.now()); }, 350); };
+    var p = Promise.resolve();
+    try { if ('caches' in window) p = caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }); } catch (e) {}
+    p.then(go, go);
   }
 
   function mount() {
     if (!document.body) return;
     attachLayer();
+
+    if (!document.getElementById('axFix')) {
+      var x = el('<a class="axf" id="axFix" href="reparar.html" title="Diagnóstico y reparación">' + FIX + '<span>Reparar</span></a>');
+      document.body.appendChild(x);
+    }
     if (!document.getElementById('axRefresh')) {
-      var r = el('<button id="axRefresh" type="button" title="Forzar actualización" aria-label="Forzar actualización">' + REFRESH + '<span>Actualizar</span></button>');
+      var r = el('<button class="axf" id="axRefresh" type="button" title="Forzar actualización">' + REFRESH + '<span>Actualizar</span></button>');
       r.addEventListener('click', refresh);
       document.body.appendChild(r);
     }
     if (!document.getElementById('axFab')) {
-      var f = el('<button id="axFab" type="button" title="Salir de Aparca2" aria-label="Salir de Aparca2">' + POWER + '<span>Salir</span></button>');
+      var f = el('<button class="axf" id="axFab" type="button" title="Salir de Aparca2">' + POWER + '<span>Salir</span></button>');
       f.addEventListener('click', ask);
       document.body.appendChild(f);
       f.classList.add('ax-hello');
       setTimeout(function () { f.classList.remove('ax-hello'); }, 3600);
     }
+
     var hr = document.querySelector('.h-right');
     if (hr && !hr.querySelector('.ax-power')) {
       var b = el('<button class="ibtn ax-power" type="button" title="Salir de la app" aria-label="Salir de la app">' + POWER + '</button>');
       b.addEventListener('click', ask);
       hr.appendChild(b);
     }
+
     var dr = document.getElementById('drawer');
     if (dr && !dr.querySelector('#axExitRow')) {
-      var sec = el('<div class="set-section"><h3>🚪 Salir y actualizar</h3><div class="set-btns">'
+      var sec = el('<div class="set-section"><h3>🚪 Salir y mantener</h3><div class="set-btns">'
         + '<button class="s-btn" id="axExitRow" type="button">⏻ Cerrar Aparca2</button>'
-        + '<button class="s-btn" id="axRefRow" type="button">🔄 Forzar actualización</button></div>'
+        + '<button class="s-btn" id="axRefRow" type="button">🔄 Forzar actualización</button>'
+        + '<a class="s-btn" id="axFixRow" href="reparar.html" style="text-decoration:none">🩹 Diagnóstico y reparación</a></div>'
         + '<p style="font-size:.68rem;color:var(--dim);margin-top:8px">Guardar borradores y detener brújula/GPS antes de cerrar. Los datos permanecen en este dispositivo.</p></div>');
       var about = dr.querySelector('.about');
       if (about) dr.insertBefore(sec, about); else dr.appendChild(sec);
       sec.querySelector('#axExitRow').addEventListener('click', function () {
-        try { if (typeof closeDrawer === 'function') closeDrawer(); } catch (e) { }
+        try { if (typeof closeDrawer === 'function') closeDrawer(); } catch (e) {}
         var d = document.getElementById('drawer'); if (d) d.classList.remove('show');
         var o = document.getElementById('overlay'); if (o) o.classList.remove('show');
         ask();
@@ -235,10 +244,5 @@
   mount();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   addEventListener('load', mount);
-  var n = 0, t = setInterval(function () { mount(); if (++n > 25) clearInterval(t); }, 450);
-  try {
-    new MutationObserver(function () {
-      if (!document.getElementById('axFab') || !document.getElementById('axRefresh')) mount();
-    }).observe(document.body, { childList: true, subtree: true });
-  } catch (e) { }
+  var n = 0, t = setInterval(function () { mount(); if (++n > 20) clearInterval(t); }, 500);
 })();
