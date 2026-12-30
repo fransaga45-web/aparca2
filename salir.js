@@ -1,16 +1,28 @@
-/* Aparca2 · Controles v21 · Salir destacado en cabecera · tema solo en Ajustes */
+/* Aparca2 · Controles v22 · Salir destacado · enlaces de mantenimiento legibles */
 (function () {
-  if (window.__aparcaV21) return;
-  window.__aparcaV21 = true;
+  if (window.__aparcaV22) return;
+  window.__aparcaV22 = true;
 
   var CSS = ''
-    /* el selector de tema desaparece de la portada, pero el nodo sigue existiendo
-       para que applyTheme() de la app no falle: sigue disponible en ⚙️ Ajustes */
+    /* el tema desaparece de la portada; el nodo sigue existiendo para applyTheme() */
     + '#themeBtn{display:none!important}'
     + 'header{flex-wrap:nowrap}'
     + '.brand{min-width:0;flex:1}'
     + '.brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
     + '.h-right{flex-shrink:0}'
+
+    /* --- enlaces con aspecto y contraste de botón (antes salían en azul de navegador) --- */
+    + '#drawer a.s-btn,.set-section a.s-btn{color:var(--text,#EAF1FB);text-decoration:none;-webkit-text-fill-color:currentColor}'
+    + '#drawer a.s-btn:visited,.set-section a.s-btn:visited{color:var(--text,#EAF1FB)}'
+    + '#drawer a.s-btn:hover,.set-section a.s-btn:hover{color:var(--accent,#4CC3FF);border-color:var(--accent,#4CC3FF);'
+    + 'background:rgba(76,195,255,.08);background:color-mix(in srgb,var(--accent,#4CC3FF) 9%,var(--surface2,#131C2C))}'
+    + '#drawer a.s-btn:focus-visible,.set-section a.s-btn:focus-visible{outline:2px solid var(--accent,#4CC3FF);outline-offset:2px}'
+    + '.set-section button.s-btn{color:var(--text,#EAF1FB)}'
+    + 'a.s-btn .ax-go{margin-left:auto;font-size:.92rem;line-height:1;color:var(--muted,#8CA0BE);transition:transform .18s,color .18s}'
+    + 'a.s-btn:hover .ax-go{color:var(--accent,#4CC3FF);transform:translateX(3px)}'
+    + 'a.s-btn .ax-ico{width:22px;text-align:center;flex-shrink:0}'
+
+    /* --- botón Salir visible en cabecera --- */
     + '.ax-exit{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:99px;'
     + 'border:1px solid rgba(255,77,109,.6);background:linear-gradient(120deg,#FF4D6D,#FF7A3D);color:#170609;'
     + 'font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:.84rem;letter-spacing:-.1px;'
@@ -31,20 +43,24 @@
     + '.h-right .ibtn{width:31px;height:31px;font-size:.82rem}.prochip{font-size:.5rem;padding:3px 6px}'
     + '.ax-exit{height:32px;padding:0 10px;font-size:.74rem}}'
     + '@media(max-width:340px){.brand small{display:none}.ax-exit{padding:0 9px}}'
+
+    /* --- diálogo de salida --- */
     + '#axLayer{position:fixed;inset:0;z-index:400;display:none;place-items:center;padding:16px;background:rgba(3,6,12,.82);backdrop-filter:blur(7px)}'
     + '#axLayer.ax-on{display:grid}'
-    + '.ax-box{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:#0D1420;border:1px solid rgba(130,165,220,.22);'
+    + '.ax-box{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:var(--surface,#0D1420);border:1px solid var(--border,rgba(130,165,220,.22));'
     + 'border-radius:19px;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.65);animation:axPop .26s cubic-bezier(.2,.8,.2,1)}'
     + '@keyframes axPop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}'
-    + '.ax-box::-webkit-scrollbar{width:8px}.ax-box::-webkit-scrollbar-track{background:#131C2C;border-radius:5px}'
-    + '.ax-box::-webkit-scrollbar-thumb{background:#2A3B57;border-radius:5px}.ax-box::-webkit-scrollbar-thumb:hover{background:#4CC3FF}'
+    + '.ax-box::-webkit-scrollbar{width:9px}'
+    + '.ax-box::-webkit-scrollbar-track{background:var(--surface2,#131C2C);border-radius:5px}'
+    + '.ax-box::-webkit-scrollbar-thumb{background:#2A3B57;border-radius:5px;border:2px solid var(--surface2,#131C2C)}'
+    + '.ax-box::-webkit-scrollbar-thumb:hover{background:var(--accent,#4CC3FF)}'
     + '.ax-h{display:flex;align-items:center;gap:12px;margin-bottom:13px}'
     + '.ax-h .ax-ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex-shrink:0;'
     + 'background:linear-gradient(135deg,rgba(255,77,109,.24),rgba(255,122,61,.18));border:1px solid rgba(255,77,109,.42)}'
     + '.ax-h .ax-ic svg{width:20px;height:20px;stroke:#FF6B85;fill:none;stroke-width:2;stroke-linecap:round}'
-    + '.ax-h b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.06rem;color:#EAF1FB;display:block;letter-spacing:-.2px}'
-    + '.ax-h small{font-family:"JetBrains Mono",monospace;font-size:.57rem;letter-spacing:.13em;color:#8CA0BE;text-transform:uppercase}'
-    + '.ax-gest{margin:4px 0 15px;border:1px solid rgba(130,165,220,.18);border-radius:15px;'
+    + '.ax-h b{font-family:"Space Grotesk",system-ui,sans-serif;font-size:1.06rem;color:var(--text,#EAF1FB);display:block;letter-spacing:-.2px}'
+    + '.ax-h small{font-family:"JetBrains Mono",monospace;font-size:.57rem;letter-spacing:.13em;color:var(--muted,#8CA0BE);text-transform:uppercase}'
+    + '.ax-gest{margin:4px 0 15px;border:1px solid var(--border,rgba(130,165,220,.18));border-radius:15px;'
     + 'background:radial-gradient(70% 60% at 50% 0%,rgba(76,195,255,.09),transparent 70%),#0A1018;padding:18px 16px 14px;text-align:center;position:relative;overflow:hidden}'
     + '.ax-phone{width:110px;height:148px;margin:0 auto 8px;border-radius:20px;border:2px solid #2A3B57;background:linear-gradient(180deg,#131C2C,#0A1018);position:relative;overflow:hidden}'
     + '.ax-phone .ax-app{position:absolute;inset:8px;border-radius:14px;background:linear-gradient(160deg,rgba(76,195,255,.22),rgba(61,220,132,.14));'
@@ -55,19 +71,19 @@
     + 'box-shadow:0 0 0 7px rgba(255,176,32,.16);animation:axSwipe 2.8s cubic-bezier(.4,0,.2,1) infinite}'
     + '@keyframes axSwipe{0%{transform:translateY(16px);opacity:0}18%{opacity:1}62%{transform:translateY(-92px);opacity:1}82%,100%{transform:translateY(-108px);opacity:0}}'
     + '.ax-steps{list-style:none;margin:0;padding:0;text-align:left;display:flex;flex-direction:column;gap:9px}'
-    + '.ax-steps li{display:flex;gap:10px;align-items:flex-start;font-size:.83rem;color:#8CA0BE;line-height:1.5}'
-    + '.ax-steps li i{flex-shrink:0;width:21px;height:21px;border-radius:7px;background:#131C2C;border:1px solid rgba(130,165,220,.22);color:#4CC3FF;'
-    + 'font-family:"JetBrains Mono",monospace;font-style:normal;font-size:.62rem;display:grid;place-items:center;margin-top:1px}'
-    + '.ax-steps li b{color:#EAF1FB;font-weight:600}'
-    + '.ax-note{font-size:.7rem;color:#54657F;margin-top:13px;line-height:1.55}'
+    + '.ax-steps li{display:flex;gap:10px;align-items:flex-start;font-size:.83rem;color:var(--muted,#8CA0BE);line-height:1.5}'
+    + '.ax-steps li i{flex-shrink:0;width:21px;height:21px;border-radius:7px;background:var(--surface2,#131C2C);border:1px solid var(--border,rgba(130,165,220,.22));'
+    + 'color:var(--accent,#4CC3FF);font-family:"JetBrains Mono",monospace;font-style:normal;font-size:.62rem;display:grid;place-items:center;margin-top:1px}'
+    + '.ax-steps li b{color:var(--text,#EAF1FB);font-weight:600}'
+    + '.ax-note{font-size:.7rem;color:var(--dim,#54657F);margin-top:13px;line-height:1.55}'
     + '.ax-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}'
-    + '.ax-btn{padding:11px 15px;border-radius:11px;border:1px solid rgba(130,165,220,.22);background:#131C2C;color:#EAF1FB;'
-    + 'font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:.18s}'
-    + '.ax-btn:hover{border-color:#4CC3FF;transform:translateY(-1px)}'
+    + '.ax-btn{padding:11px 15px;border-radius:11px;border:1px solid var(--border,rgba(130,165,220,.22));background:var(--surface2,#131C2C);'
+    + 'color:var(--text,#EAF1FB);font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:.18s}'
+    + '.ax-btn:hover{border-color:var(--accent,#4CC3FF);transform:translateY(-1px)}'
     + '.ax-btn.ax-safe{background:linear-gradient(120deg,#4CC3FF,#3DDC84);color:#071018;border:none}'
     + '.ax-tag{font-family:"JetBrains Mono",monospace;font-size:.55rem;color:#3DDC84;letter-spacing:.1em;margin-top:12px;text-align:center;opacity:.85}'
-    + '#axToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:500;background:#131C2C;'
-    + 'border:1px solid #4CC3FF;color:#EAF1FB;border-radius:11px;padding:11px 16px;font-size:.82rem;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}'
+    + '#axToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:500;background:var(--surface2,#131C2C);'
+    + 'border:1px solid var(--accent,#4CC3FF);color:var(--text,#EAF1FB);border-radius:11px;padding:11px 16px;font-size:.82rem;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}'
     + '#axToast.ax-on{opacity:1;transform:translateX(-50%)}'
     + '@media(prefers-reduced-motion:reduce){.ax-exit,.ax-phone .ax-app,.ax-finger,.ax-box{animation:none!important;transition:none!important}}';
 
@@ -161,7 +177,7 @@
       + '<p class="ax-note">Este dispositivo no permite que una web se cierre sola; por eso te mostramos el gesto exacto. Todo lo que apuntaste queda guardado.</p>'
       + '<div class="ax-acts"><button class="ax-btn" id="axBack" type="button">← Volver a Aparcar</button>'
       + '<button class="ax-btn ax-safe" id="axOk" type="button">Entendido</button></div>'
-      + '<p class="ax-tag">✓ CONTROLES v21 · ' + ver() + '</p>';
+      + '<p class="ax-tag">✓ CONTROLES v22 · ' + ver() + '</p>';
     layer.classList.add('ax-on');
     box.querySelector('#axOk').onclick = close;
     box.querySelector('#axBack').onclick = function () {
@@ -211,20 +227,22 @@
     }
 
     var dr = document.getElementById('drawer');
-    if (dr && !dr.querySelector('#axV21Sec')) {
+    if (dr) {
       dr.querySelectorAll('.set-section').forEach(function (s) {
-        if (s.querySelector('#axExitRow,#axRefRow,#axFixRow')) s.remove();
+        if (s.id !== 'axV22Sec' && s.querySelector('#axExitRow,#axRefRow,#axFixRow')) s.remove();
       });
-      var sec = el('<div class="set-section" id="axV21Sec"><h3>🧰 Mantener y salir</h3><div class="set-btns">'
-        + '<a class="s-btn" href="galeria.html" style="text-decoration:none">📚 Galería de modelos</a>'
-        + '<a class="s-btn" href="reparar.html" style="text-decoration:none">🩹 Diagnóstico y reparación</a>'
-        + '<button class="s-btn" id="axRefRow" type="button">🔄 Forzar actualización</button>'
-        + '<button class="s-btn" id="axExitRow" type="button">⏻ Salir de Aparca2</button></div>'
-        + '<p style="font-size:.68rem;color:var(--dim);margin-top:8px">El tema se cambia arriba, en 🎨 Tema. Salir guarda los borradores y detiene brújula y GPS; tus datos permanecen en este dispositivo.</p></div>');
-      var about = dr.querySelector('.about');
-      if (about) dr.insertBefore(sec, about); else dr.appendChild(sec);
-      sec.querySelector('#axRefRow').addEventListener('click', refresh);
-      sec.querySelector('#axExitRow').addEventListener('click', exitNow);
+      if (!dr.querySelector('#axV22Sec')) {
+        var sec = el('<div class="set-section" id="axV22Sec"><h3>🧰 Mantener y salir</h3><div class="set-btns">'
+          + '<a class="s-btn" href="galeria.html"><span class="ax-ico">📚</span><span>Galería de modelos</span><span class="ax-go">→</span></a>'
+          + '<a class="s-btn" href="reparar.html"><span class="ax-ico">🩹</span><span>Diagnóstico y reparación</span><span class="ax-go">→</span></a>'
+          + '<button class="s-btn" id="axRefRow" type="button"><span class="ax-ico">🔄</span><span>Forzar actualización</span></button>'
+          + '<button class="s-btn" id="axExitRow" type="button"><span class="ax-ico">⏻</span><span>Salir de Aparca2</span></button></div>'
+          + '<p style="font-size:.68rem;color:var(--dim);margin-top:8px">El tema se cambia arriba, en 🎨 Tema. Salir guarda los borradores y detiene brújula y GPS; tus datos permanecen en este dispositivo.</p></div>');
+        var about = dr.querySelector('.about');
+        if (about) dr.insertBefore(sec, about); else dr.appendChild(sec);
+        sec.querySelector('#axRefRow').addEventListener('click', refresh);
+        sec.querySelector('#axExitRow').addEventListener('click', exitNow);
+      }
     }
   }
 
