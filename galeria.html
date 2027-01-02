@@ -63,7 +63,6 @@ main{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:16px cla
 .pn h2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--bl);box-shadow:0 0 10px var(--bl)}
 .pn h2 i{margin-left:auto;font-style:normal;color:var(--tx)}
 
-/* Taller */
 .shop{position:sticky;top:74px;max-height:calc(100vh - 92px);overflow-y:auto}
 @media(max-width:980px){.shop{position:static;max-height:none;overflow:visible}}
 .stage{position:relative;border-radius:13px;overflow:hidden;border:1px solid var(--ln);background:#080B10;margin-bottom:11px}
@@ -109,7 +108,6 @@ main{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:16px cla
 .ab.dl:hover{background:rgba(255,77,109,.12)}
 .ab[disabled]{opacity:.4;pointer-events:none}
 
-/* Lista de vehículos */
 .seg{display:flex;gap:6px;margin-bottom:9px}
 .seg button{flex:1;padding:10px 7px;border-radius:11px;border:2px solid var(--ln);background:var(--s2);color:var(--mu);font-family:var(--d);font-weight:700;font-size:.85rem;transition:.2s var(--e)}
 .seg button:hover{color:var(--tx)}
@@ -230,9 +228,10 @@ main{position:relative;z-index:1;max-width:1220px;margin:0 auto;padding:16px cla
       <div class="tls" style="margin-top:11px">
         <button class="sb am" id="nExp" type="button">⬇️ Exportar todos</button>
         <button class="sb" id="nImp" type="button">⬆️ Importar</button>
+        <button class="sb" id="nSync" type="button">🔄 Sincronizar con galería</button>
         <input type="file" id="impF" accept=".json,application/json" hidden>
       </div>
-      <p class="ht">Pulsa ✕ para eliminar (con Deshacer). ▲▼ para reordenar. ✏️ para editar. 🚗/🏍️ para aplicarlo a la app.</p>
+      <p class="ht">Pulsa ✕ para eliminar (con Deshacer). ▲▼ para reordenar. ✏️ para editar. 🚗/🏍️ para aplicarlo a la app. 🔄 para traer los últimos vehículos de la galería compartida.</p>
     </section>
   </div>
 </main>
@@ -318,7 +317,7 @@ function scene(m,bike,o){
 }
 const uri=s=>'data:image/svg+xml;utf8,'+encodeURIComponent(s);
 
-/* Estado: solo vehículos personales */
+/* Estado: carga desde vehiculos.json + localStorage */
 let veh=rd('personalGallery',null);
 if(!veh||typeof veh!=='object') veh={coche:[],moto:[]};
 if(!Array.isArray(veh.coche)) veh.coche=[];
@@ -523,6 +522,32 @@ $('#impF').onchange=e=>{
   r.readAsText(f);e.target.value='';
 };
 
+/* Sincronizar con vehiculos.json externo */
+$('#nSync').onclick=async()=>{
+  try{
+    const resp=await fetch('vehiculos.json?'+Date.now());
+    if(!resp.ok) throw new Error('HTTP '+resp.status);
+    const externa=await resp.json();
+    if(!externa||!externa.coche&&!externa.moto) throw new Error('Formato no válido');
+    let n=0;
+    ['coche','moto'].forEach(t=>{
+      (externa[t]||[]).forEach(v=>{
+        if(v&&v.m&&v.n&&!veh[t].some(x=>(x.m+'|'+x.n).toLowerCase()===(v.m+'|'+v.n).toLowerCase())){
+          veh[t].push(Object.assign(def(t),v,{id:uid()}));n++;
+        }
+      });
+    });
+    if(n>0){
+      wr('personalGallery',veh);grid();tn([660,880]);
+      tt('🔄 '+n+' vehículos nuevos añadidos desde la galería compartida');
+    } else {
+      tt('✅ Ya tienes todos los vehículos de la galería compartida');
+    }
+  }catch(err){
+    tt('⚠️ No se pudo cargar vehiculos.json: '+err.message);
+  }
+};
+
 function segs(){$$('#sgT button').forEach(b=>{const on=b.dataset.type===type;b.classList.toggle('on',on);b.classList.toggle('bike',on&&b.dataset.type==='moto')})}
 $$('#sgT button').forEach(b=>b.onclick=()=>{type=b.dataset.type;q='';segs();fillB();const first=veh[type][0];if(first)load(first,true);else{nuevo()}grid();tn([560])});
 $('#q').oninput=e=>{q=e.target.value.trim();grid()};
@@ -531,6 +556,31 @@ fillB();sws();bays();segs();
 const first=veh.coche[0];
 if(first)load(first,true); else {dr=def(type);sync()}
 grid();
+
+/* Cargar automáticamente desde vehiculos.json al abrir */
+(async function(){
+  try{
+    const resp=await fetch('vehiculos.json');
+    if(!resp.ok) return;
+    const externa=await resp.json();
+    if(!externa||!externa.coche&&!externa.moto) return;
+    let n=0;
+    ['coche','moto'].forEach(t=>{
+      (externa[t]||[]).forEach(v=>{
+        if(v&&v.m&&v.n&&!veh[t].some(x=>(x.m+'|'+x.n).toLowerCase()===(v.m+'|'+v.n).toLowerCase())){
+          veh[t].push(Object.assign(def(t),v,{id:uid()}));n++;
+        }
+      });
+    });
+    if(n>0){
+      wr('personalGallery',veh);
+      const first=veh.coche[0];
+      if(first)load(first,true);
+      grid();
+      tt('🔄 '+n+' vehículos cargados desde la galería compartida');
+    }
+  }catch(e){}
+})();
 })();
 </script>
 </body>
